@@ -15,7 +15,7 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] Carrinho (salvo no navegador) e checkout enviado pelo WhatsApp
 - [x] Orçamento personalizado pelo WhatsApp, com prévia da mensagem
 - [x] Escolha de arquivo de arte com validação (o cliente anexa na conversa)
-- [x] Portfólio, sobre, contato, mapa, Instagram e nota do Google
+- [x] Portfólio, sobre, contato, mapa e Instagram (a nota do Google saiu em 0.6.0; virou convite no fim do pedido)
 - [x] SEO básico: meta tags, Open Graph, dados estruturados, robots e sitemap
 
 ## Etapa 1.1 — Visual e banco local (versão 0.2.0, validada localmente)
@@ -28,7 +28,9 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 ## Etapa 2 — Conteúdo real (depende da Mania)
 - [ ] Preços, tamanhos e acabamentos reais (hoje são do mock, marcados como demonstrativos)
 - [ ] Confirmar categorias e produtos
-- [ ] Confirmar o número comercial do WhatsApp
+- [x] WhatsApp da loja (31) 97314-3425; (31) 98905-4856 é da Neia
+- [ ] Link da loja da Quartzo na Shopee (hoje vai para a página inicial da Shopee)
+- [ ] Rodar no banco da nuvem a migração `20261226120000_configuracoes_foto_depoimento.sql` quando o Supabase for para produção
 - [ ] Fotos reais para o portfólio e produtos
 - [ ] Texto institucional "Sobre"
 

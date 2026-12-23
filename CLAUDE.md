@@ -12,19 +12,20 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Para fundo claro: `logo-claro.webp`. Original com fundo grafite: `logo.webp`.
 
-### Estado atual (23/12/2026) — versão 0.5.2
+### Estado atual (23/12/2026) — versão 0.6.0
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
 - **GitHub:** conta **`maniaadesivosltda`** (exclusiva da Mania), repositório `mania-adesivos-site`, publicado pelo GitHub Pages via Actions. **Não usar a conta pessoal `SrTob`** neste projeto (o `gh` guarda as duas; conferir com `gh auth status`).
 - **Commits:** autor local configurado como "Mania Adesivos" com o e-mail noreply do GitHub da conta.
-- **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp a confirmar.
+- **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp da loja: (31) 97314-3425 (`loja.whatsapp`); (31) 98905-4856 é da Neia.
 - **Banco:** Supabase **local** (Docker, portas 5532x) com catálogo, pedidos, orçamentos e bucket de artes. O site publicado ainda roda sem banco (catálogo local). Artes em **PDF vetorial**; em produção, arquivos no Google Drive da Mania (planejado). Ver `docs/DECISIONS.md`.
 - **Visual 0.2.0:** fontes Saira/Inter, ícones Lucide/Simple Icons (licenças em `docs/CREDITOS.md`).
 - **Conta e editor 0.3.0 (só local):** login por e-mail ou CPF (Edge Function `login-cpf`), Google aguardando cliente OAuth da Mania; página Minha conta; editor "Crie sua arte" (Fabric.js → PDF vetorial) com taxa da plataforma demonstrativa. Referência de login: projeto Quartzo (`../Quartzo-grafica`).
 - **Painel da equipe 0.4.0:** `/admin/` com permissões no banco e visual próprio (0.4.1), diferente de Minha conta. Contas de teste locais em `supabase/contas-teste.sql`.
 - **Equipe 0.5.0:** Neia (atendimento e criação) e Guilherme (produção e instalação), com responsável por serviço, encaminhamento, Minha fila, depoimentos com aprovação, aviso de fora do horário e animações da home (biblioteca Motion, 0.5.1). Fonte: `src/dados/equipe.js`.
 - **Tema 0.5.2:** claro (padrão) ou escuro, por variáveis CSS (`estilos/tokens.css`, `componentes/tema.js`). Cor nova sempre por variável.
+- **Atendimento 0.6.0:** escolha site ou WhatsApp antes de pedir, orçamento com medidas por serviço, depoimento com foto, janela de horários, convite do Google ligado no painel (`configuracoes`) e faixa 3D da Quartzo.
 - **Crédito no rodapé:** "Gostou do site e quer um parecido?" → `loja.credito` (pedido do desenvolvedor; não é crédito de IA).
 - **Site publicado sem banco = modo demonstração** (`src/servicos/demo.js`): contas de teste e dados só no navegador.
 - **Publicação:** push na `main` publica; só com autorização do cliente.

@@ -1,5 +1,16 @@
 # Histórico de alterações
 
+## 0.6.0 — 23/12/2026
+
+- WhatsApp da loja: (31) 97314-3425 (pedidos, orçamentos e botões). O (31) 98905-4856 aparece como da Neia. Os números abrem o WhatsApp, não a ligação.
+- Contato separado em "Visite a gráfica", "Acompanhe nossos trabalhos" (Instagram) e "Atendimento no WhatsApp". A nota do Google saiu da página.
+- Convite "Gostou do atendimento? Deixe seu feedback no Google" só na tela de pedido concluído, ligado e desligado pelo admin em Depoimentos.
+- Antes de finalizar o pedido ou pedir orçamento, a pessoa escolhe entre seguir pelo site ou pelo WhatsApp da loja.
+- Orçamento: tipo de serviço em botões (com "Outro"), medidas conforme o serviço (frente, traseira, laterais… com largura × altura, ou "a equipe mede"), quantidade nos impressos e referência PNG, JPG ou PDF com prévia.
+- Depoimento: sem "quem te atendeu"; foto opcional do trabalho (reduzida no navegador), visível no site só depois de aprovada.
+- Janela de horários ao clicar no horário (topo, contato e rodapé), com o dia de hoje em destaque e a nota de que às vezes a loja fica até mais tarde.
+- Faixa de Impressão 3D no estilo da Quartzo Studio (logo, foto e cores), com links para o Mercado Livre e a Shopee dela.
+
 ## 0.5.2 — 23/12/2026
 
 - Tema claro (padrão) ou escuro em todas as páginas, com botão "Tema escuro / Tema claro" no topo; a escolha fica no navegador.
