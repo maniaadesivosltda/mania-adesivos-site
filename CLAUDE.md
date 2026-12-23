@@ -18,7 +18,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
 - **GitHub:** conta **`maniaadesivosltda`** (exclusiva da Mania), repositório `mania-adesivos-site`, publicado pelo GitHub Pages via Actions. **Não usar a conta pessoal `SrTob`** neste projeto (o `gh` guarda as duas; conferir com `gh auth status`).
 - **Commits:** autor local configurado como "Mania Adesivos" com o e-mail noreply do GitHub da conta.
-- **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp da loja: (31) 97314-3425 (`loja.whatsapp`); (31) 98905-4856 é da Neia.
+- **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp da loja: (31) 97314-3425 (`loja.whatsapp`); (31) 98905-4856 é da Neia; (31) 8927-1075 é do Guilherme.
 - **Banco:** Supabase **local** (Docker, portas 5532x) com catálogo, pedidos, orçamentos e bucket de artes. O site publicado ainda roda sem banco (catálogo local). Artes em **PDF vetorial**; em produção, arquivos no Google Drive da Mania (planejado). Ver `docs/DECISIONS.md`.
 - **Visual 0.2.0:** fontes Saira/Inter, ícones Lucide/Simple Icons (licenças em `docs/CREDITOS.md`).
 - **Conta e editor 0.3.0 (só local):** login por e-mail ou CPF (Edge Function `login-cpf`), Google aguardando cliente OAuth da Mania; página Minha conta; editor "Crie sua arte" (Fabric.js → PDF vetorial) com taxa da plataforma demonstrativa. Referência de login: projeto Quartzo (`../Quartzo-grafica`).

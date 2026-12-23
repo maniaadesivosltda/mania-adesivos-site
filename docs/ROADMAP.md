@@ -28,7 +28,7 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 ## Etapa 2 — Conteúdo real (depende da Mania)
 - [ ] Preços, tamanhos e acabamentos reais (hoje são do mock, marcados como demonstrativos)
 - [ ] Confirmar categorias e produtos
-- [x] WhatsApp da loja (31) 97314-3425; (31) 98905-4856 é da Neia
+- [x] WhatsApp da loja (31) 97314-3425; (31) 98905-4856 é da Neia; (31) 8927-1075 é do Guilherme
 - [ ] Link da loja da Quartzo na Shopee (hoje vai para a página inicial da Shopee)
 - [ ] Rodar no banco da nuvem a migração `20261226120000_configuracoes_foto_depoimento.sql` quando o Supabase for para produção
 - [ ] Fotos reais para o portfólio e produtos

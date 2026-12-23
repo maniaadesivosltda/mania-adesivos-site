@@ -8,6 +8,7 @@
 - Painel (admin) → "Formulário de orçamento": editar nome, ícone, se aparece, categorias, partes, tamanhos, quantidade (prontas, mínima e máxima) e campo extra; criar serviços novos. Validação também no banco.
 - Mensagem do WhatsApp e detalhe do orçamento no painel com uma medida por linha.
 - Faixa de benefícios clicável: catálogo, "Crie sua arte", endereço da gráfica e WhatsApp da loja.
+- WhatsApp do Guilherme (31) 8927-1075 no contato e no rodapé, ao lado do da Neia.
 
 ## 0.6.0 — 23/12/2026
 
