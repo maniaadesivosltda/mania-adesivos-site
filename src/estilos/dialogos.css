@@ -67,3 +67,6 @@ dialog[open] { animation: surgir .2s ease; }
   .barra-total { flex-direction: column; align-items: stretch; }
   .botao-whatsapp { right: var(--espaco-4); bottom: var(--espaco-4); width: 54px; height: 54px; }
 }
+
+.link-criar-arte { display: flex; align-items: center; gap: 8px; margin-top: var(--espaco-2); color: var(--cor-vermelho); font-size: 13px; font-weight: 700; }
+.link-criar-arte:hover { text-decoration: underline; }

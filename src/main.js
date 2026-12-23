@@ -16,6 +16,9 @@ import { carregarCatalogo } from './servicos/catalogo.js'
 import { criarCarrinho } from './servicos/carrinho.js'
 import { linkWhatsApp } from './servicos/whatsapp.js'
 import { inserirIcones } from './componentes/icones.js'
+import { loginDisponivel, sessaoAtual, aoMudarSessao } from './servicos/autenticacao.js'
+import { meuPerfil, meusFavoritos, alternarFavorito, meusEnderecos, enderecoEmTexto } from './servicos/conta.js'
+import { formatarTelefone } from './servicos/validacao.js'
 import { configurarDialogos } from './componentes/dialogos.js'
 import { mostrarAviso } from './componentes/aviso.js'
 import { iniciarDestaques } from './componentes/destaques.js'
@@ -48,6 +51,33 @@ function configurarLinksWhatsapp() {
   ;['botaoWhatsapp', 'botaoWhatsappContato', 'botaoWhatsappRodape'].forEach((id) => { porId(id).href = link })
 }
 
+const BASE = import.meta.env.BASE_URL
+const irParaLogin = (voltar = location.pathname + location.hash) =>
+  location.assign(`${BASE}entrar/?voltar=${encodeURIComponent(voltar)}`)
+
+/** Cabeçalho: "Entrar" para visitantes, nome e link da conta para quem está logado. */
+function desenharConta(perfil) {
+  const link = porId('linkConta')
+  if (perfil) {
+    link.href = `${BASE}conta/`
+    porId('saudacaoConta').textContent = `Olá, ${perfil.nome.trim().split(/\s+/)[0] || 'cliente'}`
+    porId('rotuloConta').textContent = 'Minha conta'
+  } else {
+    link.href = `${BASE}entrar/?voltar=${encodeURIComponent(BASE)}`
+    porId('saudacaoConta').textContent = 'Olá, visitante'
+    porId('rotuloConta').textContent = 'Entrar'
+  }
+  link.setAttribute('aria-label', perfil ? 'Minha conta' : 'Entrar ou criar conta')
+}
+
+/** Dados de quem está logado para o checkout (nome, WhatsApp e endereço principal). */
+async function clienteDoCheckout() {
+  const perfil = await meuPerfil()
+  if (!perfil) return null
+  const enderecos = await meusEnderecos().catch(() => [])
+  return { nome: perfil.nome, telefone: formatarTelefone(perfil.telefone), endereco: enderecos[0] ? enderecoEmTexto(enderecos[0]) : '' }
+}
+
 async function iniciar() {
   inserirIcones()
   configurarDialogos()
@@ -64,12 +94,29 @@ async function iniciar() {
   const arquivos = new Map()
 
   const carrinho = criarCarrinho({ buscarProduto, armazenamento: obterArmazenamento(), chave: chavesArmazenamento.carrinho })
-  const vitrine = criarVitrine({ categorias, produtos })
+  let logado = false
+  const vitrine = criarVitrine({
+    categorias,
+    produtos,
+    async aoFavoritar(produtoId, favoritar) {
+      if (!loginDisponivel) return mostrarAviso('Favoritos disponíveis em breve')
+      if (!logado) return irParaLogin(`${BASE}#catalogo`)
+      try {
+        await alternarFavorito(produtoId, favoritar)
+        vitrine.marcarFavoritos(await meusFavoritos())
+        mostrarAviso(favoritar ? 'Adicionado aos favoritos' : 'Removido dos favoritos')
+      } catch (erro) {
+        mostrarAviso(erro.message)
+      }
+    },
+  })
   desenharServicos(servicos)
   desenharPortfolio(portfolio)
 
   const orcamento = criarDialogoOrcamento({ servicos })
-  const checkout = criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo: (nome) => arquivos.get(nome) })
+  const checkout = criarDialogoCheckout({
+    carrinho, buscarProduto, obterArquivo: (nome) => arquivos.get(nome), obterCliente: () => (logado ? clienteDoCheckout() : null),
+  })
   const dialogoCarrinho = criarDialogoCarrinho({ carrinho, buscarProduto, aoFinalizar: () => checkout.abrir() })
   const dialogoProduto = criarDialogoProduto({
     buscarProduto,
@@ -102,6 +149,26 @@ async function iniciar() {
     else if (alvo.dataset.produto) dialogoProduto.abrir(alvo.dataset.produto)
     else orcamento.abrir(alvo.dataset.orcamento)
   })
+
+  // Links de outras páginas: ?produto=<id> abre a personalização; ?carrinho=1 abre o carrinho.
+  const parametros = new URLSearchParams(location.search)
+  if (parametros.get('produto')) dialogoProduto.abrir(parametros.get('produto'))
+  else if (parametros.has('carrinho')) dialogoCarrinho.abrir()
+  if (parametros.size) history.replaceState(null, '', location.pathname + location.hash)
+
+  // Conta: o cabeçalho e os favoritos acompanham o login (inclusive em outra aba).
+  if (loginDisponivel) {
+    const atualizarConta = async (sessao) => {
+      const perfil = sessao ? await meuPerfil().catch(() => null) : null
+      logado = Boolean(perfil) // sessão antiga de uma conta que não existe mais conta como visitante
+      desenharConta(perfil)
+      vitrine.marcarFavoritos(logado ? await meusFavoritos().catch(() => []) : [])
+    }
+    await atualizarConta(await sessaoAtual())
+    aoMudarSessao((sessao, evento) => { if (evento !== 'INITIAL_SESSION' && evento !== 'TOKEN_REFRESHED') atualizarConta(sessao) })
+  } else {
+    porId('linkConta').classList.add('oculto')
+  }
 }
 
 iniciar()

@@ -56,3 +56,10 @@
   .links-categorias button, .links-categorias a { font-size: 13px; }
   .links-categorias .link-orcamento { margin-left: 0; }
 }
+
+/* Conta e editor no cabeçalho */
+.acao-conta b { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.links-categorias .link-editor { color: var(--cor-vermelho); }
+@media (max-width: 800px) {
+  .acao-conta span { display: none; }
+}

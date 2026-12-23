@@ -75,6 +75,10 @@
           <svg class="icone icone-g" aria-hidden="true"><use href="#i-message-circle"></use></svg>
           <span><small>Precisa de ajuda?</small><b>Atendimento</b></span>
         </button>
+        <a class="acao-cabecalho acao-conta" id="linkConta" href="entrar/">
+          <svg class="icone icone-g" aria-hidden="true"><use href="#i-user"></use></svg>
+          <span><small id="saudacaoConta">Olá, visitante</small><b id="rotuloConta">Entrar</b></span>
+        </a>
         <button type="button" class="acao-cabecalho acao-carrinho" id="botaoCarrinho" aria-label="Abrir carrinho">
           <svg class="icone icone-g" aria-hidden="true"><use href="#i-shopping-cart"></use></svg>
           <span class="contador-carrinho" id="contadorCarrinho">0</span>
@@ -93,6 +97,7 @@
           <button type="button" data-categoria="banners">Banners e faixas</button>
           <button type="button" data-categoria="placas">Placas</button>
           <button type="button" data-categoria="impressao">Impressão digital</button>
+          <a href="criar-arte/" class="link-editor"><svg class="icone icone-p" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Crie sua arte</a>
           <a href="#servicos">Serviços</a>
           <a href="#portfolio">Portfólio</a>
           <button type="button" class="link-orcamento" data-orcamento="">Orçamento personalizado<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></button>
@@ -164,6 +169,27 @@
           </div>
         </div>
         <div class="produtos" id="gradeProdutos"><div class="estado-carregando">Carregando produtos…</div></div>
+      </div>
+    </section>
+
+    <section id="crie-sua-arte" class="secao" style="padding-bottom:0">
+      <div class="conteiner">
+        <div class="faixa-editor">
+          <div>
+            <div class="risco">Novo · Crie sua arte</div>
+            <h2>Monte sua arte no site.<span>Pague só o material.</span></h2>
+            <p>Escolha o produto e o tamanho, adicione textos, formas e seu logo. O arquivo sai em PDF vetorial, pronto para a produção, e você paga só o material e a taxa da plataforma, sem custo de criação.</p>
+            <div class="sobre-acoes">
+              <a class="btn" href="criar-arte/"><svg class="icone" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Abrir o editor</a>
+              <a class="btn btn-contorno" href="#catalogo">Já tenho minha arte</a>
+            </div>
+          </div>
+          <ul class="passos-editor">
+            <li><b>1</b><span>Escolha produto, tamanho e material</span></li>
+            <li><b>2</b><span>Monte a arte com textos, formas e imagens</span></li>
+            <li><b>3</b><span>Adicione ao carrinho e confirme pelo WhatsApp</span></li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -319,6 +345,7 @@
           <details class="orientacoes"><summary>Como preparar o arquivo</summary><ul id="orientacoesArte"></ul></details>
           <span class="erro-campo" id="erroArquivoProduto" role="alert"></span>
         </label>
+        <a class="link-criar-arte" id="linkCriarArte" href="criar-arte/"><svg class="icone icone-p" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Prefere montar a arte aqui no site? Abra no editor</a>
         <div class="barra-total">
           <div><div class="texto-pequeno texto-suave">Total estimado</div><b id="totalProduto"></b></div>
           <button class="btn" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-shopping-cart"></use></svg>Adicionar ao carrinho</button>

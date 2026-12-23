@@ -5,8 +5,10 @@ import { dinheiro, plural } from '../utils/formato.js'
 import { filtrarProdutos } from '../servicos/catalogo.js'
 import { icone } from './icones.js'
 
-export function criarVitrine({ categorias, produtos }) {
+/** aoFavoritar(produtoId, favoritar): chamado pelo coração do cartão (o main.js decide se precisa de login). */
+export function criarVitrine({ categorias, produtos, aoFavoritar }) {
   const estado = { categoria: 'todos', busca: '' }
+  let favoritos = new Set()
   const nomeCategoria = (id) => categorias.find((c) => c.id === id)?.nome ?? ''
 
   porId('gradeCategorias').innerHTML = categorias.map((c) => `
@@ -23,10 +25,15 @@ export function criarVitrine({ categorias, produtos }) {
     <button type="button" class="filtro" data-categoria="${escaparHtml(c.id)}" aria-pressed="false">${escaparHtml(c.nome)}</button>`).join('')
 
   porId('ordem').addEventListener('change', desenhar)
+  porId('gradeProdutos').addEventListener('click', (e) => {
+    const botao = e.target.closest('[data-favorito]')
+    if (botao) aoFavoritar?.(botao.dataset.favorito, botao.getAttribute('aria-pressed') !== 'true')
+  })
 
   function cartaoProduto(p) {
     return `
       <article class="produto">
+        <button type="button" class="botao-favorito" data-favorito="${escaparHtml(p.id)}" aria-pressed="${favoritos.has(p.id)}" aria-label="Favoritar ${escaparHtml(p.nome)}">${icone('heart')}</button>
         <img class="produto-imagem" src="${urlPublica(p.imagem)}" alt="${escaparHtml(p.nome)}" loading="lazy" width="320" height="240">
         <div class="produto-info">
           <span class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}</span>
@@ -59,6 +66,10 @@ export function criarVitrine({ categorias, produtos }) {
   desenhar()
 
   return {
+    marcarFavoritos(ids) {
+      favoritos = new Set(ids)
+      document.querySelectorAll('[data-favorito]').forEach((b) => b.setAttribute('aria-pressed', String(favoritos.has(b.dataset.favorito))))
+    },
     filtrar(categoria) {
       estado.categoria = categoria
       estado.busca = ''
