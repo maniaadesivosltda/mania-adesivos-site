@@ -3,24 +3,30 @@
 /* Destaques (banner rotativo + chamada lateral) */
 .area-destaques { padding-block: var(--espaco-5); }
 .grade-destaques { display: grid; grid-template-columns: 2.4fr 1fr; gap: var(--espaco-4); }
-.destaque { position: relative; min-height: 380px; overflow: hidden; border-radius: var(--raio-grande); background: var(--cor-grafite); color: #fff; isolation: isolate; display: flex; align-items: center; }
-.destaque-imagem { position: absolute; inset: 0 0 0 36%; width: 64%; height: 100%; object-fit: cover; z-index: -2; transition: opacity .35s ease; }
-.destaque::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, var(--cor-grafite) 0 38%, #292a2dd9 50%, #292a2d1a 78%); }
-.destaque::after { content: ""; position: absolute; left: 34%; top: -10%; width: 10px; height: 120%; background: var(--cor-vermelho-vivo); transform: skewX(-18deg); opacity: .85; z-index: -1; }
-.destaque-conteudo { max-width: 58%; padding: var(--espaco-7) var(--espaco-6); }
+.grade-destaques > * { min-width: 0; }
+/* --largura-texto: faixa do texto. A foto, o degradê e o risco vermelho começam depois dela,
+   para o risco nunca atravessar o título. Os tamanhos de letra seguem a largura do banner (cqi). */
+.destaque { --largura-texto: 56%; position: relative; min-height: 380px; overflow: hidden; border-radius: var(--raio-grande); background: var(--cor-grafite); color: #fff; isolation: isolate; display: flex; align-items: center; container-type: inline-size; }
+.destaque-imagem { position: absolute; top: 0; bottom: 0; left: calc(var(--largura-texto) - 18%); right: 0; width: auto; height: 100%; object-fit: cover; z-index: -2; }
+.destaque::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, var(--cor-grafite) 0 calc(var(--largura-texto) - 12%), #292a2dd9 calc(var(--largura-texto) + 2%), #292a2d1a 84%); }
+.destaque::after { content: ""; position: absolute; left: calc(var(--largura-texto) + 5%); top: -10%; width: 10px; height: 120%; background: var(--cor-vermelho-vivo); transform: skewX(-18deg); opacity: .85; z-index: -1; }
+.destaque-conteudo { width: var(--largura-texto); padding: var(--espaco-7) var(--espaco-6) var(--espaco-8); } /* embaixo: espaço dos pontos */
 .destaque .risco { color: #e2e3e5; margin-bottom: var(--espaco-4); }
+.destaque h1 { font-size: clamp(30px, 7cqi, 60px); }
 .destaque h1 span { display: block; color: var(--cor-vermelho-vivo); }
-.destaque p { max-width: 420px; margin: var(--espaco-4) 0 var(--espaco-5); color: #d5d6d9; font-size: 16px; }
-.pontos { position: absolute; left: var(--espaco-6); bottom: var(--espaco-5); display: flex; gap: 6px; }
-.pontos button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 5px; background: #ffffff66; transition: width var(--transicao), background var(--transicao); }
+.destaque p { max-width: 420px; margin: var(--espaco-4) 0 var(--espaco-5); color: #d5d6d9; font-size: clamp(14px, 2.1cqi, 16px); }
+/* Pontos numa pílula escura: ficam visíveis sobre qualquer foto. */
+.pontos { position: absolute; left: var(--espaco-6); bottom: var(--espaco-5); display: flex; gap: 6px; padding: 6px 8px; border-radius: 999px; background: #0000008c; backdrop-filter: blur(4px); }
+.pontos button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 5px; background: #ffffffb3; transition: width var(--transicao), background var(--transicao); }
+.pontos button:hover { background: #fff; }
 .pontos button[aria-current="true"] { width: 26px; background: var(--cor-vermelho-vivo); }
 
-.destaque-lateral { position: relative; overflow: hidden; border-radius: var(--raio-grande); padding: var(--espaco-5); display: flex; flex-direction: column; justify-content: space-between; gap: var(--espaco-4); background: var(--cor-vermelho); color: #fff; isolation: isolate; }
+.destaque-lateral { container-type: inline-size; position: relative; overflow: hidden; border-radius: var(--raio-grande); padding: var(--espaco-5); display: flex; flex-direction: column; justify-content: space-between; gap: var(--espaco-4); background: var(--cor-vermelho); color: #fff; isolation: isolate; }
 .destaque-lateral::after { content: ""; position: absolute; right: -30%; top: -20%; width: 70%; height: 140%; background: #00000026; transform: skewX(-18deg); z-index: -1; }
 .destaque-lateral .risco::before { background: #fff; }
-.destaque-lateral h2 { font-size: clamp(26px, 2.4vw, 34px); margin: var(--espaco-3) 0; }
+.destaque-lateral h2 { font-size: clamp(22px, 12cqi, 34px); margin: var(--espaco-3) 0; }
 .destaque-lateral p { color: #ffffffd9; max-width: 260px; }
-.destaque-lateral .btn { align-self: start; background: #fff; color: var(--cor-vermelho-escuro); }
+.destaque-lateral .btn { align-self: start; max-width: 100%; white-space: normal; text-align: left; background: #fff; color: var(--cor-vermelho-escuro); }
 .destaque-lateral .btn:hover { background: #ffe9ea; }
 
 /* Benefícios */
@@ -85,19 +91,22 @@
   .categorias { grid-template-columns: repeat(4, 1fr); }
   .servicos { grid-template-columns: repeat(2, 1fr); }
   .contato { grid-template-columns: 1fr 1fr; }
-  .destaque-conteudo { max-width: 66%; }
+  .grade-destaques { grid-template-columns: 1.8fr 1fr; }
+  .destaque { --largura-texto: 62%; }
+  .beneficios { grid-template-columns: 1fr 1fr; }
+  .beneficio:nth-child(2) { border-right: 0; }
+  .beneficio:nth-child(-n + 2) { border-bottom: 1px solid var(--cor-linha); }
 }
 @media (max-width: 800px) {
   .grade-destaques { grid-template-columns: 1fr; }
   .destaque { min-height: 400px; align-items: end; }
-  .destaque-imagem { inset: 0; width: 100%; }
+  .destaque { --largura-texto: 100%; }
+  .destaque-imagem { left: 0; }
+  .destaque h1 { font-size: clamp(30px, 9cqi, 48px); }
   .destaque::before { background: linear-gradient(0deg, var(--cor-grafite) 30%, #292a2dcc 55%, #292a2d33); }
   .destaque::after { display: none; }
-  .destaque-conteudo { max-width: 100%; padding: var(--espaco-6) var(--espaco-5) var(--espaco-7); }
+  .destaque-conteudo { padding: var(--espaco-6) var(--espaco-5) var(--espaco-8); }
   .pontos { left: var(--espaco-5); }
-  .beneficios { grid-template-columns: 1fr 1fr; }
-  .beneficio:nth-child(2) { border-right: 0; }
-  .beneficio:nth-child(-n + 2) { border-bottom: 1px solid var(--cor-linha); }
   .categorias { grid-template-columns: repeat(3, 1fr); }
   .portfolio { grid-template-columns: 1fr 1fr; }
   .sobre { grid-template-columns: 1fr; }

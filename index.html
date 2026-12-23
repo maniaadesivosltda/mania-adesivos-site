@@ -45,9 +45,36 @@
     "sameAs": ["https://www.instagram.com/maniaadesivos/"]
   }
   </script>
+  <style>
+    /* Tela preta de carregamento: aparece já na primeira pintura (antes do CSS do site) e sai em
+       componentes/splash.js. Sem JavaScript a classe "carregando" não existe e a tela nem aparece. */
+    .splash { display: none; }
+    html.carregando { overflow: hidden; background: #1d1e20; }
+    html.carregando .splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; align-content: center; gap: 22px; background: #1d1e20; transition: transform .45s cubic-bezier(.7, 0, .3, 1), opacity .3s ease; }
+    .splash img { width: min(220px, 55vw); height: auto; }
+    .splash i { width: 140px; height: 4px; border-radius: 2px; background: #ffffff22; overflow: hidden; }
+    .splash i::after { content: ""; display: block; width: 40%; height: 100%; background: #f90101; animation: splash-barra 1s ease-in-out infinite; }
+    @keyframes splash-barra { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    html.carregando .splash.subindo { transform: translateY(-100%); }
+    html.carregando .splash.sumindo { opacity: 0; }
+  </style>
+  <script>
+    // Antes da primeira pintura: liga a tela de carregamento e decide se a página vai "se montar"
+    // (componentes/animacoes.js): primeira visita ou página recarregada (F5 / Ctrl+Shift+R).
+    (function () {
+      var raiz = document.documentElement, recarregou = false, primeira = false
+      raiz.classList.add('carregando')
+      try { recarregou = performance.getEntriesByType('navigation')[0].type === 'reload' } catch (e) {}
+      try { primeira = !localStorage.getItem('mania-ja-visitou'); localStorage.setItem('mania-ja-visitou', '1') } catch (e) {}
+      if (primeira || recarregou) raiz.classList.add('montar')
+      // Segurança: se o script do site falhar, a página aparece mesmo assim.
+      setTimeout(function () { raiz.classList.remove('carregando', 'montar') }, 6000)
+    })()
+  </script>
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
+  <div class="splash" id="splash" aria-hidden="true"><img src="/img/marca/logo-transparente.webp" alt="" width="645" height="406"><i></i></div>
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
   <div class="barra-topo">

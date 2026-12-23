@@ -37,8 +37,11 @@ export const loja = {
   // Sem banco configurado, liga contas de teste guardadas no navegador (src/servicos/demo.js) para apresentar o site.
   modoDemonstracao: true,
 
-  // Crédito de quem desenvolveu o site, no rodapé. Trocar a URL pela página própria quando ela existir.
-  credito: { chamada: 'Gostou do site e quer um parecido?', nome: 'Fale com SrTob', url: 'https://github.com/SrTob' },
+  // Tempo de cada banner do topo antes de trocar sozinho.
+  intervaloDestaquesMs: 6000,
+
+  // Crédito de quem desenvolveu o site, no rodapé (aponta para a página do desenvolvedor).
+  credito: { chamada: 'Gostou do site e quer um parecido?', nome: 'Fale com SrTob', url: 'https://srtob.github.io/' },
 
   // Enquanto os preços não forem definidos pela Mania, o site avisa que são demonstrativos.
   precosDemonstrativos: true,

@@ -5,3 +5,6 @@ dist/
 !.env.example
 *.log
 .claude/
+
+# Vídeos de antes/depois (grandes; não versionar)
+gravacoes/
