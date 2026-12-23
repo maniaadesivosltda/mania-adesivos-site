@@ -146,6 +146,7 @@
 .acesso-ficha p { font-size: 13px; color: var(--cor-texto-suave); }
 .acesso-ficha .acesso-email { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--cor-texto); word-break: break-all; }
 .acesso-ficha > small { font-size: 12px; color: var(--cor-texto-suave); }
+.acesso-ficha .acesso-senha-admin { display: flex; align-items: center; gap: 6px; }
 .acesso-ficha .acesso-pendente { color: var(--cor-aviso); font-weight: 600; }
 .acesso-ficha > .btn { justify-self: start; min-height: 38px; font-size: 14px; }
 .acesso-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); }

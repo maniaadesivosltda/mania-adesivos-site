@@ -54,6 +54,10 @@ Formato: data · decisão · motivo. Propostas ainda não aprovadas ficam em "Em
   Para não publicar spam nem texto ofensivo. O público envia; só o administrador aprova.
 - **23/12/2026 · Fora do horário, a compra continua.**
   O cliente é avisado de quando a equipe volta, mas pode comprar e pedir orçamento a qualquer hora. Nada fica bloqueado.
+- **23/12/2026 · Banco na nuvem: Supabase grátis em São Paulo, e-mails pelo Gmail da Mania.**
+  O plano grátis só aceita e-mails personalizados com SMTP próprio; o Gmail da loja (senha de app) envia até 500 por dia, sem precisar de domínio. Arquivos grandes irão para um Google Drive dedicado (planejado).
+- **23/12/2026 · Senha do administrador separada da senha do funcionário.**
+  O admin entra na conta da Neia ou do Guilherme sem pedir a senha deles e sem trocá-la. É uma segunda senha só para contas de atendimento e produção, guardada como hash, com limite de tentativas, registro e aviso ao funcionário (transparência). Contas de cliente e de administrador não têm.
 
 ## Em aberto (aguardando aprovação)
 

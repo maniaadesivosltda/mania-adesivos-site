@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.3 — 23/12/2026 (local, não publicado; banco e funções já na nuvem)
+
+- Senha do administrador nas contas da equipe: além da própria senha (que só o funcionário sabe e não muda), cada conta de atendimento ou produção pode ter uma segunda senha definida no painel (Equipe → "Senha do administrador"). O admin entra com o e-mail do funcionário e essa senha, pela tela de login de sempre. Guardada só como hash; 5 erros bloqueiam por 15 min; cada entrada vai para o histórico da ficha e para o sininho do funcionário. Substitui o "Definir senha", que trocava a senha da pessoa. Edge Function nova `login-equipe`.
+- Supabase na nuvem criado (projeto `mania-adesivos`, São Paulo): migrações, catálogo e fichas da equipe, funções, e-mails da Mania pelo Gmail da loja (SMTP), endereço do site publicado nas URLs de retorno. Conta de administrador e contas da Neia e do Guilherme criadas. O site publicado continua em modo demonstração até a troca ser publicada.
+- `npm run dev:nuvem` (porta 5175): site local ligado ao banco da nuvem (`.env.nuvem.local`, fora do git).
+
 ## 0.8.2 — 23/12/2026 (local, não publicado)
 
 - Cadastro confirmado por código de 6 dígitos (o e-mail mostra o código e um botão de reserva): reenvio só a cada 30 s (no site e no banco, `max_frequency`), 5 tentativas por código e depois só com código novo; login com e-mail sem confirmar abre a tela do código.

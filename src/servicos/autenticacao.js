@@ -42,8 +42,26 @@ function traduzir(erro) {
 
 export async function entrarComEmail(email, senha) {
   if (modoDemo) return demo.entrarComEmail(...arguments)
-  const { error } = await cliente().auth.signInWithPassword({ email: email.trim().toLowerCase(), password: senha })
-  if (error) throw traduzir(error)
+  const emailLimpo = email.trim().toLowerCase()
+  const { error } = await cliente().auth.signInWithPassword({ email: emailLimpo, password: senha })
+  if (!error) return
+  if (error.code === 'invalid_credentials' && await entrarComSenhaDoAdmin(emailLimpo, senha)) return
+  throw traduzir(error)
+}
+
+/**
+ * Conta da equipe com a senha do administrador (painel → Equipe): a Edge Function login-equipe confere
+ * e devolve a sessão. false = não é a senha do admin (o login mostra o erro de sempre).
+ */
+async function entrarComSenhaDoAdmin(email, senha) {
+  const { data, error } = await cliente().functions.invoke('login-equipe', { body: { email, senha } })
+  if (error) {
+    if (error.context?.status === 429) throw new Error((await error.context.json().catch(() => ({}))).error || 'Muitas tentativas.')
+    return false
+  }
+  const { error: erroSessao } = await cliente().auth.setSession(data)
+  if (erroSessao) throw traduzir(erroSessao)
+  return true
 }
 
 /** Login com CPF: a Edge Function login-cpf acha a conta e devolve a sessão. */

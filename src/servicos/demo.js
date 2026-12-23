@@ -159,8 +159,19 @@ const espera = () => new Promise((r) => setTimeout(r, 250)) // dá tempo de ver 
 
 export async function entrarComEmail(email, senha) {
   await espera()
-  const perfil = ler().perfis.find((p) => p.email === email.trim().toLowerCase())
-  if (!perfil || perfil.senha !== senha) throw new Error('E-mail ou senha incorretos.')
+  const emailLimpo = email.trim().toLowerCase()
+  const perfil = ler().perfis.find((p) => p.email === emailLimpo)
+  if (perfil && perfil.senha === senha) return iniciarSessao(perfil.id)
+  // Senha do administrador numa conta da equipe (como a Edge Function login-equipe).
+  const daEquipe = perfil && perfil.ativo !== false && ['atendimento', 'producao'].includes(perfil.papel)
+  if (!daEquipe || !perfil.senhaAdmin || perfil.senhaAdmin !== senha) throw new Error('E-mail ou senha incorretos.')
+  alterar((dados) => {
+    const p = dados.perfis.find((x) => x.id === perfil.id)
+    const adminId = dados.perfis.find((x) => x.papel === 'admin')?.id ?? null
+    notificar(dados, p.id, { tipo: 'aviso', titulo: 'O administrador entrou na sua conta',
+      texto: 'Ele usou a senha de acesso do administrador. Sua senha continua a mesma.', link: 'configuracoes' })
+    registroDe(dados).push({ id: novoId(), feito_por: adminId, funcionario_id: p.funcionario ?? null, email: p.email, acao: 'entrada_admin', criado_em: agora() })
+  })
   iniciarSessao(perfil.id)
 }
 export async function entrarComCpf(cpf, senha) {
@@ -626,7 +637,7 @@ export async function acessosEquipe() {
   const dados = ler()
   return funcionarios.map((f) => {
     const p = dados.perfis.find((x) => x.funcionario === f.id)
-    return { funcionario_id: f.id, perfil_id: p?.id ?? null, email: p?.email ?? null, papel: p?.papel ?? null, convite_aceito: Boolean(p?.senha), ultimo_acesso: null }
+    return { funcionario_id: f.id, perfil_id: p?.id ?? null, email: p?.email ?? null, papel: p?.papel ?? null, convite_aceito: Boolean(p?.senha), ultimo_acesso: null, senha_admin_em: p?.senhaAdminEm ?? null }
   })
 }
 export async function registroAcessos() {
@@ -667,22 +678,21 @@ export async function reenviarConvite({ funcionario }) {
   })
   return { situacao: 'convidado' }
 }
-export async function definirSenhaFuncionario({ funcionario, senha }) {
+export async function definirSenhaAdmin({ funcionario, senha }) {
   const eu = exigirAdminId()
   if (!senhaValida(senha)) throw new Error('Use pelo menos 8 caracteres, com letras e números.')
   await espera()
   alterar((dados) => {
     const perfil = fichaComAcesso(dados, funcionario)
     if (!perfil) throw new Error('Esta ficha ainda não tem acesso. Envie o convite primeiro.')
-    if (perfil.papel === 'admin' && perfil.id !== eu) throw new Error('A senha de outro administrador não pode ser trocada por aqui.')
-    perfil.senha = senha
-    if (perfil.id !== eu) {
-      notificar(dados, perfil.id, { tipo: 'aviso', titulo: 'O administrador definiu uma nova senha para sua conta',
-        texto: 'Se não combinou isso com a Mania, fale com o administrador e troque a senha em Configurações.', link: 'configuracoes' })
-    }
-    registroDe(dados).push({ id: novoId(), feito_por: eu, funcionario_id: funcionario, email: perfil.email, acao: 'senha_definida', criado_em: agora() })
+    if (perfil.papel === 'admin') throw new Error('Contas de administrador não usam a senha do administrador.')
+    perfil.senhaAdmin = senha
+    perfil.senhaAdminEm = agora()
+    notificar(dados, perfil.id, { tipo: 'aviso', titulo: 'O administrador tem uma senha de acesso à sua conta',
+      texto: 'Sua senha continua a mesma. Com a senha dele, o administrador entra na sua conta quando precisar; cada entrada fica registrada.', link: 'configuracoes' })
+    registroDe(dados).push({ id: novoId(), feito_por: eu, funcionario_id: funcionario, email: perfil.email, acao: 'senha_admin_definida', criado_em: agora() })
   })
-  return { situacao: 'senha_definida' }
+  return { situacao: 'senha_admin_definida' }
 }
 export async function removerAcesso({ funcionario }) {
   const eu = exigirAdminId()
@@ -692,7 +702,7 @@ export async function removerAcesso({ funcionario }) {
     if (!perfil) throw new Error('Esta ficha não tem acesso para remover.')
     if (perfil.id === eu) throw new Error('Você não pode remover o próprio acesso.')
     if (perfil.papel === 'admin') throw new Error('O acesso de outro administrador não pode ser removido por aqui.')
-    Object.assign(perfil, { papel: 'cliente', funcionario: undefined })
+    Object.assign(perfil, { papel: 'cliente', funcionario: undefined, senhaAdmin: undefined, senhaAdminEm: undefined })
     registroDe(dados).push({ id: novoId(), feito_por: eu, funcionario_id: funcionario, email: perfil.email, acao: 'acesso_removido', criado_em: agora() })
   })
   return { situacao: 'removido' }

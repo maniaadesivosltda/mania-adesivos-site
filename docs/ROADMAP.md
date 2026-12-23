@@ -30,13 +30,13 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [ ] Confirmar categorias e produtos
 - [x] WhatsApp da loja (31) 97314-3425; (31) 98905-4856 é da Neia; (31) 8927-1075 é do Guilherme
 - [ ] Link da loja da Quartzo na Shopee (hoje vai para a página inicial da Shopee)
-- [ ] Rodar no banco da nuvem a migração `20261226120000_configuracoes_foto_depoimento.sql` quando o Supabase for para produção
 - [ ] Fotos reais para o portfólio e produtos
 - [ ] Texto institucional "Sobre"
 
 ## Etapa 3 — Banco de dados e arquivos
 - [x] Supabase local: produtos, pedidos e orçamentos
-- [ ] Supabase na nuvem para o site publicado (até lá, o site publicado roda em modo demonstração)
+- [x] Supabase na nuvem criado e configurado (migrações, catálogo, equipe, funções, e-mails pelo Gmail da Mania) (0.8.3)
+- [ ] Site publicado ligado ao banco da nuvem: pôr `VITE_SUPABASE_URL` e a chave pública nos secrets do GitHub Actions e publicar (precisa de autorização)
 - [x] Cadastro e login de clientes por e-mail e CPF (local)
 - [ ] Login com Google (precisa do cliente OAuth da conta Google da Mania)
 - [x] Painel da equipe: pedidos, orçamentos, clientes e status (local e demonstração)
@@ -88,11 +88,11 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] Listas suspensas, caixas de marcar, seletores de arquivo, cor e faixa com o visual do site
 - [x] E-mails da conta com a identidade da Mania (gerados por `npm run emails`)
 - [x] Confirmação do cadastro por código (reenvio a cada 30 s, 5 tentativas) (0.8.2, local)
-- [x] Acesso da equipe pelo painel: convite por e-mail, senha definida pelo administrador, remoção e histórico (0.8.2, local)
+- [x] Acesso da equipe pelo painel: convite por e-mail, remoção e histórico (0.8.2, local)
+- [x] Senha do administrador nas contas da equipe, sem trocar a senha do funcionário (0.8.3; local e nuvem)
+- [ ] Trocar os logins provisórios da Neia e do Guilherme (Gmail da Mania com +neia / +guilherme) pelos e-mails deles
 - [x] E-mails de pedido com foto grande, "Confira mais produtos" e mapa da loja (modelos; 0.8.2)
-- [ ] Em produção: pôr o endereço do site publicado (`…/entrar/`) nas URLs permitidas do Supabase (Authentication → URL Configuration), senão o link do convite não volta para o site; publicar `equipe-acesso` (`supabase functions deploy`)
 - [ ] Envio automático dos e-mails de pedido (recebido, andamento, pronto, mensagem nova, promoção), respeitando as preferências: precisa de um serviço de envio (ex.: Resend) e de uma Edge Function; modelos já em `supabase/templates/pedidos/`
-- [ ] Em produção: copiar os e-mails da conta no painel do Supabase e ligar um SMTP próprio (o padrão do Supabase envia poucos por hora)
 - [ ] Recuperação de senha por WhatsApp: código enviado pela extensão do WhatsApp da Mania (futura). Não haverá verificação por SMS
 - [ ] Entregas (logística e taxa) → ligar `loja.entregaDisponivel`
 - [ ] Ligar o Realtime do Supabase em produção (no local fica desligado para economizar memória)

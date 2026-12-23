@@ -1,4 +1,4 @@
-// Acesso da equipe ao painel: convite por e-mail, senha definida pelo administrador e remoção.
+// Acesso da equipe ao painel: convite por e-mail, senha do administrador e remoção.
 // Quem decide é a Edge Function equipe-acesso (confere se é administrador); a leitura vem da
 // função acessos_equipe() e da tabela registro_acessos_equipe, que só o administrador enxerga.
 import { supabase } from './supabase.js'
@@ -8,6 +8,7 @@ import { modoDemo } from './demo.js'
 export const PAPEIS_CONVITE = { atendimento: 'Atendimento', producao: 'Produção', admin: 'Administrador' }
 export const ACOES_REGISTRO = {
   convite: 'enviou o convite para', ligado: 'ligou a conta', senha_definida: 'definiu uma senha para', acesso_removido: 'removeu o acesso de',
+  senha_admin_definida: 'definiu a senha do administrador de', entrada_admin: 'entrou com a senha do administrador em',
 }
 
 async function chamar(corpo) {
@@ -20,7 +21,7 @@ async function chamar(corpo) {
   return data
 }
 
-/** [{ funcionario_id, perfil_id, email, papel, convite_aceito, ultimo_acesso }] */
+/** [{ funcionario_id, perfil_id, email, papel, convite_aceito, ultimo_acesso, senha_admin_em }] */
 export async function acessosEquipe() {
   if (modoDemo) return demo.acessosEquipe()
   const { data, error } = await supabase.rpc('acessos_equipe')
@@ -47,9 +48,10 @@ export async function reenviarConvite({ funcionario }, retorno) {
   return chamar({ acao: 'reenviar', funcionario, retorno })
 }
 
-export async function definirSenhaFuncionario({ funcionario, senha }) {
-  if (modoDemo) return demo.definirSenhaFuncionario({ funcionario, senha })
-  return chamar({ acao: 'definir_senha', funcionario, senha })
+/** Segunda senha da conta, só do administrador: a senha própria do funcionário não muda. */
+export async function definirSenhaAdmin({ funcionario, senha }) {
+  if (modoDemo) return demo.definirSenhaAdmin({ funcionario, senha })
+  return chamar({ acao: 'senha_admin', funcionario, senha })
 }
 
 export async function removerAcesso({ funcionario }) {

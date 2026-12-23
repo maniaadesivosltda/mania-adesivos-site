@@ -12,14 +12,14 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Para fundo claro: `logo-claro.webp`. Original com fundo grafite: `logo.webp`.
 
-### Estado atual (23/12/2026) — versão 0.8.2 (local; publicado: 0.8.0)
+### Estado atual (23/12/2026) — versão 0.8.3 (local; publicado: 0.8.0)
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
 - **GitHub:** conta **`maniaadesivosltda`** (exclusiva da Mania), repositório `mania-adesivos-site`, publicado pelo GitHub Pages via Actions. **Não usar a conta pessoal `SrTob`** neste projeto (o `gh` guarda as duas; conferir com `gh auth status`).
 - **Commits:** autor local configurado como "Mania Adesivos" com o e-mail noreply do GitHub da conta.
 - **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp da loja: (31) 97314-3425 (`loja.whatsapp`); (31) 98905-4856 é da Neia; (31) 8927-1075 é do Guilherme.
-- **Banco:** Supabase **local** (Docker, portas 5532x) com catálogo, pedidos, orçamentos e bucket de artes. O site publicado ainda roda sem banco (catálogo local). Artes em **PDF vetorial**; em produção, arquivos no Google Drive da Mania (planejado). Ver `docs/DECISIONS.md`.
+- **Banco:** Supabase **local** (Docker, portas 5532x) para desenvolvimento e Supabase **na nuvem** (projeto `mania-adesivos`, ref `yqdzgyrgbhibhzflxpds`, São Paulo, plano grátis) já configurado, com e-mails pelo Gmail da Mania. O site publicado ainda roda sem banco até a troca ser publicada; `npm run dev:nuvem` testa o local ligado à nuvem. Artes em **PDF vetorial**; em produção, arquivos no Google Drive da Mania (planejado). Ver `docs/DECISIONS.md`.
 - **Visual 0.2.0:** fontes Saira/Inter, ícones Lucide/Simple Icons (licenças em `docs/CREDITOS.md`).
 - **Conta e editor 0.3.0 (só local):** login por e-mail ou CPF (Edge Function `login-cpf`), Google aguardando cliente OAuth da Mania; página Minha conta; editor "Crie sua arte" (Fabric.js → PDF vetorial) com taxa da plataforma demonstrativa. Referência de login: projeto Quartzo (`../Quartzo-grafica`).
 - **Painel da equipe 0.4.0:** `/admin/` com permissões no banco e visual próprio (0.4.1), diferente de Minha conta. Contas de teste locais em `supabase/contas-teste.sql`.
@@ -31,6 +31,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Editor estilo Corel 0.7.0 (só local):** fases 1 a 7 prontas (layout Corel, camadas, texto em curva, contorno de corte, caneta e nós, ajustes de imagem, conferência para impressão, modelos e simulação) e tela "Produtos do editor" no painel. Exportar exige login; cliente recebe prévia com marca-d'água, equipe os arquivos limpos. Pendências e módulos em `docs/EDITOR.md`. Backup do editor antigo: branch `backup/antes-editor-corel`.
 - **Atendimento pelo site 0.8.0 (só local):** chat do pedido (cliente ↔ equipe), cartão do pedido detalhado (quem cuida, itens com foto), sininho de notificações, aba Configurações (foto, tema automático, e-mails, senha), aviso de retirada na loja (`loja.entregaDisponivel` = false) e e-mails da Mania gerados por `npm run emails`. Envio de e-mails de pedido e recuperação por WhatsApp: planejados (`docs/ROADMAP.md`).
 - **0.8.2 (só local):** cadastro confirmado por código (30 s entre reenvios, 5 tentativas), acesso da equipe pelo painel (convite, senha definida pelo admin, histórico; Edge Function `equipe-acesso`) e e-mails de pedido com foto, vitrine e mapa da loja (OpenStreetMap). Senhas locais trocadas da equipe ficam em `senhas-locais.md` (fora do git).
+- **0.8.3:** senha do administrador nas contas da equipe (segunda senha só do admin; a do funcionário não muda; Edge Function `login-equipe`). Na nuvem: admin = Gmail da Mania; Neia e Guilherme com logins provisórios `+neia` / `+guilherme` do mesmo Gmail.
 - **Crédito no rodapé:** "Gostou do site e quer um parecido?" → `loja.credito` (pedido do desenvolvedor; não é crédito de IA).
 - **Site publicado sem banco = modo demonstração** (`src/servicos/demo.js`): contas de teste e dados só no navegador.
 - **Publicação:** push na `main` publica; só com autorização do cliente.
@@ -130,4 +131,4 @@ Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.
 
 ## Comandos
 
-`npm run dev` (local) · `npm test` (regras) · `npm run build` (gera `dist/`) · `npm run db:start` / `db:seed` / `db:stop` (banco local) · `npm run emails` (gera os e-mails). Push na `main` publica no GitHub Pages.
+`npm run dev` (local) · `npm run dev:nuvem` (local ligado ao banco da nuvem) · `npm test` (regras) · `npm run build` (gera `dist/`) · `npm run db:start` / `db:seed` / `db:stop` (banco local) · `npm run emails` (gera os e-mails). Push na `main` publica no GitHub Pages.

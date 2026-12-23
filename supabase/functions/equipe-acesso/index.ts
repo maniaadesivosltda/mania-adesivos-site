@@ -5,9 +5,10 @@
 //   ("Você entrou para a equipe da Mania") e a pessoa cria a própria senha. Conta que já existe: só liga.
 // POST { acao: 'reenviar', funcionario, retorno }
 //   Manda o convite de novo para quem ainda não criou a senha.
-// POST { acao: 'definir_senha', funcionario, senha }
-//   O administrador define uma senha para a conta do funcionário (para entrar nela ou destravar o acesso).
-//   A pessoa recebe um aviso no sininho e a ação fica registrada.
+// POST { acao: 'senha_admin', funcionario, senha }
+//   Senha do administrador para a conta (atendimento ou produção): uma segunda senha, guardada só como
+//   hash, para o admin entrar sem pedir a do funcionário. A senha própria da pessoa não muda.
+//   Quem confere no login é a função login-equipe. A pessoa recebe um aviso e a ação fica registrada.
 // POST { acao: 'remover', funcionario }
 //   A conta volta a ser de cliente e sai da ficha.
 //
@@ -100,22 +101,20 @@ Deno.serve(async (req) => {
     return responder({ situacao: 'convidado' })
   }
 
-  if (acao === 'definir_senha') {
+  if (acao === 'senha_admin') {
     const senha = String(corpo.senha ?? '')
     if (!atual) return erro(`A ficha de ${ficha.nome} ainda não tem acesso. Envie o convite primeiro.`, 409)
-    if (protegida) return erro('A senha de outro administrador não pode ser trocada por aqui.', 403)
+    if (atual.papel === 'admin') return erro('Contas de administrador não usam a senha do administrador.', 403)
     if (!senhaValida(senha)) return erro('Use pelo menos 8 caracteres, com letras e números.')
-    const { error } = await servico.auth.admin.updateUserById(atual.id, { password: senha, email_confirm: true })
+    const { error } = await servico.rpc('definir_senha_admin', { perfil: atual.id, senha, por: user.id })
     if (error) return erro('Não foi possível salvar a senha agora. Tente de novo.', 502)
-    if (atual.id !== user.id) {
-      await servico.from('notificacoes').insert({
-        perfil_id: atual.id, tipo: 'aviso', titulo: 'O administrador definiu uma nova senha para sua conta',
-        texto: 'Se não combinou isso com a Mania, fale com o administrador e troque a senha em Configurações.',
-        link: 'configuracoes',
-      })
-    }
-    await registrar(user.id, ficha.id, atual.email, 'senha_definida')
-    return responder({ situacao: 'senha_definida' })
+    await servico.from('notificacoes').insert({
+      perfil_id: atual.id, tipo: 'aviso', titulo: 'O administrador tem uma senha de acesso à sua conta',
+      texto: 'Sua senha continua a mesma. Com a senha dele, o administrador entra na sua conta quando precisar; cada entrada fica registrada.',
+      link: 'configuracoes',
+    })
+    await registrar(user.id, ficha.id, atual.email, 'senha_admin_definida')
+    return responder({ situacao: 'senha_admin_definida' })
   }
 
   if (acao === 'remover') {
@@ -124,6 +123,7 @@ Deno.serve(async (req) => {
     if (atual.id === user.id) return erro('Você não pode remover o próprio acesso.', 403)
     await servico.from('funcionarios').update({ perfil_id: null }).eq('id', ficha.id)
     await servico.from('perfis').update({ papel: 'cliente' }).eq('id', atual.id)
+    await servico.from('senhas_admin_equipe').delete().eq('perfil_id', atual.id) // conta de cliente não tem senha do admin
     await registrar(user.id, ficha.id, atual.email, 'acesso_removido')
     return responder({ situacao: 'removido' })
   }

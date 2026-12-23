@@ -1,12 +1,12 @@
 // Painel → Equipe: acesso de cada funcionário (só o administrador vê).
-// Convidar por e-mail, definir senha (para o admin entrar na conta) e remover o acesso.
+// Convidar por e-mail, senha do administrador (para entrar na conta sem pedir a do funcionário) e remover o acesso.
 // Quem confere e executa é a Edge Function equipe-acesso; aqui ficam só as telas.
 import { escaparHtml as e } from '../utils/html.js'
 import { icone } from '../componentes/icones.js'
 import { campo, barraForcaSenha, prepararFormulario, validar, erroGeral, ocupado } from '../componentes/formulario.js'
 import { emailValido, senhaValida } from '../servicos/validacao.js'
 import {
-  PAPEIS_CONVITE, ACOES_REGISTRO, convidarFuncionario, reenviarConvite, definirSenhaFuncionario, removerAcesso,
+  PAPEIS_CONVITE, ACOES_REGISTRO, convidarFuncionario, reenviarConvite, definirSenhaAdmin, removerAcesso,
 } from '../servicos/acesso-equipe.js'
 import { modoDemo } from '../servicos/demo.js'
 
@@ -38,9 +38,11 @@ export function htmlAcessoFicha(f, acesso, registros, nomeDe) {
       <header>${icone('check', 'icone icone-p')}<b>Acesso ao painel</b><span class="etiqueta">${e(PAPEIS_CONVITE[acesso.papel] ?? acesso.papel)}</span></header>
       <p class="acesso-email">${icone('mail', 'icone icone-p')}${e(acesso.email)}</p>
       <small class="${acesso.convite_aceito ? '' : 'acesso-pendente'}">${situacao}</small>
+      ${acesso.papel === 'admin' ? '' : `<small class="acesso-senha-admin">${icone('key-round', 'icone icone-p')}${acesso.senha_admin_em
+        ? `Senha do administrador definida em ${quando(acesso.senha_admin_em)}` : 'Sem senha do administrador'}</small>`}
       <div class="acesso-acoes">
         ${acesso.convite_aceito ? '' : `<button type="button" class="btn btn-claro" data-acesso="reenviar" data-funcionario="${e(f.id)}">Reenviar convite</button>`}
-        <button type="button" class="btn btn-claro" data-acesso="senha" data-funcionario="${e(f.id)}">${icone('lock', 'icone icone-p')}Definir senha</button>
+        ${acesso.papel === 'admin' ? '' : `<button type="button" class="btn btn-claro" data-acesso="senha" data-funcionario="${e(f.id)}">${icone('key-round', 'icone icone-p')}${acesso.senha_admin_em ? 'Trocar senha do admin' : 'Senha do administrador'}</button>`}
         <button type="button" class="btn-texto" data-acesso="remover" data-funcionario="${e(f.id)}">Remover acesso</button>
       </div>
       ${linhas}
@@ -58,7 +60,7 @@ export function abrirAcesso(dialogo, { acao, funcionario: f, acesso, aoConcluir 
   if (acao === 'convidar' || acao === 'reenviar') {
     const reenvio = acao === 'reenviar'
     dialogo.innerHTML = topo(reenvio ? `Reenviar convite para ${e(f.nome)}` : `Convidar ${e(f.nome)}`,
-      modoDemo ? 'Na demonstração não sai e-mail: depois do convite, use "Definir senha" para entrar na conta.'
+      modoDemo ? 'Na demonstração não sai e-mail: depois do convite, use "Senha do administrador" para entrar na conta.'
         : 'A pessoa recebe "Você entrou para a equipe da Mania" e cria a própria senha.') + `
       <form class="dialogo-corpo form-acesso" novalidate>
         <div class="estado-erro" role="alert"></div>
@@ -89,13 +91,13 @@ export function abrirAcesso(dialogo, { acao, funcionario: f, acesso, aoConcluir 
       }
     })
   } else if (acao === 'senha') {
-    dialogo.innerHTML = topo(`Definir senha de ${e(f.nome)}`, `Para você entrar na conta ${e(acesso.email)} ou destravar o acesso.`) + `
+    dialogo.innerHTML = topo(`Senha do administrador para ${e(f.nome)}`, `Uma segunda senha da conta ${e(acesso.email)}, só sua: entre com esse e-mail e ela, sem pedir a de ${e(f.nome)}.`) + `
       <form class="dialogo-corpo form-acesso" novalidate>
         <div class="estado-erro" role="alert"></div>
         ${campo({ nome: 'senha', rotulo: 'Nova senha', tipo: 'password', iconeNome: 'lock', auto: 'new-password', max: 72, dica: 'Pelo menos 8 caracteres, com letras e números.' })}
         ${barraForcaSenha()}
         ${campo({ nome: 'confirmacao', rotulo: 'Repita a senha', tipo: 'password', iconeNome: 'lock', auto: 'new-password', max: 72 })}
-        <div class="caixa-aviso">${icone('circle-alert', 'icone icone-p')}<span>${e(f.nome)} recebe um aviso no sininho e a troca fica registrada no histórico. Combine antes com a pessoa.</span></div>
+        <div class="caixa-aviso">${icone('circle-alert', 'icone icone-p')}<span>A senha de ${e(f.nome)} continua a mesma. Cada entrada com a sua fica no histórico e ${e(f.nome)} recebe um aviso no sininho.</span></div>
         <button class="btn btn-largo" type="submit">Salvar senha</button>
       </form>`
     const form = dialogo.querySelector('form')
@@ -108,9 +110,9 @@ export function abrirAcesso(dialogo, { acao, funcionario: f, acesso, aoConcluir 
       })
       if (!ok) return
       try {
-        await ocupado(ev.submitter, 'Salvando…', () => definirSenhaFuncionario({ funcionario: f.id, senha: form.elements.senha.value }))
+        await ocupado(ev.submitter, 'Salvando…', () => definirSenhaAdmin({ funcionario: f.id, senha: form.elements.senha.value }))
         dialogo.close()
-        aoConcluir(`Senha de ${f.nome} definida`)
+        aoConcluir(`Senha do administrador para ${f.nome} salva`)
       } catch (erro) {
         erroGeral(form, erro.message)
       }
