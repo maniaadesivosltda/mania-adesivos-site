@@ -1,5 +1,7 @@
 // Login, cadastro e sessão do cliente (Supabase Auth). Sem DOM.
 import { supabase, bancoConfigurado, provedoresAtivos } from './supabase.js'
+
+export { manterConectado, sessaoMantida } from './supabase.js'
 import { apenasDigitos } from './validacao.js'
 
 export const loginDisponivel = bancoConfigurado

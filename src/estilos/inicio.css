@@ -79,7 +79,6 @@
 .estrelas { display: flex; color: var(--cor-estrela); }
 .estrelas .icone { width: 20px; height: 20px; fill: currentColor; }
 .estrelas .icone.vazia { fill: none; }
-.marca-google { color: var(--cor-google); }
 .marca-instagram { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--gradiente-instagram); color: #fff; }
 
 @media (max-width: 1100px) {
@@ -137,3 +136,18 @@
 .botao-favorito:hover { color: var(--cor-vermelho); transform: scale(1.08); }
 .botao-favorito[aria-pressed="true"] { color: var(--cor-vermelho); }
 .botao-favorito[aria-pressed="true"] .icone { fill: currentColor; }
+
+/* Impressão 3D (leva ao catálogo da Quartzo Studio) */
+.faixa-3d { display: flex; align-items: center; gap: var(--espaco-5); margin-top: var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-grande); background: linear-gradient(120deg, #1d1e21, #34363b); color: #fff; transition: transform var(--transicao), box-shadow var(--transicao); }
+.faixa-3d:hover { transform: translateY(-2px); box-shadow: var(--sombra-2); }
+.faixa-3d-icone { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(135deg, #7b3fe4, #2a7de1); }
+.faixa-3d-icone .icone { width: 28px; height: 28px; }
+.faixa-3d-texto { flex: 1; display: grid; gap: 2px; }
+.faixa-3d-texto small { color: #b9a4ff; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.faixa-3d-texto b { font-size: 18px; }
+.faixa-3d-texto span { color: #c9cbd0; font-size: 13px; }
+.faixa-3d .btn { flex: none; }
+@media (max-width: 700px) {
+  .faixa-3d { flex-wrap: wrap; }
+  .faixa-3d .btn { width: 100%; justify-content: center; }
+}

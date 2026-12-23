@@ -99,11 +99,3 @@
   .linha-conta summary { flex-wrap: wrap; }
   .aviso-conta { flex-wrap: wrap; }
 }
-
-/* Páginas de texto (termos e privacidade) */
-.pagina-texto { max-width: 760px; padding-block: var(--espaco-6) var(--espaco-8); }
-.pagina-texto .risco { color: var(--cor-vermelho); }
-.pagina-texto h1 { margin: var(--espaco-3) 0; }
-.pagina-texto h2 { margin: var(--espaco-6) 0 var(--espaco-3); font-size: 22px; }
-.pagina-texto p, .pagina-texto li { color: #3c3e43; }
-.pagina-texto ul { list-style: disc; padding-left: 20px; display: grid; gap: 6px; }

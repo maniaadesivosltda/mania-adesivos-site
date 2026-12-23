@@ -7,7 +7,7 @@
 .acesso-visual::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--cor-grafite) 18%, #292a2d99 55%, #292a2d40); }
 .acesso-visual::after { content: ""; position: absolute; right: 12%; top: -10%; width: 12px; height: 120%; background: var(--cor-vermelho-vivo); transform: skewX(-18deg); opacity: .9; z-index: -1; }
 .acesso-texto { position: absolute; left: var(--espaco-7); right: var(--espaco-7); bottom: var(--espaco-7); }
-.acesso-texto .logo { height: 72px; width: auto; margin-bottom: var(--espaco-5); }
+.acesso-texto .logo { height: 88px; width: auto; margin-bottom: var(--espaco-5); }
 .acesso-texto h2 { font-size: clamp(34px, 3.6vw, 52px); }
 .acesso-texto h2 span { display: block; color: var(--cor-vermelho-vivo); }
 .acesso-texto ul { display: grid; gap: 10px; margin-top: var(--espaco-5); color: #d5d6d9; }
@@ -77,3 +77,16 @@
   .cartao-acesso .linha-2 { grid-template-columns: 1fr; }
   .convite { flex-direction: column; align-items: stretch; }
 }
+
+/* Botão do Google no padrão de cores da marca (G colorido, borda neutra) */
+.botao-google { border: 1px solid #dadce0; background: #fff; color: #3c4043; font-weight: 600; }
+.botao-google:hover { background: #f8faff; border-color: #c6dafc; box-shadow: 0 1px 3px #4285f433; }
+.botao-google .icone { width: 20px; height: 20px; }
+
+.caixa small { display: block; margin-top: 2px; color: var(--cor-texto-suave); font-size: 12px; }
+.link-visitante { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: var(--espaco-4); color: var(--cor-texto-suave); font-size: 14px; font-weight: 600; }
+.link-visitante:hover { color: var(--cor-vermelho); }
+
+/* Janela dos termos (cadastro) */
+.janela-texto .dialogo-corpo { max-height: 60vh; overflow: auto; }
+.dialogo-rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-5); background: #fff; border-top: 1px solid var(--cor-linha); }

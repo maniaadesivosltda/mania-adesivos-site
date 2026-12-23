@@ -13,8 +13,9 @@ import { porId, escaparHtml } from '../utils/html.js'
 import { inserirIcones, icone } from '../componentes/icones.js'
 import { mostrarAviso } from '../componentes/aviso.js'
 import { campo, barraForcaSenha, prepararFormulario, validar, erroGeral, ocupado } from '../componentes/formulario.js'
+import { ligarJanelaTermos } from '../componentes/janela-termos.js'
 import {
-  loginDisponivel, entrarComEmail, entrarComCpf, entrarComGoogle, cadastrar, cpfEmUso,
+  loginDisponivel, manterConectado, sessaoMantida, entrarComEmail, entrarComCpf, entrarComGoogle, cadastrar, cpfEmUso,
   reenviarConfirmacao, pedirNovaSenha, trocarSenha, sair, aoMudarSessao, cadastroCompleto,
 } from '../servicos/autenticacao.js'
 import { meuPerfil, atualizarPerfil } from '../servicos/conta.js'
@@ -33,9 +34,12 @@ let telaAtual = ''
 
 const primeiroNome = (nome = '') => nome.trim().split(/\s+/)[0] || ''
 const irParaVoltar = () => location.replace(voltar)
+// Visitante volta para onde estava, menos para a área logada (que mandaria de novo para cá).
+const destinoVisitante = voltar.startsWith(`${BASE}conta`) ? BASE : voltar
+const linkVisitante = () => `<a class="link-visitante" href="${destinoVisitante}">Continuar como visitante${icone('chevron-right', 'icone icone-p')}</a>`
 
 const botaoGoogle = (texto) =>
-  `<button type="button" class="btn btn-claro btn-largo botao-google" id="google">${icone('google', 'icone marca-google')}<span>${texto}</span></button>`
+  `<button type="button" class="btn btn-claro btn-largo botao-google" id="google">${icone('google-cor')}<span>${texto}</span></button>`
 const divisor = (texto) => `<div class="divisor"><span>${texto}</span></div>`
 
 function desenhar(tela, html) {
@@ -48,6 +52,8 @@ function desenhar(tela, html) {
 function ligarGoogle() {
   cartao.querySelector('#google')?.addEventListener('click', async (e) => {
     try {
+      const manter = cartao.querySelector('[name=manter]')
+      if (manter) manterConectado(manter.checked)
       await ocupado(e.currentTarget, 'Abrindo o Google…', () => entrarComGoogle(enderecoDestaPagina))
     } catch (erro) {
       mostrarAviso(erro.message)
@@ -90,12 +96,15 @@ function telaEntrar(painel) {
       ${campo({ nome: 'identificador', rotulo: 'E-mail ou CPF', iconeNome: 'user', mascara: 'cpf-ou-email', auto: 'username', max: 120 })}
       ${campo({ nome: 'senha', rotulo: 'Senha', tipo: 'password', iconeNome: 'lock', auto: 'current-password', max: 72,
         lateral: '<button type="button" class="link-lateral" id="esqueci">Esqueci minha senha</button>' })}
+      <label class="caixa"><input type="checkbox" name="manter" ${sessaoMantida() ? 'checked' : ''}>
+        <span>Manter conectado<small>Desmarque em computador compartilhado: a sessão acaba ao fechar a aba.</small></span></label>
       <button class="btn btn-largo" type="submit">Entrar</button>
     </form>
     <div class="convite">
       <div><b>Novo por aqui?</b><small>Crie sua conta em menos de um minuto.</small></div>
       <button type="button" class="btn btn-claro" id="irCadastro">Criar conta</button>
-    </div>`
+    </div>
+    ${linkVisitante()}`
   const form = painel.querySelector('form')
   painel.querySelector('#irCadastro').addEventListener('click', () => trocarAba('cadastro'))
   painel.querySelector('#esqueci').addEventListener('click', () => {
@@ -114,6 +123,7 @@ function telaEntrar(painel) {
       senha: (c) => (c.value ? '' : 'Digite sua senha.'),
     })
     if (!ok) return
+    manterConectado(form.elements.manter.checked)
     try {
       await ocupado(e.submitter, 'Entrando…', () =>
         porCpf ? entrarComCpf(identificador.value, senha.value) : entrarComEmail(identificador.value, senha.value))
@@ -143,8 +153,10 @@ function telaCadastro(painel) {
       <label class="caixa"><input type="checkbox" name="novidades"><span>Quero receber promoções e novidades.</span></label>
       <button class="btn btn-largo" type="submit">Criar conta</button>
     </form>
-    <p class="centro texto-suave">Já tem conta? <button type="button" class="link-lateral" id="irEntrar">Entrar</button></p>`
+    <p class="centro texto-suave">Já tem conta? <button type="button" class="link-lateral" id="irEntrar">Entrar</button></p>
+    ${linkVisitante()}`
   const form = painel.querySelector('form')
+  ligarJanelaTermos(form, form.elements.termos)
   painel.querySelector('#irEntrar').addEventListener('click', () => trocarAba('entrar'))
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
@@ -172,7 +184,7 @@ function telaCadastro(painel) {
 
 const caixaTermos = (marcado = false) => `
   <label class="caixa"><input type="checkbox" name="termos" ${marcado ? 'checked' : ''}>
-    <span>Li e aceito os <a href="../privacidade/" target="_blank" rel="noopener">Termos de uso e a Política de privacidade</a>.</span></label>
+    <span>Li e aceito os <a href="${BASE}privacidade/" target="_blank" rel="noopener" data-termos>Termos de uso e a Política de privacidade</a>.</span></label>
   <span class="erro-campo" data-erro="termos" role="alert"></span>`
 
 /** Regras comuns ao cadastro e ao "completar cadastro". */
@@ -286,6 +298,7 @@ function telaCompletar(perfil) {
     </form>
     <button type="button" class="btn-texto centro bloco" id="outraConta">Usar outra conta</button>`)
   const form = cartao.querySelector('form')
+  ligarJanelaTermos(form, form.elements.termos)
   cartao.querySelector('#outraConta').addEventListener('click', () => sair())
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
