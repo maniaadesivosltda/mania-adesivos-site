@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## 0.5.1 — 23/12/2026
+
+- Tela preta de carregamento: a página não aparece mais "crua" ao recarregar.
+- Montagem refeita com a biblioteca Motion: cada parte do topo entra como um slide; ao recarregar com a página rolada, não monta (o topo bugava).
+- Seções animam ao entrar na tela e terminam a animação mesmo se a rolagem parar; barra de progresso da rolagem.
+- Banner: o risco vermelho não atravessa mais o título, pontos numa pílula escura (visíveis em qualquer foto), botão do cartão vermelho não vaza, troca como slide e continua trocando com "reduzir movimento".
+- Benefícios em 2 colunas entre 800 e 1100 px.
+- Crédito do rodapé aponta para https://srtob.github.io/.
+
 ## 0.5.0 — 23/12/2026
 
 - Equipe: fichas da Neia e do Guilherme com foto, na página inicial ("Nossa equipe") e no painel (perfil com números e serviços).

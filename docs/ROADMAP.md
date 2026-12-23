@@ -70,7 +70,7 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] Minha fila de cada funcionário, funil por responsável e repasse entre colegas
 - [x] Depoimentos com aprovação do administrador
 - [x] Aviso de fora do horário com o dia e a hora de volta
-- [x] Animações da página inicial (abertura, revelar ao rolar, banners)
+- [x] Animações da página inicial (tela de carregamento, montagem em slides, revelar ao rolar, banners)
 - [ ] Confirmar com a Mania a divisão de serviços entre Neia e Guilherme
 - [ ] Feriados no horário de atendimento
 - [ ] Tela para cadastrar ou editar funcionários (hoje pelo seed/Studio)

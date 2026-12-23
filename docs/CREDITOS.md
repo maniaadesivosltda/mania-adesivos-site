@@ -19,6 +19,10 @@ Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão em
 - **Fabric.js** (MIT): desenho no navegador.
 - **jsPDF** (MIT) e **svg2pdf.js** (MIT): geração do PDF vetorial.
 
+## Animações (npm)
+
+- **Motion** (https://motion.dev, MIT, gratuita): montagem da página, revelar ao rolar e troca dos banners. Pesquisadas e não usadas: GSAP (gratuita, mas com licença própria da Webflow, não MIT), anime.js (MIT) e Embla Carousel (MIT). Nenhuma delas cobra.
+
 ## Ícones (`src/icones/sprite.svg`)
 
 - **Lucide** (https://lucide.dev): ícones de interface (busca, carrinho, relógio, etc.). Licença ISC:
