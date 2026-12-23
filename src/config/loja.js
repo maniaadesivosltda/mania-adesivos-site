@@ -64,4 +64,6 @@ export const chavesArmazenamento = {
   carrinho: 'mania-carrinho-v1',
   // Produto que o visitante tentou favoritar antes de entrar: é salvo assim que ele volta logado.
   favoritoPendente: 'mania-favorito-pendente',
+  // Arte do editor com "Outro" produto, levada para o formulário de orçamento (sessionStorage).
+  orcamentoArte: 'mania-orcamento-arte',
 }

@@ -21,6 +21,7 @@ export const produtos = [
     precoBase: 29.9, unidade: 'kit com 50 unidades', imagem: 'img/produtos/adesivos.webp', prazo: 'A combinar',
     tamanhos: [{ nome: '5 × 5 cm', fator: 1 }, { nome: '8 × 8 cm', fator: 1.6 }, { nome: '10 × 10 cm', fator: 2 }],
     acabamentos: [{ nome: 'Vinil brilho', fator: 1 }, { nome: 'Vinil fosco', fator: 1.12 }, { nome: 'Vinil laminado', fator: 1.3 }],
+    tamanhoLivre: { minimo: 2, maximo: 100 }, // tamanho personalizado no editor (cm); preço a combinar
   },
   {
     id: 'rotulos-etiquetas', categoria: 'rotulos', nome: 'Rótulos e etiquetas',
@@ -29,6 +30,7 @@ export const produtos = [
     precoBase: 39.9, unidade: 'kit com 100 unidades', imagem: 'img/produtos/rotulos.webp', prazo: 'A combinar',
     tamanhos: [{ nome: '4 × 4 cm', fator: 1 }, { nome: '5 × 7 cm', fator: 1.5 }, { nome: '8 × 10 cm', fator: 2 }],
     acabamentos: [{ nome: 'Papel adesivo', fator: 1 }, { nome: 'Vinil brilho', fator: 1.3 }, { nome: 'Vinil fosco', fator: 1.4 }],
+    tamanhoLivre: { minimo: 2, maximo: 30 }, // tamanho personalizado no editor (cm); preço a combinar
   },
   {
     id: 'banner-personalizado', categoria: 'banners', nome: 'Banner personalizado',
@@ -37,6 +39,7 @@ export const produtos = [
     precoBase: 49.9, unidade: 'unidade', imagem: 'img/produtos/banner.webp', prazo: 'A combinar',
     tamanhos: [{ nome: '60 × 90 cm', fator: 1 }, { nome: '80 × 120 cm', fator: 1.5 }, { nome: '100 × 150 cm', fator: 2.2 }],
     acabamentos: [{ nome: 'Lona com bastão e cordão', fator: 1 }, { nome: 'Lona com ilhós', fator: 1.1 }],
+    tamanhoLivre: { minimo: 30, maximo: 300 }, // tamanho personalizado no editor (cm); preço a combinar
   },
   {
     id: 'faixa-lona', categoria: 'banners', nome: 'Faixa em lona',
@@ -45,6 +48,7 @@ export const produtos = [
     precoBase: 59.9, unidade: 'unidade', imagem: 'img/produtos/faixa.webp', prazo: 'A combinar',
     tamanhos: [{ nome: '100 × 50 cm', fator: 1 }, { nome: '200 × 70 cm', fator: 2 }, { nome: '300 × 100 cm', fator: 3.8 }],
     acabamentos: [{ nome: 'Lona com ilhós', fator: 1 }, { nome: 'Lona reforçada', fator: 1.2 }],
+    tamanhoLivre: { minimo: 50, maximo: 500 }, // tamanho personalizado no editor (cm); preço a combinar
   },
   {
     id: 'placa-personalizada', categoria: 'placas', nome: 'Placa personalizada',
@@ -53,6 +57,7 @@ export const produtos = [
     precoBase: 34.9, unidade: 'unidade', imagem: 'img/produtos/placa.webp', prazo: 'A combinar',
     tamanhos: [{ nome: '20 × 30 cm', fator: 1 }, { nome: '40 × 60 cm', fator: 2.2 }, { nome: '60 × 90 cm', fator: 4 }],
     acabamentos: [{ nome: 'PVC', fator: 1 }, { nome: 'ACM', fator: 1.8 }],
+    tamanhoLivre: { minimo: 10, maximo: 200 }, // tamanho personalizado no editor (cm); preço a combinar
   },
   {
     id: 'vinil-impresso', categoria: 'impressao', nome: 'Vinil impresso',
@@ -61,6 +66,7 @@ export const produtos = [
     precoBase: 54.9, unidade: 'unidade de 1 m²', imagem: 'img/produtos/vinil-impresso.webp', prazo: 'A combinar',
     tamanhos: [{ nome: '1 m²', fator: 1 }, { nome: '2 m²', fator: 2 }, { nome: '3 m²', fator: 3 }],
     acabamentos: [{ nome: 'Vinil brilho', fator: 1 }, { nome: 'Vinil fosco', fator: 1.15 }, { nome: 'Vinil com laminação', fator: 1.4 }],
+    tamanhoLivre: { minimo: 10, maximo: 300 }, // tamanho personalizado no editor (cm); preço a combinar
   },
   {
     id: 'adesivo-automotivo', categoria: 'automotivo', nome: 'Adesivo automotivo',
@@ -69,6 +75,7 @@ export const produtos = [
     precoBase: 24.9, unidade: 'kit', imagem: 'img/produtos/automotivo.webp', prazo: 'A combinar',
     tamanhos: [{ nome: 'Pequeno', fator: 1 }, { nome: 'Médio', fator: 1.6 }, { nome: 'Grande', fator: 2.5 }],
     acabamentos: [{ nome: 'Vinil brilho', fator: 1 }, { nome: 'Vinil fosco', fator: 1.15 }],
+    tamanhoLivre: { minimo: 5, maximo: 200 }, // tamanho personalizado no editor (cm); preço a combinar
   },
   {
     id: 'lona-toldo', categoria: 'toldos', nome: 'Lona para toldo',
@@ -77,6 +84,7 @@ export const produtos = [
     precoBase: 89.9, unidade: 'unidade de 1 m²', imagem: 'img/produtos/toldo.webp', prazo: 'A combinar',
     tamanhos: [{ nome: '1 m²', fator: 1 }, { nome: '2 m²', fator: 2 }, { nome: '3 m²', fator: 3 }],
     acabamentos: [{ nome: 'Lona padrão', fator: 1 }, { nome: 'Lona reforçada', fator: 1.25 }],
+    tamanhoLivre: { minimo: 50, maximo: 500 }, // tamanho personalizado no editor (cm); preço a combinar
   },
 ]
 

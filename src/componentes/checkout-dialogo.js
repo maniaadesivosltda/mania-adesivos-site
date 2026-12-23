@@ -1,7 +1,7 @@
 // Checkout: registra o pedido no banco (quando existe), envia os arquivos e prepara a mensagem do WhatsApp.
 // Sem pagamento on-line (ver docs/DECISIONS.md).
 import { porId } from '../utils/html.js'
-import { dinheiro } from '../utils/formato.js'
+import { valorOuCombinar, precosVisiveis } from './precos-visiveis.js'
 import { loja } from '../config/loja.js'
 import { linkWhatsApp, mensagemPedido } from '../servicos/whatsapp.js'
 import { registrarPedido, enviarArquivo, registroDisponivel } from '../servicos/pedidos.js'
@@ -19,7 +19,7 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, ob
     const entrega = form.entrega.value === 'entrega'
     porId('campoEndereco').classList.toggle('oculto', !entrega)
     form.endereco.required = entrega
-    porId('subtotalCheckout').textContent = dinheiro(carrinho.subtotal())
+    porId('subtotalCheckout').textContent = valorOuCombinar(carrinho.subtotal())
   }
   form.addEventListener('change', atualizar)
 
@@ -85,7 +85,7 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, ob
       botao.disabled = false
       return
     }
-    const texto = mensagemPedido({ itens, cliente: dados, subtotal, precosDemonstrativos: loja.precosDemonstrativos, numero, arquivosRecebidos })
+    const texto = mensagemPedido({ itens, cliente: dados, subtotal, precosDemonstrativos: loja.precosDemonstrativos, numero, arquivosRecebidos, comPrecos: precosVisiveis() })
     carrinho.limpar()
     botao.disabled = false
     mostrarSucesso({ numero, texto })

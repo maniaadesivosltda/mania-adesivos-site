@@ -97,3 +97,13 @@ export async function salvarServicoOrcamento(servico) {
   }
   return data
 }
+
+/** Só o administrador: tamanhos, materiais e tamanho personalizado de um produto (editor e loja). */
+export async function salvarProdutoEditor(produto) {
+  if (modoDemo) return demo.salvarProdutoEditor(produto)
+  const { error } = await supabase.rpc('salvar_produto_editor', { dados: produto })
+  if (error) {
+    const conhecida = /^(Produto não encontrado|Opções inválidas|Nomes repetidos)$/.test(error.message)
+    throw new Error(error.code === '42501' ? 'Só o administrador edita os produtos.' : conhecida ? `${error.message}.` : 'Não foi possível salvar.')
+  }
+}

@@ -5,7 +5,7 @@ import * as demo from './demo.js'
 import { modoDemo } from './demo.js'
 
 /** Valores usados quando o banco não responde. */
-export const CONFIGURACOES_PADRAO = { pedir_avaliacao_google: true }
+export const CONFIGURACOES_PADRAO = { pedir_avaliacao_google: true, exibir_precos: true }
 
 export async function lerConfiguracoes() {
   if (modoDemo) return demo.configuracoes()

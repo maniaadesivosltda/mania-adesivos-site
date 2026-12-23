@@ -135,3 +135,6 @@ main.pagina-texto { padding-block: var(--espaco-6) var(--espaco-8); }
 .interruptor:checked::after { transform: translateX(20px); }
 .interruptor:focus-visible { outline: 3px solid var(--cor-vermelho); outline-offset: 2px; }
 .interruptor:disabled { opacity: .6; cursor: wait; }
+
+/* Preços escondidos pelo painel (configuração "exibir_precos"): componentes/precos-visiveis.js */
+html.sem-precos .so-com-preco { display: none !important; }

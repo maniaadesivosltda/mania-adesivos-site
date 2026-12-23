@@ -7,6 +7,7 @@ import { loja } from '../config/loja.js'
 import { produtos } from '../dados/catalogo.js'
 import { funcionarios, areas as areasPadrao, responsavelPorServico, responsavelPorCategoria } from '../dados/equipe.js'
 import { precoUnitario, taxaArte, totalItem, quantidadeValida } from './precos.js'
+import { tamanhoLivreValido } from './tamanho-livre.js'
 import { apenasDigitos } from './validacao.js'
 import { blobParaDataUrl } from '../utils/imagem.js'
 
@@ -39,7 +40,7 @@ function itemDoPedido(produtoId, iTam, iAcab, quantidade, arte = 'Tenho arte pro
   }
 }
 const subtotalDe = (itens) =>
-  Math.round(itens.reduce((s, i) => s + totalItem({ precoUnitario: i.preco_unitario, quantidade: i.quantidade, taxaArte: i.taxa_arte }), 0) * 100) / 100
+  Math.round(itens.reduce((s, i) => s + (totalItem({ precoUnitario: i.preco_unitario, quantidade: i.quantidade, taxaArte: i.taxa_arte }) ?? 0), 0) * 100) / 100
 
 const produtoDaCategoria = (categoria) => produtos.find((p) => p.categoria === categoria).id
 const categoriaDoProduto = (id) => produtos.find((p) => p.id === id)?.categoria
@@ -312,11 +313,19 @@ export async function excluirArte(arteId) {
 export async function registrarPedido(cliente, itens) {
   const clienteId = idDaSessao() && sessaoDe(idDaSessao()) ? idDaSessao() : null
   return alterar((dados) => {
+    const catalogo = produtosAjustados(produtos)
     const itensCalculados = itens.map((i) => {
-      const p = produtos.find((x) => x.id === i.produtoId)
+      const p = catalogo.find((x) => x.id === i.produtoId)
       const iTam = p?.tamanhos.findIndex((t) => t.nome === i.tamanho) ?? -1
       const iAcab = p?.acabamentos.findIndex((a) => a.nome === i.acabamento) ?? -1
-      if (iTam < 0 || iAcab < 0) throw new Error('Produto inválido no carrinho.')
+      const livre = iTam < 0 && tamanhoLivreValido(p, i.tamanho)
+      if ((iTam < 0 && !livre) || iAcab < 0) throw new Error('Produto inválido no carrinho.')
+      if (livre) { // tamanho personalizado: preço a combinar
+        return {
+          produto_id: p.id, produto_nome: p.nome, tamanho: i.tamanho, acabamento: p.acabamentos[iAcab].nome, arte: i.arte,
+          quantidade: quantidadeValida(i.quantidade), preco_unitario: null, taxa_arte: taxaArte(i.arte), arquivo: i.arquivo || null,
+        }
+      }
       return { ...itemDoPedido(p.id, iTam, iAcab, quantidadeValida(i.quantidade), i.arte), arquivo: i.arquivo || null }
     })
     const numero = Math.max(0, ...dados.pedidos.map((p) => p.numero)) + 1
@@ -435,7 +444,7 @@ export async function moderarDepoimento(id, status) {
 }
 
 // ---------- Configurações ----------
-const CONFIGURACOES_DEMO = { pedir_avaliacao_google: true }
+const CONFIGURACOES_DEMO = { pedir_avaliacao_google: true, exibir_precos: true }
 export async function configuracoes() {
   return { ...CONFIGURACOES_DEMO, ...ler().configuracoes }
 }
@@ -462,5 +471,19 @@ export async function salvarServicoOrcamento({ id, nome, icone, ativo, orcamento
     const novo = `${nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 34)}-${novoId().slice(0, 4)}`
     dados.areas.push({ id: novo, nome, grupo: 'sob-medida', responsavel: null, icone, ativo: ativo !== false, orcamento })
     return novo
+  })
+}
+
+// ---------- Produtos no editor (tamanhos, materiais e limites ajustados no painel) ----------
+/** Aplica ao catálogo local os ajustes salvos na demonstração. */
+export function produtosAjustados(produtos) {
+  const ajustes = ler().produtos ?? {}
+  return produtos.map((p) => (ajustes[p.id] ? { ...p, ...ajustes[p.id] } : p))
+}
+export async function salvarProdutoEditor({ id, noEditor, tamanhoLivre, tamanhos, acabamentos }) {
+  exigirAdmin('Só o administrador edita os produtos.')
+  if (!acabamentos?.length || (!tamanhos?.length && !tamanhoLivre)) throw new Error('Opções inválidas.')
+  alterar((dados) => {
+    dados.produtos = { ...dados.produtos, [id]: { noEditor: noEditor !== false, tamanhoLivre: tamanhoLivre ?? null, tamanhos, acabamentos } }
   })
 }

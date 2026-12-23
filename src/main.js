@@ -30,6 +30,8 @@ import { criarDialogoProduto } from './componentes/produto-dialogo.js'
 import { criarDialogoCarrinho } from './componentes/carrinho-dialogo.js'
 import { criarDialogoCheckout } from './componentes/checkout-dialogo.js'
 import { criarDialogoOrcamento } from './componentes/orcamento-dialogo.js'
+import { definirPrecosVisiveis, precosVisiveis } from './componentes/precos-visiveis.js'
+import { lerConfiguracoes, CONFIGURACOES_PADRAO } from './servicos/configuracoes.js'
 import { carregarEquipe, depoimentosAprovados } from './servicos/equipe.js'
 import { desenharEquipe, desenharDepoimentos, criarDialogoDepoimento } from './componentes/equipe-secao.js'
 import { iniciarStatusHorario, configurarAvisoHorario, comAvisoHorario } from './componentes/aviso-horario.js'
@@ -57,6 +59,7 @@ function configurarMenuCategorias() {
 function configurarLinksWhatsapp() {
   const link = linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vim pelo site.')
   ;['botaoWhatsapp', 'botaoWhatsappContato', 'botaoWhatsappRodape', 'botaoWhatsappBeneficio'].forEach((id) => { porId(id).href = link })
+  document.querySelectorAll('[data-mapa]').forEach((a) => { a.href = loja.mapa })
   document.querySelectorAll('[data-impressao-3d]').forEach((a) => { a.href = loja.impressao3d.url })
   document.querySelectorAll('[data-mercado]').forEach((a) => { a.href = loja.impressao3d[a.dataset.mercado] })
 }
@@ -121,7 +124,11 @@ async function iniciar() {
   porId('anoAtual').textContent = new Date().getFullYear()
   porId('seloPrecos').classList.toggle('oculto', !loja.precosDemonstrativos)
 
-  const { categorias, produtos, servicos, portfolio, destaques } = await carregarCatalogo()
+  // Configurações antes de desenhar: o painel pode esconder os preços do site.
+  const [{ categorias, produtos, servicos, portfolio, destaques }, configuracoes] = await Promise.all([
+    carregarCatalogo(), lerConfiguracoes().catch(() => CONFIGURACOES_PADRAO),
+  ])
+  definirPrecosVisiveis(configuracoes.exibir_precos)
   const buscarProduto = (id) => produtos.find((p) => p.id === id)
   const nomeCategoria = (id) => categorias.find((c) => c.id === id)?.nome ?? ''
 
@@ -164,7 +171,7 @@ async function iniciar() {
     site: () => checkout.abrir(),
     mensagem: mensagemCarrinho({
       itens: carrinho.itens().map((i) => ({ ...i, nome: buscarProduto(i.produtoId).nome })),
-      subtotal: carrinho.subtotal(), precosDemonstrativos: loja.precosDemonstrativos,
+      subtotal: carrinho.subtotal(), precosDemonstrativos: loja.precosDemonstrativos, comPrecos: precosVisiveis(),
     }),
   }))
   const pedirOrcamento = (servico) => comAvisoHorario(() => escolherCanal({
@@ -204,10 +211,22 @@ async function iniciar() {
     else pedirOrcamento(alvo.dataset.orcamento)
   })
 
-  // Links de outras páginas: ?produto=<id> abre a personalização; ?carrinho=1 abre o carrinho.
+  // Links de outras páginas: ?produto=<id> abre a personalização; ?carrinho=1 abre o carrinho;
+  // ?orcamento=arte abre o orçamento com a arte do editor ("Outro" produto).
   const parametros = new URLSearchParams(location.search)
   if (parametros.get('produto')) dialogoProduto.abrir(parametros.get('produto'))
   else if (parametros.has('carrinho')) dialogoCarrinho.abrir()
+  else if (parametros.get('orcamento') === 'arte') {
+    let arte = null
+    try { arte = JSON.parse(sessionStorage.getItem(chavesArmazenamento.orcamentoArte) ?? 'null') } catch { /* sem armazenamento */ }
+    if (arte?.anexo) {
+      comAvisoHorario(() => escolherCanal({
+        assunto: 'seu orçamento',
+        site: () => orcamento.abrir('', arte),
+        mensagem: `Olá, Mania Adesivos! Criei uma arte no site e quero um orçamento de ${arte.produto} (${arte.medidas}). Vou enviar o PDF aqui.`,
+      }))
+    }
+  }
   if (parametros.size) history.replaceState(null, '', location.pathname + location.hash)
 
   // Conta: o cabeçalho e os favoritos acompanham o login (inclusive em outra aba).

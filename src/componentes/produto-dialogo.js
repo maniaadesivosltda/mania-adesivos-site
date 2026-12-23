@@ -1,7 +1,7 @@
 // Janela "Personalizar produto": tamanho, acabamento, quantidade e arte.
 import { porId, escaparHtml } from '../utils/html.js'
 import { urlPublica } from '../utils/caminhos.js'
-import { dinheiro } from '../utils/formato.js'
+import { valorOuCombinar } from './precos-visiveis.js'
 import { precoUnitario, quantidadeValida, taxaArte } from '../servicos/precos.js'
 import { validarArquivoArte } from '../servicos/arquivos.js'
 import { arquivoArte } from '../config/loja.js'
@@ -20,7 +20,7 @@ export function criarDialogoProduto({ buscarProduto, nomeCategoria, aoAdicionar 
   porId('dicaArquivoProduto').textContent = `PDF vetorial é o padrão da gráfica. Até ${arquivoArte.tamanhoMaximoMB} MB.`
 
   const total = () => precoUnitario(produto, Number(form.tamanho.value), Number(form.acabamento.value)) * quantidadeValida(form.quantidade.value) + taxaArte(form.arte.value)
-  const atualizarTotal = () => { if (produto) porId('totalProduto').textContent = dinheiro(total()) }
+  const atualizarTotal = () => { if (produto) porId('totalProduto').textContent = valorOuCombinar(total()) }
   form.addEventListener('input', atualizarTotal)
 
   form.arquivo.addEventListener('change', () => {

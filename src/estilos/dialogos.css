@@ -208,3 +208,15 @@ dialog[open] { animation: surgir .2s ease; }
 .cartao-opcao-p > span { padding: 10px 6px; }
 .cartao-opcao-p .icone { width: 30px; height: 30px; }
 @media (max-width: 520px) { .opcoes-cartoes { grid-template-columns: repeat(3, 1fr); } }
+
+/* Carrinho: confirmar remoção, prévia da arte e retirada */
+.quantidade button.remover-ultimo { color: var(--cor-vermelho); }
+.quantidade button.remover-ultimo:hover { background: var(--cor-vermelho-suave); }
+.item-carrinho img.previa-arte { object-fit: cover; background: #fff; border: 1px solid var(--cor-linha); }
+.item-carrinho.removendo { background: var(--cor-vermelho-suave); margin: 0 calc(-1 * var(--espaco-3)); padding-inline: var(--espaco-3); border-radius: var(--raio-pequeno); }
+.confirmar-remocao { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); }
+.confirmar-remocao span { flex: 1 1 100%; font-weight: 700; color: var(--cor-vermelho-texto); }
+.confirmar-remocao .btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
+.retirada-loja { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 6px; text-align: right; }
+.botao-mapa { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-texto); transition: transform .2s, background .2s; }
+.botao-mapa:hover { transform: translateY(-1px); background: var(--cor-vermelho); color: #fff; }

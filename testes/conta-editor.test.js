@@ -83,3 +83,22 @@ test('carrinho: taxa por item do editor e caminho do arquivo validado', () => {
   assert.equal(adulterado.caminho, '')
   assert.equal(c.subtotal(), Math.round((editor.precoUnitario * 4 + 10) * 100) / 100)
 })
+
+test('carrinho: tamanho personalizado fica a combinar e respeita os limites', async () => {
+  const { nomeTamanhoLivre, lerTamanhoLivre } = await import('../src/servicos/tamanho-livre.js')
+  const c = criarCarrinho({ buscarProduto: (id) => produtos.find((p) => p.id === id), armazenamento: null, chave: 'k' })
+  const base = { produtoId: 'adesivos-personalizados', acabamento: 'Vinil brilho', arte: 'Criei no editor do site', quantidade: 2 }
+  c.adicionar({ ...base, tamanho: '5 × 5 cm' })
+  c.adicionar({ ...base, tamanho: nomeTamanhoLivre(25.5, 40), previa: 'data:image/jpeg;base64,AAAA' })
+  const [pronto, livre] = c.itens()
+  assert.equal(livre.tamanho, 'Personalizado: 25,5 × 40 cm')
+  assert.equal(livre.precoUnitario, null)
+  assert.equal(livre.previa, 'data:image/jpeg;base64,AAAA')
+  assert.equal(c.subtotal(), Math.round((pronto.precoUnitario * 2 + pronto.taxaArte) * 100) / 100)
+  assert.equal(c.temItemACombinar(), true)
+  assert.deepEqual(lerTamanhoLivre('Personalizado: 25,5 × 40 cm'), { largura: 25.5, altura: 40 })
+  assert.throws(() => c.adicionar({ ...base, tamanho: nomeTamanhoLivre(500, 40) })) // acima do máximo (100 cm)
+  assert.throws(() => c.adicionar({ ...base, produtoId: 'rotulos-etiquetas', acabamento: 'Papel adesivo', tamanho: 'Personalizado: 1 × 1 cm' }))
+  c.adicionar({ ...base, tamanho: '8 × 8 cm', previa: 'javascript:alert(1)' })
+  assert.equal(c.itens()[2].previa, '') // prévia que não é JPEG em base64 é descartada
+})

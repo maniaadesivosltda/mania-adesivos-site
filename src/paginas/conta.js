@@ -111,7 +111,7 @@ function listaPedidos(pedidos) {
       ${progresso(p)}
       <ul class="itens-pedido">${p.pedido_itens.map((i) => `
         <li><span><b>${escaparHtml(i.produto_nome)}</b> — ${i.quantidade}x<small>${escaparHtml(i.tamanho)} • ${escaparHtml(i.acabamento)} • ${escaparHtml(i.arte)}${Number(i.taxa_arte) ? ` • taxa da plataforma ${dinheiro(i.taxa_arte)}` : ''}</small></span>
-          <b>${dinheiro(i.preco_unitario * i.quantidade + Number(i.taxa_arte || 0))}</b></li>`).join('')}
+          <b>${i.preco_unitario == null ? 'A combinar' : dinheiro(i.preco_unitario * i.quantidade + Number(i.taxa_arte || 0))}</b></li>`).join('')}
       </ul>
       <p class="texto-suave texto-pequeno">${p.entrega === 'entrega' ? `Entrega: ${escaparHtml(p.endereco)}` : 'Retirada na Mania Adesivos'}</p>
       <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${linkWhatsApp(loja.whatsapp, `Olá, Mania Adesivos! Quero falar sobre o pedido nº ${p.numero}.`)}">${icone('whatsapp')}Falar sobre este pedido</a>

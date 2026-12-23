@@ -1,9 +1,13 @@
 // Estado do carrinho, salvo no navegador (localStorage).
 // O preço é sempre recalculado a partir do catálogo: o valor guardado no navegador não é confiável.
 import { precoUnitario, quantidadeValida, taxaArte, totalItem } from './precos.js'
+import { lerTamanhoLivre, nomeTamanhoLivre, tamanhoLivreValido } from './tamanho-livre.js'
 
 // Arquivo já enviado ao armazenamento (ex.: PDF do editor): entrada/<uuid>/<nome>.
 const CAMINHO_VALIDO = /^entrada\/[0-9a-f-]{36}\/[^/]{1,120}$/
+// Miniatura da arte do editor, para mostrar no carrinho.
+const PREVIA_VALIDA = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/
+const PREVIA_MAXIMA = 80_000
 
 const mesmoItem = (a, b) =>
   a.produtoId === b.produtoId && a.tamanho === b.tamanho && a.acabamento === b.acabamento &&
@@ -25,15 +29,19 @@ export function criarCarrinho({ buscarProduto, armazenamento, chave }) {
     if (!produto) return null
     const iTamanho = produto.tamanhos.findIndex((t) => t.nome === bruto.tamanho)
     const iAcabamento = produto.acabamentos.findIndex((a) => a.nome === bruto.acabamento)
-    if (iTamanho < 0 || iAcabamento < 0) return null
+    const livre = iTamanho < 0 && tamanhoLivreValido(produto, bruto.tamanho)
+    if ((iTamanho < 0 && !livre) || iAcabamento < 0) return null
+    const medidas = livre ? lerTamanhoLivre(bruto.tamanho) : null
+    const previa = String(bruto.previa ?? '')
     return {
       produtoId: produto.id,
-      tamanho: produto.tamanhos[iTamanho].nome,
+      tamanho: livre ? nomeTamanhoLivre(medidas.largura, medidas.altura) : produto.tamanhos[iTamanho].nome,
       acabamento: produto.acabamentos[iAcabamento].nome,
       arte: String(bruto.arte ?? ''),
       arquivo: String(bruto.arquivo ?? ''),
       caminho: CAMINHO_VALIDO.test(bruto.caminho ?? '') ? bruto.caminho : '',
-      precoUnitario: precoUnitario(produto, iTamanho, iAcabamento),
+      precoUnitario: livre ? null : precoUnitario(produto, iTamanho, iAcabamento),
+      previa: previa.length <= PREVIA_MAXIMA && PREVIA_VALIDA.test(previa) ? previa : '',
       taxaArte: taxaArte(bruto.arte),
       quantidade: quantidadeValida(bruto.quantidade),
     }
@@ -62,7 +70,9 @@ export function criarCarrinho({ buscarProduto, armazenamento, chave }) {
   return {
     itens: () => itens.slice(),
     totalItens: () => itens.reduce((n, i) => n + i.quantidade, 0),
-    subtotal: () => Math.round(itens.reduce((s, i) => s + totalItem(i), 0) * 100) / 100,
+    /** Soma dos itens com preço (os "a combinar" ficam de fora). */
+    subtotal: () => Math.round(itens.reduce((s, i) => s + (totalItem(i) ?? 0), 0) * 100) / 100,
+    temItemACombinar: () => itens.some((i) => totalItem(i) == null),
 
     adicionar(bruto) {
       const novo = normalizar(bruto)

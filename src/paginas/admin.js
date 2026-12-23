@@ -275,7 +275,13 @@ function secaoPedidos() {
   const buscados = estado.pedidos.filter((p) => combina(p.numero, p.cliente_nome, p.cliente_telefone, ...p.pedido_itens.map((i) => i.produto_nome)))
   const daPessoa = buscados.filter(doResponsavel)
   const visiveis = daPessoa.filter(filtraPedido(estado.filtroPedidos))
-  conteudo.innerHTML = `<div class="admin-barra-filtros">${chips(FILTROS_PEDIDO, estado.filtroPedidos, (f) => daPessoa.filter(filtraPedido(f)).length, 'filtro-pedido')}${filtroPessoa()}</div>` + (visiveis.length ? `
+  const exibirPrecos = estado.configuracoes.exibir_precos !== false
+  conteudo.innerHTML = (estado.admin ? `
+    <label class="admin-opcao">
+      <span class="admin-opcao-icone">${icone('shopping-cart')}</span>
+      <span><b>Exibir preços no site</b><small>Desligado, a loja, o carrinho e o editor mostram "A combinar" e a equipe passa os valores pelo WhatsApp.</small></span>
+      <input type="checkbox" role="switch" class="interruptor" data-configuracao="exibir_precos" ${exibirPrecos ? 'checked' : ''}>
+    </label>` : '') + `<div class="admin-barra-filtros">${chips(FILTROS_PEDIDO, estado.filtroPedidos, (f) => daPessoa.filter(filtraPedido(f)).length, 'filtro-pedido')}${filtroPessoa()}</div>` + (visiveis.length ? `
     <div class="admin-tabela-caixa"><table class="admin-tabela">
       <thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th class="direita">Total</th><th>Responsável</th><th>Status</th><th><span class="so-leitor">Ações</span></th></tr></thead>
       <tbody>${visiveis.map((p) => `
@@ -317,7 +323,7 @@ function detalhePedido(p) {
           <small>${escaparHtml(i.tamanho)} • ${escaparHtml(i.acabamento)} • ${escaparHtml(i.arte)}</small>
           ${i.arquivo ? `<small class="admin-arquivo">${icone('file-text', 'icone icone-p')}${escaparHtml(i.arquivo)}</small>` : ''}
           ${Number(i.taxa_arte) ? `<small>Taxa da plataforma: ${dinheiro(i.taxa_arte)}</small>` : ''}</span>
-          <b>${dinheiro(i.preco_unitario * i.quantidade + Number(i.taxa_arte || 0))}</b></li>`).join('')}
+          <b>${i.preco_unitario == null ? 'A combinar' : dinheiro(i.preco_unitario * i.quantidade + Number(i.taxa_arte || 0))}</b></li>`).join('')}
       </ul>
       ${p.observacoes ? `<h3>Observações do cliente</h3><p class="admin-observacao">${escaparHtml(p.observacoes)}</p>` : ''}
       <div class="admin-total"><span>Total pelo site</span><b>${dinheiro(p.subtotal)}</b></div>
@@ -603,8 +609,10 @@ function ligarEventos() {
       const alvo = e.target.closest('[data-status], [data-encaminhar], [data-area], [data-filtro-responsavel], [data-configuracao]')
       if (!alvo) return
       if (alvo.dataset.configuracao) {
-        salvar(alvo, () => definirConfiguracao(alvo.dataset.configuracao, alvo.checked),
-          alvo.checked ? 'Convite para avaliar no Google ligado' : 'Convite para avaliar no Google desligado')
+        const chave = alvo.dataset.configuracao
+        const nome = { pedir_avaliacao_google: 'Convite para avaliar no Google', exibir_precos: 'Preços no site' }[chave]
+        salvar(alvo, async () => { await definirConfiguracao(chave, alvo.checked); estado.configuracoes[chave] = alvo.checked },
+          `${nome} ${alvo.checked ? 'ligado' : 'desligado'}`)
         return
       }
       if (alvo.dataset.filtroResponsavel !== undefined) { estado.filtroResponsavel = alvo.value; desenhar(); return }

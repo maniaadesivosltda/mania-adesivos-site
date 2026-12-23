@@ -154,7 +154,11 @@ export function criarDialogoOrcamento({ areas }) {
   form.referencia.accept = arquivoReferencia.extensoes
   porId('dicaArquivoOrcamento').textContent = `PNG, JPG ou PDF · até ${arquivoReferencia.tamanhoMaximoMB} MB`
 
+  // Arte feita no editor ("Outro" produto): o PDF já foi enviado (ou baixado) lá; aqui só aparece anexado.
+  let anexoPronto = null
+
   function limparReferencia() {
+    anexoPronto = null
     form.referencia.value = ''
     if (urlPrevia) URL.revokeObjectURL(urlPrevia)
     urlPrevia = null
@@ -185,6 +189,16 @@ export function criarDialogoOrcamento({ areas }) {
   })
   porId('tirarReferencia').addEventListener('click', limparReferencia)
 
+  function mostrarAnexoPronto(anexo) {
+    anexoPronto = anexo
+    previa.innerHTML = `
+      ${anexo.previa ? `<img src="${anexo.previa}" alt="Prévia da arte">` : `<span class="previa-pdf">${icone('file-text')}<b>PDF</b></span>`}
+      <span class="previa-info"><b>${escaparHtml(anexo.nome)}</b><small>Arte criada no editor${anexo.caminho ? ' · já enviada' : ' · anexe no WhatsApp'}</small></span>`
+    previa.classList.remove('oculto')
+    caixa.classList.add('com-arquivo')
+    porId('tirarReferencia').classList.remove('oculto')
+  }
+
   // ---------- Envio ----------
   const mostrarPrevia = (sim) => {
     form.classList.toggle('oculto', sim)
@@ -198,10 +212,11 @@ export function criarDialogoOrcamento({ areas }) {
     botao.disabled = true
     const dados = { nome: form.nome.value, servico: nomeServico(), medidas: lerMedidas(), detalhes: form.detalhes.value }
     const arquivo = form.referencia.files[0] ?? null
+    const anexo = anexoPronto
     let numero = null
     let arquivoRecebido = false
     try {
-      const caminho = await enviarArquivo(arquivo)
+      const caminho = anexo ? anexo.caminho || null : await enviarArquivo(arquivo)
       arquivoRecebido = Boolean(caminho)
       const registro = await registrarOrcamento({ ...dados, arquivo: caminho })
       numero = registro?.numero ?? null
@@ -211,7 +226,7 @@ export function criarDialogoOrcamento({ areas }) {
       return
     }
     botao.disabled = false
-    const texto = mensagemOrcamento({ ...dados, arquivo: arquivo?.name, numero, arquivoRecebido })
+    const texto = mensagemOrcamento({ ...dados, arquivo: anexo?.nome ?? arquivo?.name, numero, arquivoRecebido })
     porId('mensagemOrcamento').textContent = texto
     porId('numeroOrcamento').classList.toggle('oculto', !numero)
     porId('numeroOrcamento').textContent = numero ? `Orçamento nº ${numero} registrado` : ''
@@ -229,8 +244,11 @@ export function criarDialogoOrcamento({ areas }) {
 
   return {
     definirServicos,
-    /** servico: nome do serviço (como aparece no site) para já vir marcado. */
-    abrir(servico = '') {
+    /**
+     * servico: nome do serviço (como aparece no site) para já vir marcado.
+     * arte: { produto, medidas, anexo: { nome, caminho, previa } } quando vem do editor com "Outro" produto.
+     */
+    abrir(servico = '', arte = null) {
       form.reset()
       limparReferencia()
       porId('erroOrcamento').textContent = ''
@@ -239,7 +257,18 @@ export function criarDialogoOrcamento({ areas }) {
       if (escolhido) form.querySelector(`[name="servicoId"][value="${CSS.escape(escolhido.id)}"]`).checked = true
       porId('campoOutroServico').classList.add('oculto')
       form.outroServico.required = false
+      if (arte) {
+        form.querySelector(`[name="servicoId"][value="${SERVICO_OUTRO}"]`).checked = true
+        porId('campoOutroServico').classList.remove('oculto')
+        form.outroServico.required = true
+        form.outroServico.value = `Arte do editor: ${arte.produto}`.slice(0, 60)
+      }
       desenharMedidas()
+      if (arte) {
+        if (form.medidaLivre) form.medidaLivre.value = arte.medidas
+        form.detalhes.value = arte.quantidade > 1 ? `Quantidade: ${arte.quantidade}` : ''
+        mostrarAnexoPronto(arte.anexo)
+      }
       mostrarPrevia(false)
       abrirDialogo('dialogoOrcamento')
     },

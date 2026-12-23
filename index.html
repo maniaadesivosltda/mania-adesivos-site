@@ -185,7 +185,7 @@
       <div class="conteiner">
         <div class="titulo-secao">
           <div><div class="risco">Loja</div><h2 id="tituloCatalogo">Produtos em destaque</h2><p>Escolha, personalize e adicione ao carrinho.</p></div>
-          <span class="selo-demonstrativo" id="seloPrecos">Preços demonstrativos</span>
+          <span class="selo-demonstrativo so-com-preco" id="seloPrecos">Preços demonstrativos</span>
         </div>
         <div class="barra-catalogo">
           <div class="filtros" id="filtros"></div>
@@ -415,7 +415,7 @@
         </label>
         <a class="link-criar-arte" id="linkCriarArte" href="criar-arte/"><svg class="icone icone-p" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Prefere montar a arte aqui no site? Abra no editor</a>
         <div class="barra-total">
-          <div><div class="texto-pequeno texto-suave">Total estimado</div><b id="totalProduto"></b></div>
+          <div class="so-com-preco"><div class="texto-pequeno texto-suave">Total estimado</div><b id="totalProduto"></b></div>
           <button class="btn" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-shopping-cart"></use></svg>Adicionar ao carrinho</button>
         </div>
         <p class="aviso">Valores demonstrativos, confirmados pela equipe da Mania antes da produção.</p>
@@ -432,8 +432,11 @@
       <div id="itensCarrinho"></div>
       <div id="rodapeCarrinho">
         <div class="resumo">
-          <div><span>Subtotal</span><b id="subtotalCarrinho"></b></div>
-          <div><span>Entrega</span><span class="texto-suave">Retirada grátis ou a combinar</span></div>
+          <div id="linhaSubtotal"><span>Subtotal</span><b id="subtotalCarrinho"></b></div>
+          <p class="texto-pequeno texto-suave oculto" id="notaACombinar">Itens com tamanho personalizado ficam fora do subtotal: a equipe passa o valor pelo WhatsApp.</p>
+          <div><span>Recebimento</span><span class="retirada-loja">Retirada na loja
+            <a class="botao-mapa" data-mapa target="_blank" rel="noopener" aria-label="Ver a loja no Google Maps" title="Ver no Google Maps"><svg class="icone icone-p" aria-hidden="true"><use href="#i-store"></use></svg></a>
+            <span class="texto-suave">ou entrega a combinar</span></span></div>
         </div>
         <button type="button" class="btn btn-largo" id="botaoFinalizar">Finalizar pedido<svg class="icone" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
         <button type="button" class="btn btn-claro btn-largo" data-fechar style="margin-top:8px">Continuar comprando</button>
@@ -459,7 +462,7 @@
         <label class="opcao"><input type="radio" name="entrega" value="entrega"><span><b>Entrega</b><small>Taxa combinada com a equipe</small></span></label>
         <label class="campo oculto" id="campoEndereco">Endereço de entrega<input name="endereco" autocomplete="street-address" placeholder="Rua, número, bairro e cidade" maxlength="160"></label>
         <label class="campo">Observações (opcional)<textarea name="observacoes" maxlength="500" placeholder="Prazo desejado, detalhes da arte…"></textarea></label>
-        <div class="resumo"><div class="total"><span>Subtotal</span><span id="subtotalCheckout"></span></div></div>
+        <div class="resumo so-com-preco"><div class="total"><span>Subtotal</span><span id="subtotalCheckout"></span></div></div>
         <button class="btn btn-largo" type="submit" id="botaoConfirmarPedido">Confirmar pedido<svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></button>
         <button type="button" class="btn btn-claro btn-largo" id="voltarCarrinho" style="margin-top:8px">Voltar ao carrinho</button>
       </form>

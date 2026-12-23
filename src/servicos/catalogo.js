@@ -3,6 +3,8 @@
 import * as local from '../dados/catalogo.js'
 import { normalizarTexto } from '../utils/formato.js'
 import { supabase, bancoConfigurado } from './supabase.js'
+import * as demo from './demo.js'
+import { modoDemo } from './demo.js'
 
 function deBanco({ categorias, produtos, opcoes, servicos, portfolio, destaques }) {
   const opcoesDe = (id, tipo) => opcoes
@@ -14,6 +16,7 @@ function deBanco({ categorias, produtos, opcoes, servicos, portfolio, destaques 
       id: p.id, categoria: p.categoria_id, nome: p.nome, descricao: p.descricao, detalhes: p.detalhes ?? [],
       precoBase: Number(p.preco_base), unidade: p.unidade, imagem: p.imagem, prazo: p.prazo,
       tamanhos: opcoesDe(p.id, 'tamanho'), acabamentos: opcoesDe(p.id, 'acabamento'),
+      noEditor: p.no_editor !== false, tamanhoLivre: p.tamanho_livre ?? null,
     })),
     servicos,
     portfolio,
@@ -33,8 +36,9 @@ async function lerBanco() {
   return deBanco({ categorias, produtos, opcoes, servicos, portfolio, destaques })
 }
 
+// Na demonstração, os ajustes feitos no painel (tamanhos, materiais) ficam no navegador.
 const catalogoLocal = () => ({
-  categorias: local.categorias, produtos: local.produtos, servicos: local.servicos,
+  categorias: local.categorias, produtos: modoDemo ? demo.produtosAjustados(local.produtos) : local.produtos, servicos: local.servicos,
   portfolio: local.portfolio, destaques: local.destaques,
 })
 

@@ -3,8 +3,9 @@ import { opcoesArte } from '../dados/catalogo.js'
 /** Taxa da origem da arte, cobrada uma vez por item (ex.: arte feita no editor do site). */
 export const taxaArte = (nomeArte) => opcoesArte.find((o) => o.nome === nomeArte)?.taxa ?? 0
 
-/** Total de um item do carrinho: preço × quantidade + taxa da arte. */
-export const totalItem = (item) => Math.round((item.precoUnitario * item.quantidade + (item.taxaArte ?? 0)) * 100) / 100
+/** Total de um item do carrinho: preço × quantidade + taxa da arte. null = a combinar (tamanho personalizado). */
+export const totalItem = (item) => (item.precoUnitario == null ? null
+  : Math.round((item.precoUnitario * item.quantidade + (item.taxaArte ?? 0)) * 100) / 100)
 
 /** Preço unitário = preço base × fator do tamanho × fator do acabamento, arredondado em centavos. */
 export function precoUnitario(produto, indiceTamanho, indiceAcabamento) {

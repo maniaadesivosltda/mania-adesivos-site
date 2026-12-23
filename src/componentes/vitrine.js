@@ -1,7 +1,8 @@
 // Categorias, menu de categorias, filtros, busca e grade de produtos.
 import { porId, escaparHtml } from '../utils/html.js'
 import { urlPublica } from '../utils/caminhos.js'
-import { dinheiro, plural } from '../utils/formato.js'
+import { plural } from '../utils/formato.js'
+import { valorOuCombinar } from './precos-visiveis.js'
 import { filtrarProdutos } from '../servicos/catalogo.js'
 import { icone } from './icones.js'
 
@@ -39,8 +40,8 @@ export function criarVitrine({ categorias, produtos, aoFavoritar }) {
           <span class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}</span>
           <h3>${escaparHtml(p.nome)}</h3>
           <p class="produto-descricao">${escaparHtml(p.descricao)}</p>
-          <span class="preco-rotulo">A partir de</span>
-          <div class="preco">${dinheiro(p.precoBase)}</div>
+          <span class="preco-rotulo so-com-preco">A partir de</span>
+          <div class="preco">${valorOuCombinar(p.precoBase)}</div>
           <div class="unidade">${escaparHtml(p.unidade)}</div>
           <button type="button" class="btn" data-produto="${escaparHtml(p.id)}">Personalizar ${icone('chevron-right', 'icone icone-p')}</button>
         </div>

@@ -30,20 +30,29 @@ export function mensagemOrcamento({ nome, servico, medidas, detalhes, arquivo, n
   return linhas.join('\n')
 }
 
-function linhasDosItens(itens) {
+const valor = (v) => (v == null ? 'A combinar' : dinheiro(v))
+
+function linhasDosItens(itens, comPrecos) {
   return itens.flatMap((item, i) => [
     `${i + 1}. ${item.nome} — ${item.quantidade}x`,
     `   ${item.tamanho} • ${item.acabamento}`,
     `   Arte: ${item.arte}${item.arquivo ? ` • arquivo: ${item.arquivo}` : ''}`,
-    ...(item.taxaArte ? [`   Taxa da plataforma: ${dinheiro(item.taxaArte)}`] : []),
-    `   ${dinheiro(totalItem(item))}`,
+    ...(comPrecos && item.taxaArte ? [`   Taxa da plataforma: ${dinheiro(item.taxaArte)}`] : []),
+    ...(comPrecos ? [`   ${valor(totalItem(item))}`] : []),
   ])
 }
 
+/** Subtotal só quando o site mostra preços; itens personalizados ficam a combinar. */
+function linhasDoSubtotal(itens, subtotal, comPrecos, precosDemonstrativos) {
+  if (!comPrecos) return ['', 'Valores: a combinar com a equipe.']
+  const aCombinar = itens.some((i) => totalItem(i) == null) ? ' + itens a combinar' : ''
+  return ['', `Subtotal: ${dinheiro(subtotal)}${aCombinar}${precosDemonstrativos ? ' (valores a confirmar)' : ''}`]
+}
+
 /** Carrinho enviado direto pelo WhatsApp (quem prefere não preencher o checkout). */
-export function mensagemCarrinho({ itens, subtotal, precosDemonstrativos }) {
-  const linhas = ['Olá, Mania Adesivos! Quero fazer este pedido pelo WhatsApp:', '', ...linhasDosItens(itens)]
-  linhas.push('', `Subtotal: ${dinheiro(subtotal)}${precosDemonstrativos ? ' (valores a confirmar)' : ''}`)
+export function mensagemCarrinho({ itens, subtotal, precosDemonstrativos, comPrecos = true }) {
+  const linhas = ['Olá, Mania Adesivos! Quero fazer este pedido pelo WhatsApp:', '', ...linhasDosItens(itens, comPrecos)]
+  linhas.push(...linhasDoSubtotal(itens, subtotal, comPrecos, precosDemonstrativos))
   if (itens.some((i) => i.arquivo)) linhas.push('', 'Vou enviar os arquivos de arte nesta conversa.')
   return linhas.join('\n')
 }
@@ -58,10 +67,10 @@ export const mensagemOrcamentoRapido = (servico) =>
  * @param {number} [p.numero] número do pedido no banco, quando registrado
  * @param {boolean} [p.arquivosRecebidos] true se os arquivos foram enviados pelo site
  */
-export function mensagemPedido({ itens, cliente, subtotal, precosDemonstrativos, numero, arquivosRecebidos }) {
+export function mensagemPedido({ itens, cliente, subtotal, precosDemonstrativos, numero, arquivosRecebidos, comPrecos = true }) {
   const linhas = [numero ? `Olá, Mania Adesivos! Fiz o pedido nº ${numero} pelo site.` : 'Olá, Mania Adesivos! Quero fazer um pedido pelo site.', '']
-  linhas.push(...linhasDosItens(itens))
-  linhas.push('', `Subtotal: ${dinheiro(subtotal)}${precosDemonstrativos ? ' (valores a confirmar)' : ''}`)
+  linhas.push(...linhasDosItens(itens, comPrecos))
+  linhas.push(...linhasDoSubtotal(itens, subtotal, comPrecos, precosDemonstrativos))
   linhas.push('', `Nome: ${limpar(cliente.nome)}`, `Telefone: ${limpar(cliente.telefone)}`)
   linhas.push(cliente.entrega === 'entrega'
     ? `Recebimento: entrega em ${limpar(cliente.endereco)} (taxa a combinar)`
