@@ -16,8 +16,8 @@
 
 .acesso-painel { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-5); padding: var(--espaco-5) var(--margem-lateral) var(--espaco-4); }
 .acesso-topo { width: min(520px, 100%); display: flex; align-items: center; justify-content: space-between; }
-.marca-acesso { display: none; padding: 6px 10px; border-radius: var(--raio-pequeno); background: var(--cor-grafite); }
-.marca-acesso .logo { height: 44px; width: auto; }
+.marca-acesso { display: none; }
+.marca-acesso .logo { height: 52px; width: auto; }
 .voltar-loja { margin-left: auto; color: var(--cor-texto-suave); }
 
 .cartao-acesso { width: min(520px, 100%); padding: var(--espaco-6); background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio-grande); box-shadow: var(--sombra-2); }
@@ -89,7 +89,6 @@
 
 /* Janela dos termos (cadastro) */
 .janela-texto .dialogo-corpo { max-height: 60vh; overflow: auto; }
-.dialogo-rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-5); background: #fff; border-top: 1px solid var(--cor-linha); }
 
 /* Modo demonstração (site sem banco) */
 .caixa-demo { display: grid; gap: var(--espaco-2); margin-bottom: var(--espaco-5); padding: var(--espaco-4); border: 1px dashed var(--cor-vermelho); border-radius: var(--raio); background: var(--cor-vermelho-suave); }

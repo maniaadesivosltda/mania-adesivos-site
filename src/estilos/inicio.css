@@ -110,8 +110,6 @@
   .beneficio-icone { width: 34px; height: 34px; }
   .beneficio b { font-size: 12px; }
   .beneficio small { font-size: 11px; }
-  .categorias { grid-template-columns: repeat(2, 1fr); }
-  .servicos { grid-template-columns: 1fr; }
   .portfolio span { font-size: 15px; }
 }
 
@@ -150,4 +148,16 @@
 @media (max-width: 700px) {
   .faixa-3d { flex-wrap: wrap; }
   .faixa-3d .btn { width: 100%; justify-content: center; }
+}
+
+/* Celular: categorias e serviços viram faixas que deslizam para o lado (evita uma rolagem enorme). */
+@media (max-width: 600px) {
+  .categorias, .servicos {
+    display: flex; gap: var(--espaco-3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margem-lateral);
+    margin-inline: calc(var(--margem-lateral) * -1); padding: 4px var(--margem-lateral) var(--espaco-3); scrollbar-width: none;
+  }
+  .categorias::-webkit-scrollbar, .servicos::-webkit-scrollbar { display: none; }
+  .categorias > * { flex: 0 0 38%; scroll-snap-align: start; }
+  .servicos > * { flex: 0 0 82%; scroll-snap-align: start; }
+  .cartao-categoria:hover, .servico:hover { transform: none; }
 }

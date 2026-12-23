@@ -54,10 +54,11 @@
 .resumo-editor .texto-pequeno { margin-bottom: var(--espaco-3); }
 
 @media (max-width: 1000px) {
-  .pagina-editor { height: auto; overflow: auto; }
-  .editor { grid-template-columns: 1fr; }
-  .moldura-editor { order: -1; height: 62vh; }
-  .painel-editor { border: 0; border-top: 1px solid var(--cor-linha); }
+  /* A arte fica presa no topo e as ferramentas rolam por baixo dela. */
+  .pagina-editor { height: 100vh; height: 100dvh; }
+  .editor { display: flex; flex-direction: column; overflow-y: auto; }
+  .moldura-editor { order: -1; flex: none; position: sticky; top: 0; z-index: 2; height: 46vh; height: 46dvh; background: #e9e9ec; box-shadow: 0 6px 12px #0000001f; }
+  .painel-editor { flex: none; overflow: visible; border: 0; border-top: 1px solid var(--cor-linha); }
   .acoes-topo-editor .btn span { display: none; }
 }
 @media (max-width: 560px) {

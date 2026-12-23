@@ -3,6 +3,7 @@ dialog { width: min(680px, calc(100% - 24px)); max-height: 92vh; padding: 0; bor
 dialog::backdrop { background: #141416b3; backdrop-filter: blur(3px); }
 dialog[open] { animation: surgir .2s ease; }
 @keyframes surgir { from { opacity: 0; transform: translateY(12px); } }
+@keyframes subir { from { transform: translateY(100%); } }
 .dialogo-topo { position: sticky; top: 0; z-index: 3; display: flex; align-items: start; justify-content: space-between; gap: var(--espaco-4); padding: var(--espaco-5); background: #fff; border-bottom: 1px solid var(--cor-linha); }
 .dialogo-topo h2 { font-size: 26px; }
 .dialogo-topo p { margin-top: 4px; color: var(--cor-texto-suave); font-size: 13px; }
@@ -11,6 +12,7 @@ dialog[open] { animation: surgir .2s ease; }
 .dialogo-corpo { padding: var(--espaco-5); }
 .dialogo-corpo h3 { margin: var(--espaco-5) 0 var(--espaco-3); }
 .dialogo-corpo h3:first-child { margin-top: 0; }
+.dialogo-rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-5); background: #fff; border-top: 1px solid var(--cor-linha); }
 
 .produto-detalhe { display: grid; grid-template-columns: 220px 1fr; gap: var(--espaco-5); margin-bottom: var(--espaco-5); }
 .produto-detalhe img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: var(--raio); background: #e8e6e4; }
@@ -58,6 +60,13 @@ dialog[open] { animation: surgir .2s ease; }
 .botao-whatsapp .icone { width: 30px; height: 30px; }
 
 @media (max-width: 560px) {
+  /* No celular a janela sobe da parte de baixo, ocupando a largura toda. */
+  dialog { width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+  dialog[open] { animation: subir .25s ease; }
+  .dialogo-topo h2 { font-size: 22px; }
+  .dialogo-rodape { padding: var(--espaco-3) var(--espaco-4); flex-wrap: wrap; }
+  .barra-total { position: sticky; bottom: 0; z-index: 2; margin: var(--espaco-4) calc(var(--espaco-4) * -1) 0; padding: var(--espaco-3) var(--espaco-4); background: #fff; box-shadow: 0 -6px 12px #0000000f; }
+  .barra-total b { font-size: 24px; }
   .dialogo-topo, .dialogo-corpo { padding: var(--espaco-4); }
   .produto-detalhe { grid-template-columns: 110px 1fr; gap: var(--espaco-3); }
   .produto-detalhe h3 { font-size: 19px; }
