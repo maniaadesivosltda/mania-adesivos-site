@@ -540,10 +540,28 @@
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
   },
-  // Edge Functions. login-cpf é chamada antes do login, por isso não exige JWT.
+  // Edge Functions. login-cpf e login-equipe são chamadas antes do login, por isso não exigem JWT.
   // equipe-acesso exige o login (e confere se é administrador).
   "functions": {
     "login-cpf": { "verify_jwt": false },
+    "login-equipe": { "verify_jwt": false },
     "equipe-acesso": { "verify_jwt": true }
+  },
+  // Projeto na nuvem (produção). "npx supabase config push" usa o que está acima com estas trocas:
+  // o endereço do site publicado no lugar do localhost (links de e-mail, convite da equipe, Google).
+  // O localhost continua permitido para testar o site local contra a nuvem.
+  "remotes": {
+    "producao": {
+      "project_id": "yqdzgyrgbhibhzflxpds",
+      "auth": {
+        "site_url": "https://maniaadesivosltda.github.io/mania-adesivos-site/",
+        "additional_redirect_urls": [
+          "https://maniaadesivosltda.github.io/mania-adesivos-site/**",
+          "http://localhost:5173/**",
+          "http://127.0.0.1:5173/**",
+          "http://localhost:5175/**"
+        ]
+      }
+    }
   }
 }

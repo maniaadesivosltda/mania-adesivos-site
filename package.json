@@ -6,6 +6,7 @@
   "description": "Site da Mania Adesivos",
   "scripts": {
     "dev": "vite",
+    "dev:nuvem": "vite --mode nuvem --port 5175 --strictPort",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test \"testes/**/*.test.js\"",
