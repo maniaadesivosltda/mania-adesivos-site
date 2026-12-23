@@ -339,3 +339,15 @@ html[data-tema="escuro"] :is(.admin-fora, .admin-nota-fora) { background: #35373
   .orc-tamanho input[data-campo="nome"] { flex-basis: 100%; }
 }
 .orc-editor .admin-opcao > span:first-child { flex: 1; display: grid; gap: 2px; }
+
+/* Produtos do editor */
+.prod-intro { max-width: 70ch; margin: 0 0 var(--espaco-4); color: var(--cor-texto-suave); }
+.prod-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--espaco-3); }
+.prod-cartao { display: grid; gap: 6px; padding: var(--espaco-4); border: 1px solid var(--cor-linha); border-radius: 10px; background: var(--cor-superficie); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: box-shadow var(--transicao); }
+.prod-cartao:hover { box-shadow: var(--sombra-1); }
+.prod-topo { display: grid; gap: 2px; }
+.prod-topo small, .prod-resumo { color: var(--cor-texto-suave); font-size: 12px; }
+.prod-selo { display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: 999px; background: var(--cor-sucesso-suave); color: var(--cor-sucesso); font-weight: 700; }
+.prod-selo.desligado { background: var(--cor-fundo); color: var(--cor-texto-suave); }
+.prod-fator { display: flex; align-items: center; gap: 4px; color: var(--cor-texto-suave); }
+.prod-fator input { width: 64px; min-height: 38px; padding: 0 8px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); font: inherit; font-size: 14px; }

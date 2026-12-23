@@ -17,6 +17,8 @@ import { mostrarAviso } from '../componentes/aviso.js'
 import { linkWhatsApp } from '../servicos/whatsapp.js'
 import { lerConfiguracoes, definirConfiguracao } from '../servicos/configuracoes.js'
 import { htmlSecaoOrcamento, htmlEditorServico, ligarEditorServico } from './admin-orcamento.js'
+import { htmlSecaoProdutos, htmlEditorProduto, ligarEditorProduto } from './admin-produtos.js'
+import { carregarCatalogo } from '../servicos/catalogo.js'
 import { urlPublica } from '../utils/caminhos.js'
 import { estaAberto } from '../servicos/horario.js'
 import { carregarEquipe, STATUS_DEPOIMENTO } from '../servicos/equipe.js'
@@ -24,7 +26,7 @@ import { sessaoAtual, aoMudarSessao, sair, loginDisponivel, modoDemo } from '../
 import { meuPerfil, STATUS_PEDIDO, STATUS_ORCAMENTO } from '../servicos/conta.js'
 import {
   todosPedidos, todosOrcamentos, todosClientes, alterarStatus, ehEquipe, ehAdmin, NOME_PAPEL,
-  meuFuncionario, encaminhar, definirResponsavelArea, todosDepoimentos, moderarDepoimento, salvarServicoOrcamento,
+  meuFuncionario, encaminhar, definirResponsavelArea, todosDepoimentos, moderarDepoimento, salvarServicoOrcamento, salvarProdutoEditor,
 } from '../servicos/admin.js'
 import { telefoneParaBanco, formatarTelefone, formatarCpf, apenasDigitos } from '../servicos/validacao.js'
 
@@ -33,7 +35,7 @@ const conteudo = porId('conteudoAdmin')
 const dialogo = porId('dialogoAdmin')
 const SECOES = {
   inicio: 'Visão geral', fila: 'Minha fila', pedidos: 'Pedidos', orcamentos: 'Orçamentos',
-  encaminhamento: 'Encaminhamento', equipe: 'Equipe', depoimentos: 'Depoimentos', orcamento: 'Formulário de orçamento', clientes: 'Clientes',
+  encaminhamento: 'Encaminhamento', equipe: 'Equipe', depoimentos: 'Depoimentos', orcamento: 'Formulário de orçamento', produtos: 'Produtos do editor', clientes: 'Clientes',
 }
 const ABERTOS = ['novo', 'em_atendimento', 'em_producao', 'pronto']
 const FILTROS_PEDIDO = { abertos: 'Em aberto', novo: 'Recebidos', em_producao: 'Em produção', pronto: 'Prontos', entregue: 'Entregues', cancelado: 'Cancelados', todos: 'Todos' }
@@ -527,12 +529,35 @@ function editarServico(id) {
   dialogo.showModal()
 }
 
+// ---------- Produtos do editor (só admin; editor em admin-produtos.js) ----------
+let catalogo = null
+async function secaoProdutos() {
+  conteudo.innerHTML = '<p class="estado-carregando">Carregando produtos…</p>'
+  catalogo ??= await carregarCatalogo()
+  if (secaoAtual() === 'produtos') conteudo.innerHTML = htmlSecaoProdutos(catalogo.produtos, catalogo.categorias)
+}
+
+function editarProduto(id) {
+  const produto = catalogo?.produtos.find((p) => p.id === id)
+  if (!produto) return
+  estado.aberto = null
+  dialogo.innerHTML = htmlEditorProduto(produto)
+  ligarEditorProduto(dialogo.querySelector('#formProdutoEditor'), produto, async (dados) => {
+    await salvarProdutoEditor(dados)
+    dialogo.close()
+    catalogo = null
+    await secaoProdutos()
+    mostrarAviso('Produto salvo: o editor e a loja já mudaram')
+  })
+  dialogo.showModal()
+}
+
 // ---------- Navegação ----------
 const PAGINAS = {
   inicio: secaoInicio, fila: secaoFila, pedidos: secaoPedidos, orcamentos: secaoOrcamentos,
-  encaminhamento: secaoEncaminhamento, equipe: secaoEquipe, depoimentos: secaoDepoimentos, orcamento: secaoOrcamento, clientes: secaoClientes,
+  encaminhamento: secaoEncaminhamento, equipe: secaoEquipe, depoimentos: secaoDepoimentos, orcamento: secaoOrcamento, produtos: secaoProdutos, clientes: secaoClientes,
 }
-const SO_ADMIN = ['depoimentos', 'orcamento']
+const SO_ADMIN = ['depoimentos', 'orcamento', 'produtos']
 const permitida = (secao) => secao in PAGINAS && (secao !== 'fila' || estado.eu) && (!SO_ADMIN.includes(secao) || estado.admin)
 const secaoAtual = () => {
   const pedida = location.hash.slice(1)
@@ -588,9 +613,10 @@ function ligarEventos() {
   // A página e a janela de detalhes usam os mesmos botões e seletores.
   for (const area of [conteudo, dialogo]) {
     area.addEventListener('click', (e) => {
-      const alvo = e.target.closest('[data-abrir-pedido], [data-abrir-orcamento], [data-filtro-pedido], [data-filtro-orcamento], [data-filtro-depoimento], [data-ver-pessoa], [data-moderar], [data-editar-servico], [data-fechar]')
+      const alvo = e.target.closest('[data-abrir-pedido], [data-abrir-orcamento], [data-filtro-pedido], [data-filtro-orcamento], [data-filtro-depoimento], [data-ver-pessoa], [data-moderar], [data-editar-servico], [data-editar-produto], [data-fechar]')
       if (!alvo) return
       if (alvo.dataset.editarServico !== undefined) editarServico(alvo.dataset.editarServico)
+      else if (alvo.dataset.editarProduto) editarProduto(alvo.dataset.editarProduto)
       else if (alvo.dataset.abrirPedido) abrirRegistro('pedido', alvo.dataset.abrirPedido)
       else if (alvo.dataset.abrirOrcamento) abrirRegistro('orcamento', alvo.dataset.abrirOrcamento)
       else if (alvo.dataset.filtroPedido) { estado.filtroPedidos = alvo.dataset.filtroPedido; desenhar() }
@@ -654,6 +680,7 @@ async function iniciar() {
     document.querySelector('[data-secao="fila"]').classList.toggle('oculto', !estado.eu)
     document.querySelector('[data-secao="depoimentos"]').classList.toggle('oculto', !estado.admin)
     document.querySelector('[data-secao="orcamento"]').classList.toggle('oculto', !estado.admin)
+    document.querySelector('[data-secao="produtos"]').classList.toggle('oculto', !estado.admin)
     mostrarSecao()
   } catch {
     conteudo.innerHTML = '<div class="estado-erro">Não foi possível carregar o painel agora. Atualize a página para tentar de novo.</div>'
