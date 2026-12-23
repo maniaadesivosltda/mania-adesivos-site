@@ -220,3 +220,4 @@ dialog[open] { animation: surgir .2s ease; }
 .retirada-loja { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 6px; text-align: right; }
 .botao-mapa { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-texto); transition: transform .2s, background .2s; }
 .botao-mapa:hover { transform: translateY(-1px); background: var(--cor-vermelho); color: #fff; }
+.opcao.opcao-indisponivel { opacity: .6; cursor: not-allowed; }

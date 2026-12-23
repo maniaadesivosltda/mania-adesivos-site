@@ -12,7 +12,7 @@
     // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
     document.documentElement.classList.add('carregando')
     try {
-      if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' // tema (componentes/tema.js)
+      var t = localStorage.getItem('mania-tema'); if (t === 'escuro' || (t === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.tema = 'escuro' // tema (componentes/tema.js)
       if (localStorage.getItem('mania-editor-modo') === '"avancado"') document.documentElement.classList.add('modo-avancado')
     } catch (e) {}
     setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)

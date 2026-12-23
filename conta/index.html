@@ -11,7 +11,7 @@
   <script>
     // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
     document.documentElement.classList.add('carregando')
-    try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+    try { var t = localStorage.getItem('mania-tema'); if (t === 'escuro' || (t === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
     setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)
   </script>
   <script type="module" src="/src/paginas/conta.js"></script>
@@ -25,6 +25,7 @@
         <a href="../#catalogo"><svg class="icone icone-p" aria-hidden="true"><use href="#i-store"></use></svg>Produtos</a>
         <a href="../criar-arte/"><svg class="icone icone-p" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Crie sua arte</a>
       </nav>
+      <div id="lugarSininho"></div>
       <button type="button" class="botao-tema" data-alternar-tema></button>
       <button type="button" class="btn btn-contorno" id="sairConta"><svg class="icone icone-p" aria-hidden="true"><use href="#i-log-out"></use></svg>Sair</button>
     </div>
@@ -47,6 +48,7 @@
         <a href="#favoritos" data-secao="favoritos"><svg class="icone icone-p" aria-hidden="true"><use href="#i-heart"></use></svg>Favoritos</a>
         <a href="#enderecos" data-secao="enderecos"><svg class="icone icone-p" aria-hidden="true"><use href="#i-map-pin"></use></svg>Endereços</a>
         <a href="#dados" data-secao="dados"><svg class="icone icone-p" aria-hidden="true"><use href="#i-user"></use></svg>Meus dados</a>
+        <a href="#configuracoes" data-secao="configuracoes"><svg class="icone icone-p" aria-hidden="true"><use href="#i-settings"></use></svg>Configurações</a>
       </nav>
     </div>
   </section>

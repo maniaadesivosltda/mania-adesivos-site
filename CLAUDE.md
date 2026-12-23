@@ -12,7 +12,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Para fundo claro: `logo-claro.webp`. Original com fundo grafite: `logo.webp`.
 
-### Estado atual (23/12/2026) — versão 0.7.0
+### Estado atual (23/12/2026) — versão 0.8.0 (local; publicado: 0.7.0)
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
@@ -29,6 +29,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Orçamento editável 0.6.1:** serviços, categorias, partes, tamanhos prontos e quantidade (mín./máx.) do formulário editados no painel (admin → Formulário de orçamento), com ícones próprios.
 - **0.6.2:** carrinho com confirmação ao remover e prévia da arte; "Exibir preços no site" no painel (Pedidos); tamanho personalizado no banco (preço a combinar).
 - **Editor estilo Corel 0.7.0 (só local):** fases 1 a 7 prontas (layout Corel, camadas, texto em curva, contorno de corte, caneta e nós, ajustes de imagem, conferência para impressão, modelos e simulação) e tela "Produtos do editor" no painel. Exportar exige login; cliente recebe prévia com marca-d'água, equipe os arquivos limpos. Pendências e módulos em `docs/EDITOR.md`. Backup do editor antigo: branch `backup/antes-editor-corel`.
+- **Atendimento pelo site 0.8.0 (só local):** chat do pedido (cliente ↔ equipe), cartão do pedido detalhado (quem cuida, itens com foto), sininho de notificações, aba Configurações (foto, tema automático, e-mails, senha), aviso de retirada na loja (`loja.entregaDisponivel` = false) e e-mails da Mania gerados por `npm run emails`. Envio de e-mails de pedido e recuperação por WhatsApp: planejados (`docs/ROADMAP.md`).
 - **Crédito no rodapé:** "Gostou do site e quer um parecido?" → `loja.credito` (pedido do desenvolvedor; não é crédito de IA).
 - **Site publicado sem banco = modo demonstração** (`src/servicos/demo.js`): contas de teste e dados só no navegador.
 - **Publicação:** push na `main` publica; só com autorização do cliente.
@@ -128,4 +129,4 @@ Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.
 
 ## Comandos
 
-`npm run dev` (local) · `npm test` (regras) · `npm run build` (gera `dist/`) · `npm run db:start` / `db:seed` / `db:stop` (banco local). Push na `main` publica no GitHub Pages.
+`npm run dev` (local) · `npm test` (regras) · `npm run build` (gera `dist/`) · `npm run db:start` / `db:seed` / `db:stop` (banco local) · `npm run emails` (gera os e-mails). Push na `main` publica no GitHub Pages.

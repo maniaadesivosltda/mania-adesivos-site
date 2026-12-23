@@ -19,6 +19,8 @@ import { lerConfiguracoes, definirConfiguracao } from '../servicos/configuracoes
 import { htmlSecaoOrcamento, htmlEditorServico, ligarEditorServico } from './admin-orcamento.js'
 import { htmlSecaoProdutos, htmlEditorProduto, ligarEditorProduto } from './admin-produtos.js'
 import { carregarCatalogo } from '../servicos/catalogo.js'
+import { naoLidas } from '../servicos/mensagens.js'
+import { abrirChat } from '../componentes/chat.js'
 import { urlPublica } from '../utils/caminhos.js'
 import { estaAberto } from '../servicos/horario.js'
 import { carregarEquipe, STATUS_DEPOIMENTO } from '../servicos/equipe.js'
@@ -127,11 +129,22 @@ function numerosDe(id) {
   }
 }
 
+/** O que pede atenção da equipe: mensagem do cliente sem ler e observação no pedido. */
+function alertasDoRegistro(tipo, r) {
+  const novas = estado.mensagensNovas?.[`${tipo}:${r.id}`] ?? 0
+  return [
+    novas && `<span class="admin-alerta">${icone('message-circle', 'icone icone-p')}${plural(novas, 'mensagem nova', 'mensagens novas')}</span>`,
+    tipo === 'pedido' && r.observacoes && `<span class="admin-alerta alerta-obs">${icone('circle-alert', 'icone icone-p')}Tem observação</span>`,
+  ].filter(Boolean).join('')
+}
+
 /** Cartão de pedido ou orçamento para os funis. */
 function cartaoRegistro(tipo, r, { comEncaminhar = false } = {}) {
   const pedido = tipo === 'pedido'
+  const alertas = alertasDoRegistro(tipo, r)
   return `
-    <div class="admin-cartao-pedido ${pedido ? '' : 'cartao-orcamento'}">
+    <div class="admin-cartao-pedido ${pedido ? '' : 'cartao-orcamento'}${alertas ? ' pede-atencao' : ''}">
+      ${alertas ? `<div class="admin-alertas">${alertas}</div>` : ''}
       <button type="button" class="admin-cartao-abrir" data-abrir-${pedido ? 'pedido' : 'orcamento'}="${escaparHtml(r.id)}">
         <em class="admin-tipo">${pedido ? 'Pedido' : 'Orçamento'} nº ${r.numero}${foraDoHorario(r)}</em>
         <b>${escaparHtml(pedido ? r.cliente_nome : r.nome)}</b>
@@ -185,10 +198,11 @@ function chips(filtros, atual, contar, nome) {
 
 // ---------- Dados ----------
 async function carregar() {
-  const [pedidos, orcamentos, clientes, equipe, depoimentos, configuracoes] = await Promise.all([
+  const [pedidos, orcamentos, clientes, equipe, depoimentos, configuracoes, mensagensNovas] = await Promise.all([
     todosPedidos(), todosOrcamentos(), todosClientes(), carregarEquipe(), todosDepoimentos(), lerConfiguracoes(),
+    naoLidas({ daEquipe: false }).catch(() => ({})),
   ])
-  Object.assign(estado, { pedidos, orcamentos, clientes, depoimentos, configuracoes, funcionarios: equipe.funcionarios, areas: equipe.areas })
+  Object.assign(estado, { pedidos, orcamentos, clientes, depoimentos, configuracoes, mensagensNovas, funcionarios: equipe.funcionarios, areas: equipe.areas })
   const meus = (lista) => lista.filter((x) => x.responsavel === estado.eu && x.status === 'novo').length
   const contadores = {
     contadorPedidos: pedidos.filter((x) => x.status === 'novo').length,
@@ -288,7 +302,7 @@ function secaoPedidos() {
       <thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th class="direita">Total</th><th>Responsável</th><th>Status</th><th><span class="so-leitor">Ações</span></th></tr></thead>
       <tbody>${visiveis.map((p) => `
         <tr>
-          <td data-rotulo="Pedido" class="admin-curta"><b>nº ${p.numero}</b><small>${dataTabela(p.criado_em)}</small>${foraDoHorario(p)}</td>
+          <td data-rotulo="Pedido" class="admin-curta"><b>nº ${p.numero}</b><small>${dataTabela(p.criado_em)}</small>${foraDoHorario(p)}<div class="admin-alertas">${alertasDoRegistro('pedido', p)}</div></td>
           <td data-rotulo="Cliente" class="admin-curta"><b>${escaparHtml(p.cliente_nome)}</b><small>${escaparHtml(p.cliente_telefone)}${p.cliente_id ? '' : ' · sem conta'}</small></td>
           <td data-rotulo="Itens">${escaparHtml(p.pedido_itens.map((i) => `${i.quantidade}x ${i.produto_nome}`).join(', '))}
             <small>${p.entrega === 'entrega' ? `${icone('truck', 'icone icone-p')}Entrega` : `${icone('store', 'icone icone-p')}Retirada`}${p.pedido_itens.some((i) => i.arquivo) ? ` · ${icone('file-text', 'icone icone-p')}com arquivo` : ''}</small></td>
@@ -327,8 +341,9 @@ function detalhePedido(p) {
           ${Number(i.taxa_arte) ? `<small>Taxa da plataforma: ${dinheiro(i.taxa_arte)}</small>` : ''}</span>
           <b>${i.preco_unitario == null ? 'A combinar' : dinheiro(i.preco_unitario * i.quantidade + Number(i.taxa_arte || 0))}</b></li>`).join('')}
       </ul>
-      ${p.observacoes ? `<h3>Observações do cliente</h3><p class="admin-observacao">${escaparHtml(p.observacoes)}</p>` : ''}
+      ${p.observacoes ? `<h3>Observações do cliente</h3><p class="admin-observacao">${icone('circle-alert', 'icone icone-p')}<span>${escaparHtml(p.observacoes)}</span></p>` : ''}
       <div class="admin-total"><span>Total pelo site</span><b>${dinheiro(p.subtotal)}</b></div>
+      ${secaoConversa(p)}
     </div>
     <div class="dialogo-rodape admin-dialogo-rodape">
       ${seletorResponsavel('pedido', p)}
@@ -336,6 +351,7 @@ function detalhePedido(p) {
       ${botaoWhatsApp(p.cliente_telefone, mensagemPedido(p), 'Chamar cliente')}
     </div>`
   estado.aberto = { tipo: 'pedido', id: p.id }
+  ligarConversa('pedido', p)
   if (!dialogo.open) dialogo.showModal()
 }
 
@@ -353,7 +369,7 @@ function secaoOrcamentos() {
         const cliente = clientePorId(o.cliente_id)
         return `
         <tr>
-          <td data-rotulo="Orçamento" class="admin-curta"><b>nº ${o.numero}</b><small>${dataTabela(o.criado_em)}</small>${foraDoHorario(o)}</td>
+          <td data-rotulo="Orçamento" class="admin-curta"><b>nº ${o.numero}</b><small>${dataTabela(o.criado_em)}</small>${foraDoHorario(o)}<div class="admin-alertas">${alertasDoRegistro('orcamento', o)}</div></td>
           <td data-rotulo="Cliente" class="admin-curta"><b>${escaparHtml(o.nome)}</b><small>${cliente ? escaparHtml(formatarTelefone(cliente.telefone)) : 'sem conta'}</small></td>
           <td data-rotulo="Serviço">${escaparHtml(o.servico)}${o.medidas ? `<small>${escaparHtml(o.medidas)}</small>` : ''}</td>
           <td data-rotulo="Responsável">${seletorResponsavel('orcamento', o)}</td>
@@ -384,6 +400,7 @@ function detalheOrcamento(o) {
       <h3>O que o cliente precisa</h3>
       <p class="admin-observacao">${escaparHtml(o.detalhes)}</p>
       ${o.arquivo ? `<p class="admin-arquivo">${icone('file-text', 'icone icone-p')}${escaparHtml(o.arquivo)}</p>` : ''}
+      ${secaoConversa(o)}
     </div>
     <div class="dialogo-rodape admin-dialogo-rodape">
       ${seletorResponsavel('orcamento', o)}
@@ -391,7 +408,25 @@ function detalheOrcamento(o) {
       ${cliente ? botaoWhatsApp(formatarTelefone(cliente.telefone), mensagemOrcamento(o), 'Chamar cliente') : ''}
     </div>`
   estado.aberto = { tipo: 'orcamento', id: o.id }
+  ligarConversa('orcamento', o)
   if (!dialogo.open) dialogo.showModal()
+}
+
+// ---------- Conversa com o cliente (chat do pedido/orçamento) ----------
+let pararConversa = () => {}
+const secaoConversa = (r) => `<h3>Conversa com o cliente</h3>${r.cliente_id
+  ? '<div data-conversa></div>'
+  : `<p class="texto-suave texto-pequeno">${icone('info', 'icone icone-p')} Feito sem conta no site: fale com o cliente pelo WhatsApp.</p>`}`
+
+function ligarConversa(tipo, r) {
+  pararConversa()
+  pararConversa = () => {}
+  const alvo = dialogo.querySelector('[data-conversa]')
+  if (!alvo) return
+  pararConversa = abrirChat(alvo, {
+    conversa: { tipo, id: r.id }, souEquipe: true,
+    aoLer: () => { if (estado.mensagensNovas) delete estado.mensagensNovas[`${tipo}:${r.id}`] },
+  })
 }
 
 // ---------- Clientes ----------
@@ -650,7 +685,7 @@ function ligarEventos() {
     })
   }
   dialogo.addEventListener('click', (e) => { if (e.target === dialogo) dialogo.close() })
-  dialogo.addEventListener('close', () => { estado.aberto = null })
+  dialogo.addEventListener('close', () => { estado.aberto = null; pararConversa(); pararConversa = () => {}; desenhar() })
 }
 
 const irParaLogin = () => location.replace(`${BASE}entrar/?voltar=${encodeURIComponent(location.pathname + location.hash)}`)

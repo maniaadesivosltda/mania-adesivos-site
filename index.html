@@ -64,7 +64,7 @@
     (function () {
       var raiz = document.documentElement, recarregou = false, primeira = false
       raiz.classList.add('carregando')
-      try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+      try { var t = localStorage.getItem('mania-tema'); if (t === 'escuro' || (t === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
       try { recarregou = performance.getEntriesByType('navigation')[0].type === 'reload' } catch (e) {}
       try { primeira = !localStorage.getItem('mania-ja-visitou'); localStorage.setItem('mania-ja-visitou', '1') } catch (e) {}
       if (primeira || recarregou) raiz.classList.add('montar')
@@ -166,7 +166,7 @@
       <ul class="beneficios">
         <li class="beneficio"><a class="beneficio-link" href="#catalogo"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-palette"></use></svg></span><div><b>Personalize seu produto</b><small>Formato, material e acabamento</small></div></a></li>
         <li class="beneficio"><a class="beneficio-link" href="#crie-sua-arte"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-file-text"></use></svg></span><div><b>Envie sua arte</b><small>PDF vetorial é o nosso padrão</small></div></a></li>
-        <li class="beneficio"><a class="beneficio-link" href="#contato"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-store"></use></svg></span><div><b>Retire na gráfica</b><small>Ou combine a entrega</small></div></a></li>
+        <li class="beneficio"><a class="beneficio-link" href="#contato"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-store"></use></svg></span><div><b>Retire na gráfica</b><small>Avisamos quando ficar pronto</small></div></a></li>
         <li class="beneficio"><a class="beneficio-link" id="botaoWhatsappBeneficio" href="#contato" target="_blank" rel="noopener"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg></span><div><b>Atendimento no WhatsApp</b><small>Fale direto com a equipe</small></div></a></li>
       </ul>
     </div>
@@ -436,7 +436,7 @@
           <p class="texto-pequeno texto-suave oculto" id="notaACombinar">Itens com tamanho personalizado ficam fora do subtotal: a equipe passa o valor pelo WhatsApp.</p>
           <div><span>Recebimento</span><span class="retirada-loja">Retirada na loja
             <a class="botao-mapa" data-mapa target="_blank" rel="noopener" aria-label="Ver a loja no Google Maps" title="Ver no Google Maps"><svg class="icone icone-p" aria-hidden="true"><use href="#i-store"></use></svg></a>
-            <span class="texto-suave">ou entrega a combinar</span></span></div>
+            <span class="texto-suave">entregas em breve</span></span></div>
         </div>
         <button type="button" class="btn btn-largo" id="botaoFinalizar">Finalizar pedido<svg class="icone" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
         <button type="button" class="btn btn-claro btn-largo" data-fechar style="margin-top:8px">Continuar comprando</button>
@@ -459,7 +459,7 @@
         </div>
         <h3>2. Recebimento</h3>
         <label class="opcao"><input type="radio" name="entrega" value="retirada" checked><span><b>Retirar na Mania Adesivos</b><small>Contagem – MG • sem custo</small></span></label>
-        <label class="opcao"><input type="radio" name="entrega" value="entrega"><span><b>Entrega</b><small>Taxa combinada com a equipe</small></span></label>
+        <label class="opcao" id="opcaoEntrega"><input type="radio" name="entrega" value="entrega"><span><b>Entrega</b><small>Taxa combinada com a equipe</small></span></label>
         <label class="campo oculto" id="campoEndereco">Endereço de entrega<input name="endereco" autocomplete="street-address" placeholder="Rua, número, bairro e cidade" maxlength="160"></label>
         <label class="campo">Observações (opcional)<textarea name="observacoes" maxlength="500" placeholder="Prazo desejado, detalhes da arte…"></textarea></label>
         <div class="resumo so-com-preco"><div class="total"><span>Subtotal</span><span id="subtotalCheckout"></span></div></div>

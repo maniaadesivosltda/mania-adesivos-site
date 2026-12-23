@@ -79,6 +79,20 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [ ] Feriados no horário de atendimento
 - [ ] Tela para cadastrar ou editar funcionários (hoje pelo seed/Studio)
 
+## Atendimento pelo site (0.8.0, validado localmente)
+- [x] Chat entre cliente e equipe em cada pedido e orçamento (Minha conta e painel), com "lida"
+- [x] Pedido em destaque quando pede atenção (mensagem nova, pronto para retirar); selos de mensagem e observação no painel
+- [x] Detalhe do pedido: quem cuida (foto e cargo, pelo tipo de serviço), itens com foto do produto e todos os dados, observação e total
+- [x] Sininho de notificações (status e mensagens) e aba Configurações (foto de perfil, tema claro/escuro/automático, e-mails que recebe, trocar senha)
+- [x] Aviso de retirada na loja em Endereços e entrega desativada no checkout (`loja.entregaDisponivel`)
+- [x] Listas suspensas, caixas de marcar, seletores de arquivo, cor e faixa com o visual do site
+- [x] E-mails da conta com a identidade da Mania (gerados por `npm run emails`)
+- [ ] Envio automático dos e-mails de pedido (recebido, andamento, pronto, mensagem nova, promoção), respeitando as preferências: precisa de um serviço de envio (ex.: Resend) e de uma Edge Function; modelos já em `supabase/templates/pedidos/`
+- [ ] Em produção: copiar os e-mails da conta no painel do Supabase e ligar um SMTP próprio (o padrão do Supabase envia poucos por hora)
+- [ ] Recuperação de senha por WhatsApp: código enviado pela extensão do WhatsApp da Mania (futura). Não haverá verificação por SMS
+- [ ] Entregas (logística e taxa) → ligar `loja.entregaDisponivel`
+- [ ] Ligar o Realtime do Supabase em produção (no local fica desligado para economizar memória)
+
 ## Expansões futuras (não iniciadas)
 Painel administrativo · gestão de clientes e orçamentos · funcionários e permissões por função · ordens de serviço · aprovação de artes pelo cliente · etapas de produção · estoque e financeiro · agendamento de instalações · área do cliente · app.
 

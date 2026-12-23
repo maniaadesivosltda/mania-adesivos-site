@@ -1,7 +1,7 @@
 {
   "name": "mania-adesivos-site",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "description": "Site da Mania Adesivos",
   "scripts": {
@@ -12,7 +12,8 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:status": "supabase status",
-    "db:seed": "node scripts/gerar-seed.js && supabase db reset"
+    "db:seed": "node scripts/gerar-seed.js && supabase db reset",
+    "emails": "node scripts/gerar-emails.js"
   },
   "devDependencies": {
     "lucide-static": "^1.95.0",

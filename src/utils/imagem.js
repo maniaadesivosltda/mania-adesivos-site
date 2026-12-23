@@ -18,3 +18,14 @@ export const blobParaDataUrl = (blob) => new Promise((resolve, reject) => {
   leitor.onerror = () => reject(new Error('Não foi possível ler a foto.'))
   leitor.readAsDataURL(blob)
 })
+
+/** Foto de perfil: recorte quadrado do centro, `lado` px, JPEG. */
+export async function fotoQuadrada(arquivo, lado = 320, qualidade = 0.85) {
+  const bitmap = await createImageBitmap(arquivo)
+  const menor = Math.min(bitmap.width, bitmap.height)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = lado
+  canvas.getContext('2d').drawImage(bitmap, (bitmap.width - menor) / 2, (bitmap.height - menor) / 2, menor, menor, 0, 0, lado, lado)
+  bitmap.close?.()
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Não foi possível ler a foto.'))), 'image/jpeg', qualidade))
+}

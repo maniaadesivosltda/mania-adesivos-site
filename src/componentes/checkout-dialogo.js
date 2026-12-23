@@ -15,6 +15,14 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, ob
   const form = porId('formCheckout')
   const botao = porId('botaoConfirmarPedido')
 
+  // Sem entrega por enquanto: a opção aparece desativada, com "em breve" (config/loja.js → entregaDisponivel).
+  if (!loja.entregaDisponivel) {
+    const opcao = porId('opcaoEntrega')
+    opcao.classList.add('opcao-indisponivel')
+    opcao.querySelector('input').disabled = true
+    opcao.querySelector('small').textContent = 'Em breve. Por enquanto, os pedidos são retirados na loja.'
+  }
+
   function atualizar() {
     const entrega = form.entrega.value === 'entrega'
     porId('campoEndereco').classList.toggle('oculto', !entrega)

@@ -348,3 +348,12 @@ html[data-tema="escuro"] :is(.admin-fora, .admin-nota-fora) { background: #35373
 .prod-selo.desligado { background: var(--cor-fundo); color: var(--cor-texto-suave); }
 .prod-fator { display: flex; align-items: center; gap: 4px; color: var(--cor-texto-suave); }
 .prod-fator input { width: 64px; min-height: 38px; padding: 0 8px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); font: inherit; font-size: 14px; }
+
+/* Pedidos que pedem atenção (mensagem do cliente, observação) */
+.admin-cartao-pedido.pede-atencao { border-color: var(--cor-vermelho); box-shadow: 0 0 0 3px #e3111b14; }
+.admin-alertas { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-alerta { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: var(--cor-vermelho); color: #fff; font-size: 11px; font-weight: 700; }
+.admin-alerta.alerta-obs { background: var(--cor-aviso); }
+.admin-observacao:has(> .icone) { display: flex; gap: 8px; align-items: flex-start; border-left: 3px solid var(--cor-aviso); }
+.admin-observacao > .icone { flex: none; margin-top: 2px; color: var(--cor-aviso); }
+.admin-alertas:empty { display: none; }

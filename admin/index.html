@@ -11,7 +11,7 @@
   <script>
     // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
     document.documentElement.classList.add('carregando')
-    try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+    try { var t = localStorage.getItem('mania-tema'); if (t === 'escuro' || (t === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
     setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)
   </script>
   <script type="module" src="/src/paginas/admin.js"></script>

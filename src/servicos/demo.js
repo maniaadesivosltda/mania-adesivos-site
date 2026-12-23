@@ -235,7 +235,7 @@ export async function atualizarPerfil(campos) {
     const perfil = dados.perfis.find((p) => p.id === id)
     if (campos.cpf && perfil.cpf && apenasDigitos(campos.cpf) !== perfil.cpf) throw new Error('Para alterar o CPF, fale com a Mania.')
     if (campos.cpf && dados.perfis.some((p) => p.id !== id && p.cpf === apenasDigitos(campos.cpf))) throw new Error('Este CPF já está cadastrado em outra conta.')
-    for (const k of ['nome', 'telefone', 'cpf', 'termos_aceitos_em', 'aceita_novidades']) if (k in campos) perfil[k] = k === 'cpf' ? apenasDigitos(campos[k]) : campos[k]
+    for (const k of ['nome', 'telefone', 'cpf', 'termos_aceitos_em', 'aceita_novidades', 'email_pedidos', 'email_mensagens']) if (k in campos) perfil[k] = k === 'cpf' ? apenasDigitos(campos[k]) : campos[k]
     return semSenha(perfil)
   })
 }
@@ -381,7 +381,9 @@ export async function alterarStatus(tipo, id, status) {
   alterar((dados) => {
     const registro = dados[tipo === 'pedido' ? 'pedidos' : 'orcamentos'].find((r) => r.id === id)
     if (!registro) throw new Error('Registro não encontrado.')
+    const anterior = registro.status
     registro.status = status
+    if (anterior !== status) notificarStatus(dados, tipo, registro)
   })
 }
 
@@ -485,5 +487,123 @@ export async function salvarProdutoEditor({ id, noEditor, tamanhoLivre, tamanhos
   if (!acabamentos?.length || (!tamanhos?.length && !tamanhoLivre)) throw new Error('Opções inválidas.')
   alterar((dados) => {
     dados.produtos = { ...dados.produtos, [id]: { noEditor: noEditor !== false, tamanhoLivre: tamanhoLivre ?? null, tamanhos, acabamentos } }
+  })
+}
+
+// ---------- Chat do pedido/orçamento (mesmas regras do banco) ----------
+const chaveConversa = (c) => (c.tipo === 'pedido' ? 'pedido_id' : 'orcamento_id')
+function exigirConversa(dados, conversa) {
+  const id = exigirSessao()
+  const perfil = dados.perfis.find((p) => p.id === id)
+  const daEquipe = EQUIPE.includes(perfil?.papel)
+  const registro = (conversa.tipo === 'pedido' ? dados.pedidos : dados.orcamentos).find((r) => r.id === conversa.id)
+  if (!registro || (!daEquipe && registro.cliente_id !== id)) throw new Error('Você não pode ver as mensagens deste pedido.')
+  return { id, perfil, daEquipe }
+}
+const mensagensDe = (dados) => (dados.mensagens ??= [])
+
+export async function listarMensagens(conversa) {
+  const dados = ler()
+  exigirConversa(dados, conversa)
+  return mensagensDe(dados).filter((m) => m[chaveConversa(conversa)] === conversa.id)
+}
+export async function enviarMensagem(conversa, texto) {
+  return alterar((dados) => {
+    const { id, perfil, daEquipe } = exigirConversa(dados, conversa)
+    const mensagem = {
+      id: Date.now(), pedido_id: null, orcamento_id: null, [chaveConversa(conversa)]: conversa.id,
+      autor_nome: (perfil.nome ?? '').trim().split(/\s+/)[0] || (daEquipe ? 'Equipe Mania' : 'Cliente'),
+      autor_id: id, da_equipe: daEquipe, texto, criado_em: agora(), lida_em: null,
+    }
+    mensagensDe(dados).push(mensagem)
+    if (daEquipe) notificarMensagem(dados, conversa, mensagem)
+    return mensagem
+  })
+}
+export async function marcarMensagensLidas(conversa) {
+  alterar((dados) => {
+    const { daEquipe } = exigirConversa(dados, conversa)
+    mensagensDe(dados).filter((m) => m[chaveConversa(conversa)] === conversa.id && m.da_equipe !== daEquipe && !m.lida_em)
+      .forEach((m) => { m.lida_em = agora() })
+    if (!daEquipe) notificacoesDe(dados).filter((n) => n.chave === `mensagem:${conversa.id}` && !n.lida_em).forEach((n) => { n.lida_em = agora() })
+  })
+}
+export async function mensagensNaoLidas({ daEquipe }) {
+  const id = idDaSessao()
+  if (!id) return {}
+  const dados = ler()
+  const perfil = dados.perfis.find((p) => p.id === id)
+  const souEquipe = EQUIPE.includes(perfil?.papel)
+  const meus = new Set([...dados.pedidos, ...dados.orcamentos].filter((r) => r.cliente_id === id).map((r) => r.id))
+  const total = {}
+  for (const m of mensagensDe(dados)) {
+    if (m.lida_em || m.da_equipe !== daEquipe) continue
+    if (!souEquipe && !meus.has(m.pedido_id ?? m.orcamento_id)) continue
+    const chave = m.pedido_id ? `pedido:${m.pedido_id}` : `orcamento:${m.orcamento_id}`
+    total[chave] = (total[chave] ?? 0) + 1
+  }
+  return total
+}
+/** Outra aba (ex.: cliente e equipe lado a lado) gravou: entrega as mensagens novas desta conversa. */
+export function ouvirMensagens(conversa, aoChegar) {
+  const vistas = new Set()
+  listarMensagens(conversa).then((l) => l.forEach((m) => vistas.add(m.id))).catch(() => {})
+  const aoGravar = (e) => {
+    if (e.key !== CHAVE) return
+    listarMensagens(conversa).then((lista) => lista.filter((m) => !vistas.has(m.id)).forEach((m) => { vistas.add(m.id); aoChegar(m) })).catch(() => {})
+  }
+  addEventListener('storage', aoGravar)
+  return () => removeEventListener('storage', aoGravar)
+}
+
+// ---------- Notificações e foto de perfil (mesmas regras dos gatilhos do banco) ----------
+const notificacoesDe = (dados) => (dados.notificacoes ??= [])
+function notificar(dados, perfilId, { tipo, titulo, texto = '', link = '', chave = null }) {
+  if (!perfilId) return
+  const lista = notificacoesDe(dados)
+  const aberta = chave && lista.find((n) => n.perfil_id === perfilId && n.chave === chave && !n.lida_em)
+  if (aberta) Object.assign(aberta, { titulo, texto: texto.slice(0, 300), criado_em: agora() })
+  else lista.push({ id: Date.now() + Math.random(), perfil_id: perfilId, tipo, titulo, texto: texto.slice(0, 300), link, chave, criado_em: agora(), lida_em: null })
+}
+const FRASE_PEDIDO = { em_atendimento: 'está em atendimento', em_producao: 'entrou em produção', entregue: 'foi entregue. Obrigado pela preferência!', cancelado: 'foi cancelado' }
+const FRASE_ORCAMENTO = { respondido: 'foi respondido: veja o valor e os detalhes', aprovado: 'foi aprovado. Vamos começar!', recusado: 'foi encerrado' }
+function notificarStatus(dados, tipo, r) {
+  if (tipo === 'pedido') {
+    const frase = r.status === 'pronto' ? (r.entrega === 'entrega' ? 'está pronto e sai para entrega' : 'está pronto para retirar na loja') : FRASE_PEDIDO[r.status]
+    if (frase) notificar(dados, r.cliente_id, { tipo: 'status', titulo: `Pedido nº ${r.numero} ${frase}`, link: 'pedidos' })
+  } else if (r.status !== 'novo') {
+    notificar(dados, r.cliente_id, { tipo: 'status', titulo: `Orçamento nº ${r.numero} ${FRASE_ORCAMENTO[r.status] ?? 'mudou de situação'}`, texto: r.servico, link: 'orcamentos' })
+  }
+}
+function notificarMensagem(dados, conversa, m) {
+  const pedido = conversa.tipo === 'pedido'
+  const r = (pedido ? dados.pedidos : dados.orcamentos).find((x) => x.id === conversa.id)
+  notificar(dados, r?.cliente_id, {
+    tipo: 'mensagem', titulo: `${m.autor_nome} respondeu sobre o ${pedido ? 'pedido' : 'orçamento'} nº ${r?.numero}`,
+    texto: m.texto, link: pedido ? 'pedidos' : 'orcamentos', chave: `mensagem:${conversa.id}`,
+  })
+}
+export async function minhasNotificacoes() {
+  const id = idDaSessao()
+  if (!id) return []
+  return notificacoesDe(ler()).filter((n) => n.perfil_id === id).sort(maisRecentes).slice(0, 30)
+}
+export async function marcarNotificacoesLidas(ids) {
+  const id = exigirSessao()
+  alterar((dados) => notificacoesDe(dados).filter((n) => n.perfil_id === id && ids.includes(n.id) && !n.lida_em).forEach((n) => { n.lida_em = agora() }))
+}
+export function ouvirNotificacoes(aoMudar) {
+  const aoGravar = (e) => { if (e.key === CHAVE) aoMudar() }
+  addEventListener('storage', aoGravar)
+  return () => removeEventListener('storage', aoGravar)
+}
+/** Demonstração: a foto fica no próprio navegador (imagem pequena em texto). */
+export async function trocarFoto(blob) {
+  const id = exigirSessao()
+  const foto = blob ? await new Promise((ok) => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(blob) }) : null
+  return alterar((dados) => {
+    const perfil = dados.perfis.find((p) => p.id === id)
+    perfil.foto = foto
+    return semSenha(perfil)
   })
 }

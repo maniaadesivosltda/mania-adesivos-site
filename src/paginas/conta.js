@@ -21,17 +21,24 @@ import { carregarCatalogo } from '../servicos/catalogo.js'
 import { sessaoAtual, aoMudarSessao, sair, trocarSenha, cadastroCompleto, loginDisponivel } from '../servicos/autenticacao.js'
 import {
   meuPerfil, atualizarPerfil, meusPedidos, meusOrcamentos, meusEnderecos, salvarEndereco, excluirEndereco,
-  meusFavoritos, alternarFavorito, STATUS_PEDIDO, STATUS_ORCAMENTO,
+  meusFavoritos, alternarFavorito, urlFoto, trocarFoto, removerFoto, STATUS_PEDIDO, STATUS_ORCAMENTO,
 } from '../servicos/conta.js'
 import { minhasArtes, excluirArte } from '../servicos/artes.js'
 import { ehEquipe } from '../servicos/admin.js'
+import { naoLidas } from '../servicos/mensagens.js'
+import { carregarEquipe } from '../servicos/equipe.js'
+import { responsavelPorCategoria, responsavelPorServico } from '../dados/equipe.js'
+import { abrirChat } from '../componentes/chat.js'
+import { criarSininho } from '../componentes/sininho.js'
+import { TEMAS, temaEscolhido, definirTema } from '../componentes/tema.js'
+import { fotoQuadrada } from '../utils/imagem.js'
 import {
   nomeCompleto, telefoneParaBanco, formatarTelefone, formatarCpf, senhaValida, apenasDigitos,
 } from '../servicos/validacao.js'
 
 const BASE = import.meta.env.BASE_URL
 const conteudo = porId('conteudoConta')
-const SECOES = { inicio: 'Início', pedidos: 'Pedidos', orcamentos: 'Orçamentos', artes: 'Minhas artes', favoritos: 'Favoritos', enderecos: 'Endereços', dados: 'Meus dados' }
+const SECOES = { inicio: 'Início', pedidos: 'Pedidos', orcamentos: 'Orçamentos', artes: 'Minhas artes', favoritos: 'Favoritos', enderecos: 'Endereços', dados: 'Meus dados', configuracoes: 'Configurações' }
 let perfil = null
 let catalogo = null
 
@@ -64,7 +71,7 @@ function progresso(p) {
 }
 
 async function secaoInicio() {
-  const [pedidos, orcamentos, favoritos, artes] = await Promise.all([meusPedidos(), meusOrcamentos(), meusFavoritos(), minhasArtes()])
+  const [pedidos, orcamentos, favoritos, artes] = await Promise.all([meusPedidos(), meusOrcamentos(), meusFavoritos(), minhasArtes(), prepararCartoes()])
   const andamento = pedidos.find((p) => !['entregue', 'cancelado'].includes(p.status))
   const aviso = cadastroCompleto(perfil) ? '' : `
     <div class="aviso-conta">${icone('id-card')}<span>Complete seu cadastro para agilizar seus pedidos.</span>
@@ -99,27 +106,133 @@ async function secaoInicio() {
 }
 
 // ---------- Pedidos ----------
+let mensagensNovas = {} // 'pedido:id' → quantidade de mensagens da equipe ainda não lidas
+let equipe = null // funcionários (foto e cargo de quem cuida do pedido)
+
+/** Tudo que os cartões precisam além dos pedidos: mensagens novas, fotos dos produtos e a equipe. */
+async function prepararCartoes() {
+  const [novas, , eq] = await Promise.all([
+    naoLidas({ daEquipe: true }).catch(() => ({})), obterCatalogo().catch(() => null), equipe ?? carregarEquipe().catch(() => null),
+  ])
+  mensagensNovas = novas
+  equipe = eq
+}
+
+/**
+ * "Quem cuida": quem foi encaminhado para o pedido ou, enquanto ninguém assume, quem cuida
+ * daquele tipo de serviço. Mostra foto, nome, cargo e o serviço.
+ */
+function quemCuida(r, tipo) {
+  const areas = equipe?.areas ?? []
+  const categoria = tipo === 'pedido' ? catalogo?.produtos.find((p) => p.id === r.pedido_itens[0]?.produto_id)?.categoria : null
+  const area = tipo === 'pedido' ? areas.find((a) => a.grupo === 'loja' && a.categoria === categoria) : areas.find((a) => a.grupo === 'sob-medida' && a.nome === r.servico)
+  const id = r.responsavel ?? (tipo === 'pedido' ? responsavelPorCategoria(areas, categoria) : responsavelPorServico(areas, r.servico))
+  const f = equipe?.funcionarios?.find((x) => x.id === id)
+  const servico = area?.nome ?? (tipo === 'pedido' ? '' : r.servico)
+  return `<div class="quem-cuida">
+    ${f?.foto ? `<img src="${urlPublica(f.foto)}" alt="" width="56" height="56" loading="lazy">` : `<span class="quem-cuida-logo">${icone('users')}</span>`}
+    <span class="quem-cuida-texto"><small>Quem cuida do seu ${tipo === 'pedido' ? 'pedido' : 'orçamento'}</small>
+      <b>${escaparHtml(f?.nome ?? 'Equipe Mania Adesivos')}${f ? ` <em>${escaparHtml(f.cargo)}</em>` : ''}</b>
+      <span>${f ? `Responsável por ${escaparHtml(servico || 'este serviço')}${r.responsavel ? '' : ' · assume quando o atendimento começar'}` : 'Em breve uma pessoa da equipe assume o seu atendimento.'}</span></span>
+  </div>`
+}
+
+const fotoDoProduto = (id) => catalogo?.produtos.find((p) => p.id === id)?.imagem
+
+/** O que pede a atenção do cliente neste pedido (mensagem nova, pronto para retirar). */
+function atencaoDoPedido(p) {
+  const novas = mensagensNovas[`pedido:${p.id}`] ?? 0
+  if (novas) return { icone: 'message-circle', texto: `${plural(novas, 'mensagem nova', 'mensagens novas')} da equipe sobre este pedido.`, acao: 'mensagens' }
+  if (p.status === 'pronto') return { icone: 'bell-ring', texto: p.entrega === 'entrega' ? 'Seu pedido está pronto e sai para entrega em breve.' : 'Seu pedido está pronto! Pode buscar na loja.', acao: 'loja' }
+  return null
+}
+
+const botaoMensagens = (tipo, r) => {
+  const novas = mensagensNovas[`${tipo}:${r.id}`] ?? 0
+  return `<button type="button" class="btn ${novas ? '' : 'btn-claro'}" data-chat-tipo="${tipo}" data-chat-id="${escaparHtml(r.id)}" data-chat-numero="${r.numero}">
+    ${icone('message-circle', 'icone icone-p')}Mensagens${novas ? ` <span class="selo-mensagens">${novas}</span>` : ''}</button>`
+}
+
 function listaPedidos(pedidos) {
-  return `<div class="lista-conta">${pedidos.map((p) => `
-    <details class="linha-conta">
+  return `<div class="lista-conta">${pedidos.map((p) => {
+    const atencao = atencaoDoPedido(p)
+    const itens = p.pedido_itens
+    return `
+    <details class="cartao-pedido${atencao ? ' pede-atencao' : ''}"${atencao ? ' open' : ''}>
       <summary>
-        <span class="linha-titulo"><b>Pedido nº ${p.numero}</b><small>${data(p.criado_em)} · ${plural(p.pedido_itens.length, 'item', 'itens')}</small></span>
+        <span class="cartao-pedido-icone" aria-hidden="true">${icone(p.status === 'entregue' ? 'check' : 'package')}</span>
+        <span class="linha-titulo"><b>Pedido nº ${p.numero}</b>
+          <small>${data(p.criado_em)} · ${escaparHtml(itens[0]?.produto_nome ?? '')}${itens.length > 1 ? ` e mais ${plural(itens.length - 1, 'item', 'itens')}` : ''}</small></span>
+        ${atencao ? `<span class="selo-atencao">${icone(atencao.icone, 'icone icone-p')}<span>Novidade</span></span>` : ''}
         ${etiqueta(p.status, STATUS_PEDIDO)}
         <b class="linha-valor">${dinheiro(p.subtotal)}</b>
         ${icone('chevron-down', 'icone icone-p seta')}
       </summary>
+      ${atencao ? `<p class="aviso-atencao">${icone(atencao.icone, 'icone icone-p')}<span>${atencao.texto}</span></p>` : ''}
       ${progresso(p)}
-      <ul class="itens-pedido">${p.pedido_itens.map((i) => `
-        <li><span><b>${escaparHtml(i.produto_nome)}</b> — ${i.quantidade}x<small>${escaparHtml(i.tamanho)} • ${escaparHtml(i.acabamento)} • ${escaparHtml(i.arte)}${Number(i.taxa_arte) ? ` • taxa da plataforma ${dinheiro(i.taxa_arte)}` : ''}</small></span>
-          <b>${i.preco_unitario == null ? 'A combinar' : dinheiro(i.preco_unitario * i.quantidade + Number(i.taxa_arte || 0))}</b></li>`).join('')}
+      ${quemCuida(p, 'pedido')}
+      <h3 class="subtitulo-cartao">${plural(itens.length, 'item', 'itens')} do pedido</h3>
+      <ul class="itens-pedido itens-detalhados">${itens.map((i) => {
+        const foto = fotoDoProduto(i.produto_id)
+        const unitario = i.preco_unitario == null ? null : Number(i.preco_unitario)
+        return `
+        <li>
+          ${foto ? `<img class="foto-item" src="${urlPublica(foto)}" alt="${escaparHtml(i.produto_nome)}" width="88" height="66" loading="lazy">` : `<span class="foto-item">${icone('package')}</span>`}
+          <div class="dados-item">
+            <b>${escaparHtml(i.produto_nome)}</b>
+            <dl>
+              <div><dt>Tamanho</dt><dd>${escaparHtml(i.tamanho)}</dd></div>
+              <div><dt>Material</dt><dd>${escaparHtml(i.acabamento)}</dd></div>
+              <div><dt>Quantidade</dt><dd>${i.quantidade}</dd></div>
+              <div><dt>Arte</dt><dd>${escaparHtml(i.arte)}</dd></div>
+              ${unitario != null ? `<div><dt>Preço unitário</dt><dd>${dinheiro(unitario)}</dd></div>` : ''}
+              ${Number(i.taxa_arte) ? `<div><dt>Taxa da plataforma</dt><dd>${dinheiro(i.taxa_arte)}</dd></div>` : ''}
+            </dl>
+          </div>
+          <b class="total-item">${unitario == null ? 'A combinar' : dinheiro(unitario * i.quantidade + Number(i.taxa_arte || 0))}</b>
+        </li>`
+      }).join('')}
       </ul>
-      <p class="texto-suave texto-pequeno">${p.entrega === 'entrega' ? `Entrega: ${escaparHtml(p.endereco)}` : 'Retirada na Mania Adesivos'}</p>
-      <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${linkWhatsApp(loja.whatsapp, `Olá, Mania Adesivos! Quero falar sobre o pedido nº ${p.numero}.`)}">${icone('whatsapp')}Falar sobre este pedido</a>
-    </details>`).join('')}</div>`
+      ${p.observacoes ? `<div class="obs-pedido"><small>Sua observação</small><p>${escaparHtml(p.observacoes)}</p></div>` : ''}
+      <div class="resumo-pedido"><span>Total do pedido</span><b>${dinheiro(p.subtotal)}</b></div>
+      <p class="entrega-pedido">${icone(p.entrega === 'entrega' ? 'truck' : 'store', 'icone icone-p')}<span>${p.entrega === 'entrega'
+        ? `Entrega: ${escaparHtml(p.endereco)}`
+        : `Retirada na loja · ${escaparHtml(loja.endereco.linha1)} <a href="${escaparHtml(loja.mapa)}" target="_blank" rel="noopener">Ver no mapa</a>`}</span></p>
+      <div class="acoes-pedido">
+        ${botaoMensagens('pedido', p)}
+        <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${linkWhatsApp(loja.whatsapp, `Olá, Mania Adesivos! Quero falar sobre o pedido nº ${p.numero}.`)}">${icone('whatsapp')}WhatsApp</a>
+      </div>
+    </details>`
+  }).join('')}</div>`
 }
 
+// ---------- Mensagens (chat do pedido/orçamento) ----------
+const dialogoChat = document.createElement('dialog')
+dialogoChat.className = 'dialogo-chat'
+dialogoChat.setAttribute('aria-labelledby', 'tituloChat')
+document.body.append(dialogoChat)
+let pararChat = () => {}
+dialogoChat.addEventListener('close', () => { pararChat(); desenharSecao() })
+dialogoChat.addEventListener('click', (e) => { if (e.target === dialogoChat || e.target.closest('[data-fechar-chat]')) dialogoChat.close() })
+
+function abrirConversa(tipo, id, numero) {
+  dialogoChat.innerHTML = `
+    <div class="dialogo-topo"><div><h2 id="tituloChat">${tipo === 'pedido' ? 'Pedido' : 'Orçamento'} nº ${numero}</h2>
+      <p>Converse com a equipe da Mania. Respondemos no horário de atendimento.</p></div>
+      <button type="button" class="btn-fechar" data-fechar-chat aria-label="Fechar">${icone('x')}</button></div>
+    <div class="dialogo-corpo" data-chat></div>`
+  pararChat = abrirChat(dialogoChat.querySelector('[data-chat]'), { conversa: { tipo, id }, souEquipe: false })
+  dialogoChat.showModal()
+  dialogoChat.querySelector('textarea')?.focus()
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-chat-id]')
+  if (b) { e.preventDefault(); abrirConversa(b.dataset.chatTipo, b.dataset.chatId, b.dataset.chatNumero) }
+})
+
 async function secaoPedidos() {
-  const pedidos = await meusPedidos()
+  const [pedidos] = await Promise.all([meusPedidos(), prepararCartoes()])
   conteudo.innerHTML = titulo('Pedidos') + (pedidos.length
     ? listaPedidos(pedidos)
     : vazio('Você ainda não fez pedidos.', `<a class="btn" href="${BASE}#catalogo">Ver produtos</a>`))
@@ -127,7 +240,7 @@ async function secaoPedidos() {
 
 // ---------- Orçamentos ----------
 async function secaoOrcamentos() {
-  const orcamentos = await meusOrcamentos()
+  const [orcamentos] = await Promise.all([meusOrcamentos(), prepararCartoes()])
   conteudo.innerHTML = titulo('Orçamentos') + (orcamentos.length ? `<div class="lista-conta">${orcamentos.map((o) => `
     <article class="linha-conta aberta">
       <div class="cabeca-linha">
@@ -135,6 +248,8 @@ async function secaoOrcamentos() {
         ${etiqueta(o.status, STATUS_ORCAMENTO)}
       </div>
       <p>${escaparHtml(o.detalhes)}</p>
+      ${quemCuida(o, 'orcamento')}
+      <div class="acoes-pedido">${botaoMensagens('orcamento', o)}</div>
     </article>`).join('')}</div>`
     : vazio('Nenhum orçamento ainda.', `<a class="btn" href="${BASE}#servicos">Pedir orçamento</a>`))
 }
@@ -188,6 +303,22 @@ async function secaoFavoritos() {
 async function secaoEnderecos() {
   const enderecos = await meusEnderecos()
   conteudo.innerHTML = titulo('Endereços', `<button type="button" class="btn" id="novoEndereco">${icone('plus')}Novo endereço</button>`) + `
+    <section class="faixa-retirada" aria-label="Como receber seu pedido">
+      <span class="faixa-retirada-icone">${icone('store')}</span>
+      <div>
+        <b>Por enquanto, os pedidos são retirados na loja</b>
+        <p>Ainda estamos organizando as entregas. Quando o pedido ficar pronto, avisamos aqui no site e você busca na Mania Adesivos.</p>
+        <ul>
+          <li>${icone('map-pin', 'icone icone-p')}${escaparHtml(loja.endereco.linha1)}, ${escaparHtml(loja.endereco.linha2)}</li>
+          <li>${icone('clock', 'icone icone-p')}${escaparHtml(loja.horario)}</li>
+        </ul>
+        <div class="acoes-pedido">
+          <a class="btn" href="${escaparHtml(loja.mapa)}" target="_blank" rel="noopener">${icone('map-pin', 'icone icone-p')}Como chegar</a>
+          <a class="btn btn-claro" target="_blank" rel="noopener" href="${linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Queria combinar a retirada do meu pedido.')}">${icone('whatsapp', 'icone icone-p')}Combinar retirada</a>
+        </div>
+      </div>
+    </section>
+    <p class="texto-suave texto-pequeno">Pode deixar seus endereços salvos: eles serão usados quando as entregas começarem.</p>
     <div id="formularioEndereco"></div>
     ${enderecos.length ? `<div class="grade-enderecos">${enderecos.map((e) => `
       <article class="cartao-endereco">
@@ -269,25 +400,12 @@ function secaoDados() {
         ${campo({ nome: 'cpf', rotulo: 'CPF', iconeNome: 'id-card', valor: formatarCpf(perfil.cpf ?? ''), mascara: 'cpf', modo: 'numeric', max: 14, extra: perfil.cpf ? 'readonly' : '' })}
         ${campo({ nome: 'telefone', rotulo: 'WhatsApp', iconeNome: 'phone', valor: formatarTelefone(perfil.telefone), mascara: 'telefone', modo: 'tel', max: 16 })}
       </div>
-      <label class="caixa"><input type="checkbox" name="novidades" ${perfil.aceita_novidades ? 'checked' : ''}><span>Quero receber promoções e novidades.</span></label>
       <button class="btn" type="submit">Salvar dados</button>
     </form>
-    <form class="cartao-formulario" id="formSenha" novalidate>
-      <h2>Trocar senha</h2>
-      <div class="estado-erro" role="alert"></div>
-      <div class="grade-campos">
-        ${campo({ nome: 'senha', rotulo: 'Nova senha', tipo: 'password', iconeNome: 'lock', auto: 'new-password', max: 72, dica: 'Pelo menos 8 caracteres, com letras e números.' })}
-        ${campo({ nome: 'confirmacao', rotulo: 'Repita a nova senha', tipo: 'password', iconeNome: 'lock', auto: 'new-password', max: 72 })}
-      </div>
-      ${barraForcaSenha()}
-      <button class="btn btn-escuro" type="submit">Trocar senha</button>
-    </form>
-    <p class="texto-suave texto-pequeno">Para excluir sua conta e seus dados, fale com a Mania pelo WhatsApp.</p>`
+    <p class="texto-suave texto-pequeno">Foto, tema, e-mails e senha ficam em <a href="#configuracoes">Configurações</a>. Para excluir sua conta e seus dados, fale com a Mania pelo WhatsApp.</p>`
 
   const dados = porId('formDados')
-  const senha = porId('formSenha')
   prepararFormulario(dados)
-  prepararFormulario(senha)
   dados.addEventListener('submit', async (e) => {
     e.preventDefault()
     erroGeral(dados, '')
@@ -302,7 +420,6 @@ function secaoDados() {
         nome: f.nome.value.trim().replace(/\s+/g, ' '),
         telefone: telefoneParaBanco(f.telefone.value),
         ...(perfil.cpf || !apenasDigitos(f.cpf.value) ? {} : { cpf: apenasDigitos(f.cpf.value) }),
-        aceita_novidades: f.novidades.checked,
       }))
       desenharQuemSou()
       mostrarAviso('Dados salvos')
@@ -310,6 +427,108 @@ function secaoDados() {
       erroGeral(dados, erro.message)
     }
   })
+}
+
+// ---------- Configurações ----------
+const PREFERENCIAS_EMAIL = [
+  ['email_pedidos', 'package', 'Andamento dos pedidos e orçamentos', 'Quando o pedido for aceito, entrar em produção, ficar pronto ou o orçamento for respondido.'],
+  ['email_mensagens', 'message-circle', 'Mensagens da equipe', 'Quando alguém da Mania responder no chat de um pedido.'],
+  ['aceita_novidades', 'megaphone', 'Promoções e novidades', 'Ofertas, lançamentos e cupons. Pouco e sem spam.'],
+]
+
+async function secaoConfiguracoes() {
+  const foto = urlFoto(perfil)
+  const tema = temaEscolhido()
+  conteudo.innerHTML = titulo('Configurações') + `
+    <div class="grade-config">
+      <section class="cartao-formulario cartao-config">
+        <h2>${icone('camera', 'icone icone-p')}Foto de perfil</h2>
+        <div class="config-foto">
+          <span class="avatar avatar-grande">${foto ? `<img src="${escaparHtml(foto)}" alt="Sua foto">` : escaparHtml(inicial())}</span>
+          <div>
+            <p>Aparece no topo da sua conta e para a equipe quando você manda mensagem.</p>
+            <div class="acoes-pedido">
+              <label class="btn">${icone('image-plus', 'icone icone-p')}${foto ? 'Trocar foto' : 'Escolher foto'}
+                <input type="file" accept="image/jpeg,image/png,image/webp" id="arquivoFoto" class="so-leitor"></label>
+              ${foto ? `<button type="button" class="btn btn-claro" id="removerFoto">${icone('trash-2', 'icone icone-p')}Remover</button>` : ''}
+            </div>
+            <small class="texto-suave">JPG, PNG ou WebP. A gente recorta no formato quadrado.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="cartao-formulario cartao-config">
+        <h2>${icone('palette', 'icone icone-p')}Aparência</h2>
+        <div class="opcoes-tema" role="radiogroup" aria-label="Tema do site">
+          ${Object.entries(TEMAS).map(([valor, nome]) => `
+            <label class="opcao-tema tema-${valor}"><input type="radio" name="tema" value="${valor}"${tema === valor ? ' checked' : ''}>
+              <span class="miniatura-tema" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>${nome}</span></label>`).join('')}
+        </div>
+        <small class="texto-suave">Automático segue o modo claro ou escuro do seu celular ou computador.</small>
+      </section>
+
+      <section class="cartao-formulario cartao-config">
+        <h2>${icone('mail', 'icone icone-p')}E-mails que você recebe</h2>
+        <ul class="lista-preferencias">${PREFERENCIAS_EMAIL.map(([nome, ic, rotulo, dica]) => `
+          <li><label>
+            <span class="preferencia-icone">${icone(ic, 'icone icone-p')}</span>
+            <span><b>${rotulo}</b><small>${dica}</small></span>
+            <input type="checkbox" role="switch" class="interruptor" name="${nome}"${perfil[nome] !== false && (nome !== 'aceita_novidades' || perfil[nome]) ? ' checked' : ''}>
+          </label></li>`).join('')}
+        </ul>
+        <p class="nota-config">${icone('info', 'icone icone-p')}<span>E-mails da conta (confirmar e-mail, recuperar ou trocar a senha) sempre chegam, porque protegem o seu acesso. As notificações no site (o sininho lá em cima) também continuam.</span></p>
+      </section>
+
+      <section class="cartao-formulario cartao-config">
+        <form id="formSenha" novalidate>
+          <h2>${icone('lock', 'icone icone-p')}Trocar senha</h2>
+          <div class="estado-erro" role="alert"></div>
+          <div class="grade-campos">
+            ${campo({ nome: 'senha', rotulo: 'Nova senha', tipo: 'password', iconeNome: 'lock', auto: 'new-password', max: 72, dica: 'Pelo menos 8 caracteres, com letras e números.' })}
+            ${campo({ nome: 'confirmacao', rotulo: 'Repita a nova senha', tipo: 'password', iconeNome: 'lock', auto: 'new-password', max: 72 })}
+          </div>
+          ${barraForcaSenha()}
+          <button class="btn btn-escuro" type="submit">Trocar senha</button>
+        </form>
+        <p class="nota-config">${icone('whatsapp', 'icone icone-p')}<span>Esqueceu a senha? Hoje o código chega por e-mail. Em breve também vai dar para receber o código de recuperação pelo WhatsApp da Mania.</span></p>
+      </section>
+    </div>`
+
+  // Foto
+  porId('arquivoFoto').addEventListener('change', async (e) => {
+    const arquivo = e.target.files[0]
+    if (!arquivo) return
+    if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) return mostrarAviso('Use uma imagem JPG, PNG ou WebP.')
+    try {
+      perfil = await trocarFoto(await fotoQuadrada(arquivo))
+      desenharQuemSou()
+      mostrarAviso('Foto atualizada')
+      secaoConfiguracoes()
+    } catch (erro) { mostrarAviso(erro.message) }
+  })
+  porId('removerFoto')?.addEventListener('click', async () => {
+    if (!confirm('Remover sua foto de perfil?')) return
+    try { perfil = await removerFoto(); desenharQuemSou(); mostrarAviso('Foto removida'); secaoConfiguracoes() } catch (erro) { mostrarAviso(erro.message) }
+  })
+
+  // Tema: aplica na hora
+  conteudo.querySelectorAll('input[name="tema"]').forEach((r) => r.addEventListener('change', () => { definirTema(r.value); mostrarAviso(`Tema: ${TEMAS[r.value]}`) }))
+
+  // E-mails: salva cada interruptor ao mudar
+  conteudo.querySelectorAll('.lista-preferencias .interruptor').forEach((chave) => chave.addEventListener('change', async () => {
+    chave.disabled = true
+    try {
+      perfil = await atualizarPerfil({ [chave.name]: chave.checked })
+      mostrarAviso(chave.checked ? 'Você vai receber esses e-mails' : 'Pronto, não enviamos mais esses e-mails')
+    } catch (erro) {
+      chave.checked = !chave.checked
+      mostrarAviso(erro.message)
+    } finally { chave.disabled = false }
+  }))
+
+  const senha = porId('formSenha')
+  prepararFormulario(senha)
   senha.addEventListener('submit', async (e) => {
     e.preventDefault()
     erroGeral(senha, '')
@@ -329,10 +548,14 @@ function secaoDados() {
 }
 
 // ---------- Navegação ----------
-const PAGINAS = { inicio: secaoInicio, pedidos: secaoPedidos, orcamentos: secaoOrcamentos, artes: secaoArtes, favoritos: secaoFavoritos, enderecos: secaoEnderecos, dados: secaoDados }
+const PAGINAS = { inicio: secaoInicio, pedidos: secaoPedidos, orcamentos: secaoOrcamentos, artes: secaoArtes, favoritos: secaoFavoritos, enderecos: secaoEnderecos, dados: secaoDados, configuracoes: secaoConfiguracoes }
+
+const secaoAtual = () => (location.hash.slice(1) in PAGINAS ? location.hash.slice(1) : 'inicio')
+/** Redesenha a seção atual sem o "Carregando…" (ex.: depois de ler mensagens). */
+const desenharSecao = () => PAGINAS[secaoAtual()]().catch(() => {})
 
 async function mostrarSecao() {
-  const secao = location.hash.slice(1) in PAGINAS ? location.hash.slice(1) : 'inicio'
+  const secao = secaoAtual()
   document.title = `${SECOES[secao]} | Minha conta | Mania Adesivos`
   document.querySelectorAll('[data-secao]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.secao === secao))
   document.querySelector(`[data-secao="${secao}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' })
@@ -345,8 +568,17 @@ async function mostrarSecao() {
   conteudo.querySelector('h1')?.setAttribute('tabindex', '-1')
 }
 
+// O botão de tema do topo também muda a escolha mostrada em Configurações.
+document.addEventListener('tema-mudou', (e) => {
+  const opcao = conteudo.querySelector(`input[name="tema"][value="${e.detail}"]`)
+  if (opcao) opcao.checked = true
+})
+
+const inicial = () => (perfil.nome || perfil.email).trim()[0]?.toUpperCase() ?? '?'
+
 function desenharQuemSou() {
-  porId('quemSou').innerHTML = `<span class="avatar">${escaparHtml((perfil.nome || perfil.email).trim()[0]?.toUpperCase() ?? '?')}</span>
+  const foto = urlFoto(perfil)
+  porId('quemSou').innerHTML = `<a class="avatar" href="#configuracoes" title="Trocar foto">${foto ? `<img src="${escaparHtml(foto)}" alt="">` : escaparHtml(inicial())}</a>
     <span><small>Minha conta</small><b>Olá, ${escaparHtml(primeiroNome(perfil.nome) || 'cliente')}!</b><span>${escaparHtml(perfil.email)}</span></span>`
 }
 
@@ -365,6 +597,10 @@ async function iniciar() {
   }
   if (!perfil) return irParaLogin()
   desenharQuemSou()
+  criarSininho(porId('lugarSininho'), {
+    perfilId: perfil.id,
+    abrirLink: (link) => { if (location.hash === `#${link}`) mostrarSecao(); else location.hash = link },
+  })
   porId('linkEquipe').classList.toggle('oculto', !ehEquipe(perfil))
   porId('sairConta').addEventListener('click', async () => { await sair(); location.replace(BASE) })
   aoMudarSessao((sessao, evento) => { if (evento === 'SIGNED_OUT') location.replace(BASE) })

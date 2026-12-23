@@ -1,5 +1,17 @@
 # Histórico de alterações
 
+## 0.8.0 — 23/12/2026 (local, não publicado)
+
+- Chat do pedido: cliente e equipe conversam em cada pedido e orçamento (Minha conta → "Mensagens"; painel → detalhes). Enter envia, mostra quem escreveu e "lida". Só o dono e a equipe veem; autor definido pelo banco.
+- Cartão do pedido refeito: aberto e destacado quando pede atenção (mensagem nova da equipe, pronto para retirar), quem cuida do pedido (foto, nome, cargo e serviço), itens com foto do produto, tamanho, material, quantidade, arte e preços, observação, total, endereço da loja com mapa.
+- Painel: selos "mensagem nova" e "tem observação" na lista e no funil; observação do cliente em destaque.
+- Sininho de notificações em Minha conta (pedido mudou de etapa, equipe respondeu), com contador.
+- Nova aba Configurações: foto de perfil, tema claro/escuro/automático, e-mails que quer receber (andamento, mensagens, promoções) e trocar senha. Promoções e senha saíram de "Meus dados".
+- Endereços: aviso de que os pedidos são retirados na loja (endereço, horário, como chegar, combinar retirada). No checkout, "Entrega" aparece como "em breve".
+- Listas suspensas, caixas de marcar, botões de opção, seletor de arquivo, cor e faixa com o visual do site (sem a cara de formulário padrão do navegador).
+- E-mails com logo, cores e layout da Mania: confirmar cadastro, nova senha, trocar e-mail, link de acesso, convite, código de confirmação e avisos de senha e e-mail trocados; modelos de pedido prontos para o envio futuro.
+- Correção: em Minha conta, quem é da equipe via os pedidos de todos os clientes; agora cada um vê só os seus.
+
 ## 0.7.0 — 23/12/2026
 
 - Editor "Crie sua arte" refeito no estilo Corel/Photoshop (detalhes em `docs/EDITOR.md`): topo com zoom, tela cheia e modo Simples/Avançado; barra de propriedades conforme a seleção; caixa de ferramentas; painéis recolhíveis; réguas em cm; barra de status.

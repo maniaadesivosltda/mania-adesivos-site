@@ -5,7 +5,7 @@ import * as demo from './demo.js'
 import { modoDemo } from './demo.js'
 import { sessaoAtual } from './autenticacao.js'
 
-const CAMPOS_PERFIL = 'id, email, nome, telefone, cpf, papel, ativo, termos_aceitos_em, aceita_novidades'
+const CAMPOS_PERFIL = 'id, email, nome, telefone, cpf, papel, ativo, termos_aceitos_em, aceita_novidades, foto, email_pedidos, email_mensagens'
 
 function cliente() {
   if (!supabase) throw new Error('Conta indisponível no momento.')
@@ -38,7 +38,7 @@ export async function meuPerfil() {
 export async function atualizarPerfil(campos) {
   if (modoDemo) return demo.atualizarPerfil(...arguments)
   const id = await idUsuario()
-  const permitidos = ['nome', 'telefone', 'cpf', 'termos_aceitos_em', 'aceita_novidades']
+  const permitidos = ['nome', 'telefone', 'cpf', 'termos_aceitos_em', 'aceita_novidades', 'email_pedidos', 'email_mensagens']
   const mudancas = Object.fromEntries(Object.entries(campos).filter(([k]) => permitidos.includes(k)))
   const { data, error } = await cliente().from('perfis').update(mudancas).eq('id', id).select(CAMPOS_PERFIL).single()
   if (error) throw falha(error, 'Não foi possível salvar. Confira os dados.')
@@ -47,19 +47,54 @@ export async function atualizarPerfil(campos) {
 
 export async function meusPedidos() {
   if (modoDemo) return demo.meusPedidos(...arguments)
+  // A equipe também lê todos os pedidos (RLS); em Minha conta aparecem só os da própria pessoa.
+  const id = await idUsuario()
   const { data, error } = await cliente()
     .from('pedidos')
-    .select('id, numero, subtotal, status, entrega, endereco, criado_em, pedido_itens (produto_nome, tamanho, acabamento, arte, quantidade, preco_unitario, taxa_arte)')
-    .order('criado_em', { ascending: false })
+    .select('id, numero, subtotal, status, entrega, endereco, observacoes, responsavel, criado_em, pedido_itens (produto_id, produto_nome, tamanho, acabamento, arte, quantidade, preco_unitario, taxa_arte)')
+    .eq('cliente_id', id).order('criado_em', { ascending: false })
   if (error) throw falha(error)
   return data
 }
 
 export async function meusOrcamentos() {
   if (modoDemo) return demo.meusOrcamentos(...arguments)
+  const id = await idUsuario()
   const { data, error } = await cliente()
-    .from('orcamentos').select('id, numero, servico, medidas, detalhes, status, criado_em').order('criado_em', { ascending: false })
+    .from('orcamentos').select('id, numero, servico, medidas, detalhes, status, responsavel, criado_em').eq('cliente_id', id).order('criado_em', { ascending: false })
   if (error) throw falha(error)
+  return data
+}
+
+// ---------- Foto de perfil ----------
+/** Endereço da foto (bucket público "avatares"; na demonstração, a própria imagem). */
+export function urlFoto(perfil) {
+  if (!perfil?.foto) return null
+  if (perfil.foto.startsWith('data:')) return perfil.foto
+  return supabase?.storage.from('avatares').getPublicUrl(perfil.foto).data.publicUrl ?? null
+}
+
+/** Envia a foto (já recortada, JPEG) e grava no perfil. Nome novo a cada troca, para o navegador não mostrar a antiga. */
+export async function trocarFoto(blob) {
+  if (modoDemo) return demo.trocarFoto(blob)
+  const id = await idUsuario()
+  const caminho = `${id}/${Date.now()}.jpg`
+  const { error } = await cliente().storage.from('avatares').upload(caminho, blob, { contentType: 'image/jpeg' })
+  if (error) throw new Error('Não foi possível enviar a foto. Tente outra imagem.')
+  const anterior = (await meuPerfil())?.foto
+  const { data, error: erroPerfil } = await cliente().from('perfis').update({ foto: caminho }).eq('id', id).select(CAMPOS_PERFIL).single()
+  if (erroPerfil) throw falha(erroPerfil, 'Não foi possível salvar a foto.')
+  if (anterior) cliente().storage.from('avatares').remove([anterior]).catch(() => {})
+  return data
+}
+
+export async function removerFoto() {
+  if (modoDemo) return demo.trocarFoto(null)
+  const id = await idUsuario()
+  const anterior = (await meuPerfil())?.foto
+  const { data, error } = await cliente().from('perfis').update({ foto: null }).eq('id', id).select(CAMPOS_PERFIL).single()
+  if (error) throw falha(error, 'Não foi possível remover a foto.')
+  if (anterior) cliente().storage.from('avatares').remove([anterior]).catch(() => {})
   return data
 }
 
@@ -104,7 +139,7 @@ export const enderecoEmTexto = (e) =>
 // ---------- Favoritos ----------
 export async function meusFavoritos() {
   if (modoDemo) return demo.meusFavoritos(...arguments)
-  const { data, error } = await cliente().from('favoritos').select('produto_id').order('criado_em', { ascending: false })
+  const { data, error } = await cliente().from('favoritos').select('produto_id').eq('cliente_id', id).order('criado_em', { ascending: false })
   if (error) throw falha(error)
   return data.map((f) => f.produto_id)
 }

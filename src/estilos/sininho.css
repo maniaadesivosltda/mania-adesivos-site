@@ -1,0 +1,24 @@
+/* Sininho de notificações (componentes/sininho.js) */
+.sininho { position: relative; }
+.sininho-botao { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff33; border-radius: 12px; background: transparent; color: #fff; cursor: pointer; transition: background var(--transicao); }
+.sininho-botao:hover, .sininho-botao[aria-expanded="true"] { background: #ffffff1a; }
+.sininho-botao.tem-novas .icone { animation: balancar 1.2s ease-in-out 2; transform-origin: 50% 10%; }
+@keyframes balancar { 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .sininho-botao.tem-novas .icone { animation: none; } }
+.sininho-contador { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #1d1d20; border-radius: 999px; background: var(--cor-vermelho); color: #fff; font-size: 11px; font-weight: 800; line-height: 16px; text-align: center; }
+.sininho-painel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 40; width: min(380px, calc(100vw - 24px)); overflow: hidden; border: 1px solid var(--cor-linha); border-radius: var(--raio); background: var(--cor-superficie); color: var(--cor-texto); box-shadow: var(--sombra-3); animation: surgir .15s ease; }
+.sininho-painel header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--cor-linha); }
+.sininho-config { display: inline-flex; align-items: center; gap: 5px; color: var(--cor-texto-suave); font-size: 13px; }
+.sininho-config:hover { color: var(--cor-vermelho); }
+.sininho-lista { max-height: min(60vh, 420px); margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
+.sininho-item { display: flex; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sininho-item:hover { background: var(--cor-fundo); }
+.sininho-item.nova { background: var(--cor-vermelho-suave); }
+.sininho-icone { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--cor-fundo); color: var(--cor-texto-suave); }
+.sininho-item.nova .sininho-icone, .sininho-icone.tipo-mensagem { background: var(--cor-vermelho); color: #fff; }
+.sininho-texto { display: grid; gap: 2px; min-width: 0; font-size: 13px; }
+.sininho-texto b { font-size: 14px; line-height: 1.3; }
+.sininho-texto span { overflow: hidden; color: var(--cor-texto-suave); text-overflow: ellipsis; white-space: nowrap; }
+.sininho-texto time { color: var(--cor-texto-suave); font-size: 11px; }
+.sininho-vazio { display: grid; justify-items: center; gap: 8px; padding: 28px 18px; color: var(--cor-texto-suave); font-size: 13px; text-align: center; }
+.sininho-vazio .icone { width: 28px; height: 28px; }

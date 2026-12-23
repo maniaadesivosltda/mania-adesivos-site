@@ -13,6 +13,9 @@ export const loja = {
     linha1: 'Av. Coronel Benjamim Guimarães, 967',
     linha2: 'Industrial, Contagem – MG',
   },
+  // Entrega ainda não existe: os pedidos são retirados na loja. Ao começar as entregas, mudar para true
+  // (libera a opção no checkout e tira o aviso de "em breve").
+  entregaDisponivel: false,
   horario: 'Segunda a sexta-feira, das 9h às 18h',
   horarioCurto: 'Seg. a sex. — 9h às 18h',
   // Horário usado pelo aviso de "fora do horário" (fuso de Brasília). Dias: 0 = domingo … 6 = sábado.
