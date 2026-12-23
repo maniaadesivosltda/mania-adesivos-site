@@ -1,0 +1,41 @@
+// Dados da empresa usados em todo o site. Alterar só aqui.
+// Itens marcados "a confirmar" vieram do mock e precisam de validação com a Mania (ver docs/ROADMAP.md).
+
+export const loja = {
+  nome: 'Mania Adesivos',
+  slogan: 'Gráfica, adesivos e comunicação visual.',
+  regiao: 'Contagem e região',
+
+  // a confirmar: número comercial do WhatsApp
+  whatsapp: '5531989054856',
+  telefoneExibicao: '(31) 98905-4856',
+  telefoneLink: 'tel:+5531989054856',
+
+  endereco: {
+    linha1: 'Av. Coronel Benjamim Guimarães, 967',
+    linha2: 'Industrial, Contagem – MG',
+  },
+  horario: 'Segunda a sexta-feira, das 9h às 18h',
+  horarioCurto: 'Seg. a sex. — 9h às 18h',
+
+  instagram: 'https://www.instagram.com/maniaadesivos/',
+  instagramUsuario: '@maniaadesivos',
+  mapa: 'https://www.google.com/maps/search/?api=1&query=Mania+Adesivos+Contagem&query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4',
+
+  // Referência pública copiada à mão; não atualiza sozinha.
+  avaliacoesGoogle: { nota: 4.3, total: 12 },
+
+  // Enquanto os preços não forem definidos pela Mania, o site avisa que são demonstrativos.
+  precosDemonstrativos: true,
+}
+
+/** Limites do envio de arte (validação no navegador). */
+export const arquivoArte = {
+  tamanhoMaximoMB: 25,
+  tipos: ['application/pdf', 'image/svg+xml', 'image/png', 'image/jpeg', 'image/webp'],
+  extensoes: '.pdf,.svg,.png,.jpg,.jpeg,.webp',
+}
+
+export const chavesArmazenamento = {
+  carrinho: 'mania-carrinho-v1',
+}

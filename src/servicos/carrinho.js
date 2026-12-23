@@ -1,0 +1,93 @@
+// Estado do carrinho, salvo no navegador (localStorage).
+// O preço é sempre recalculado a partir do catálogo: o valor guardado no navegador não é confiável.
+import { precoUnitario, quantidadeValida } from './precos.js'
+
+const mesmoItem = (a, b) =>
+  a.produtoId === b.produtoId && a.tamanho === b.tamanho && a.acabamento === b.acabamento &&
+  a.arte === b.arte && a.arquivo === b.arquivo
+
+/**
+ * @param {object} opcoes
+ * @param {(id: string) => object | undefined} opcoes.buscarProduto
+ * @param {Storage} [opcoes.armazenamento]
+ * @param {string} opcoes.chave
+ */
+export function criarCarrinho({ buscarProduto, armazenamento, chave }) {
+  let itens = []
+  const ouvintes = new Set()
+
+  // Reconstrói um item a partir do catálogo; devolve null se o produto ou as opções não existirem mais.
+  function normalizar(bruto) {
+    const produto = buscarProduto(bruto?.produtoId)
+    if (!produto) return null
+    const iTamanho = produto.tamanhos.findIndex((t) => t.nome === bruto.tamanho)
+    const iAcabamento = produto.acabamentos.findIndex((a) => a.nome === bruto.acabamento)
+    if (iTamanho < 0 || iAcabamento < 0) return null
+    return {
+      produtoId: produto.id,
+      tamanho: produto.tamanhos[iTamanho].nome,
+      acabamento: produto.acabamentos[iAcabamento].nome,
+      arte: String(bruto.arte ?? ''),
+      arquivo: String(bruto.arquivo ?? ''),
+      precoUnitario: precoUnitario(produto, iTamanho, iAcabamento),
+      quantidade: quantidadeValida(bruto.quantidade),
+    }
+  }
+
+  function carregar() {
+    try {
+      const salvo = JSON.parse(armazenamento?.getItem(chave) ?? '[]')
+      itens = Array.isArray(salvo) ? salvo.map(normalizar).filter(Boolean) : []
+    } catch {
+      itens = []
+    }
+  }
+
+  function salvar() {
+    try {
+      armazenamento?.setItem(chave, JSON.stringify(itens))
+    } catch {
+      // Sem armazenamento (modo privado, cota cheia): o carrinho segue só na memória.
+    }
+    ouvintes.forEach((fn) => fn(itens))
+  }
+
+  carregar()
+
+  return {
+    itens: () => itens.slice(),
+    totalItens: () => itens.reduce((n, i) => n + i.quantidade, 0),
+    subtotal: () => Math.round(itens.reduce((s, i) => s + i.precoUnitario * i.quantidade, 0) * 100) / 100,
+
+    adicionar(bruto) {
+      const novo = normalizar(bruto)
+      if (!novo) throw new Error('Produto inválido')
+      const existente = itens.find((i) => mesmoItem(i, novo))
+      if (existente) existente.quantidade = quantidadeValida(existente.quantidade + novo.quantidade)
+      else itens.push(novo)
+      salvar()
+    },
+
+    alterarQuantidade(indice, delta) {
+      const item = itens[indice]
+      if (!item) return
+      item.quantidade = quantidadeValida(item.quantidade + delta)
+      salvar()
+    },
+
+    remover(indice) {
+      itens.splice(indice, 1)
+      salvar()
+    },
+
+    limpar() {
+      itens = []
+      salvar()
+    },
+
+    aoMudar(fn) {
+      ouvintes.add(fn)
+      return () => ouvintes.delete(fn)
+    },
+  }
+}

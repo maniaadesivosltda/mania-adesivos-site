@@ -1,0 +1,55 @@
+/* Janelas (produto, carrinho, checkout, orçamento) e aviso flutuante. */
+dialog { width: min(650px, calc(100% - 20px)); max-height: 92vh; border: 0; border-radius: 14px; padding: 0; box-shadow: 0 20px 60px #0006; color: var(--cor-texto); overflow: auto; }
+dialog::backdrop { background: #1b1b20a9; backdrop-filter: blur(2px); }
+.dialogo-topo { padding: 20px 24px; background: var(--cor-branco); position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: start; gap: 20px; border-bottom: 1px solid var(--cor-linha); }
+.dialogo-topo h2 { font-size: 25px; }
+.dialogo-topo p { color: var(--cor-texto-suave); font-size: 12px; margin-top: 4px; }
+.btn-fechar { background: #f0f1f2; border: 0; border-radius: 6px; font-size: 23px; line-height: 1; width: 33px; height: 33px; flex: none; }
+.dialogo-corpo { padding: 22px 24px; }
+.dialogo-corpo h3 { margin: 17px 0 12px; }
+.dialogo-corpo h3:first-child { margin-top: 0; }
+
+.produto-detalhe { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.produto-detalhe img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 10px; background: #dedbd9; }
+.produto-detalhe h3 { font-size: 22px; margin: 0 0 10px; }
+.produto-detalhe p { color: var(--cor-texto-suave); font-size: 13px; margin-bottom: 13px; }
+
+.barra-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--cor-linha); padding-top: 16px; margin-top: 14px; }
+.barra-total b { font-size: 25px; letter-spacing: -.04em; }
+
+.item-carrinho { display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--cor-linha); align-items: center; }
+.item-carrinho img { width: 76px; height: 76px; border-radius: 8px; object-fit: contain; background: #dedbd9; }
+.item-carrinho h3 { font-size: 15px; margin: 0 0 3px; }
+.item-carrinho small { display: block; color: var(--cor-texto-suave); font-size: 11px; }
+.quantidade { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
+.quantidade button { border: 1px solid var(--cor-linha); background: var(--cor-branco); border-radius: 5px; width: 27px; height: 26px; }
+.preco-item { text-align: right; display: flex; flex-direction: column; gap: 8px; }
+.preco-item button { border: 0; background: none; color: var(--cor-vermelho-escuro); font-size: 11px; padding: 0; }
+
+.resumo { display: grid; gap: 9px; margin: 18px 0; }
+.resumo > div { display: flex; justify-content: space-between; }
+.resumo .total { font-size: 18px; font-weight: 850; border-top: 1px solid var(--cor-linha); padding-top: 12px; }
+
+.opcao { display: flex; gap: 10px; border: 1px solid var(--cor-linha); border-radius: 8px; padding: 12px; margin-bottom: 8px; align-items: start; }
+.opcao input { accent-color: var(--cor-vermelho); margin-top: 4px; }
+.opcao b { display: block; }
+.opcao small { color: var(--cor-texto-suave); font-size: 11px; }
+
+.previa-mensagem { background: #f5f5f5; border-radius: 8px; padding: 14px; white-space: pre-wrap; margin: 12px 0; font-size: 13px; }
+
+.aviso-flutuante { position: fixed; right: 25px; bottom: 89px; background: #242426; color: var(--cor-branco); box-shadow: 0 6px 20px #0003; border-radius: 8px; padding: 13px 18px; z-index: 50; }
+.botao-whatsapp { position: fixed; right: 22px; bottom: 22px; z-index: 15; background: var(--cor-sucesso); color: var(--cor-branco); border: 0; border-radius: 50px; width: 53px; height: 53px; display: grid; place-items: center; box-shadow: 0 6px 18px #0002; }
+.botao-whatsapp svg { width: 28px; height: 28px; }
+
+@media (max-width: 480px) {
+  .dialogo-corpo, .dialogo-topo { padding-inline: 16px; }
+  .produto-detalhe { gap: 12px; align-items: start; }
+  .produto-detalhe h3 { font-size: 18px; }
+  .produto-detalhe p { font-size: 12px; }
+  .item-carrinho { grid-template-columns: 60px 1fr auto; gap: 8px; }
+  .item-carrinho img { width: 60px; height: 60px; }
+  .item-carrinho h3 { font-size: 13px; }
+  .barra-total b { font-size: 21px; }
+  .barra-total .btn { font-size: 12px; padding: 9px 12px; }
+  .botao-whatsapp { right: 13px; bottom: 14px; }
+}

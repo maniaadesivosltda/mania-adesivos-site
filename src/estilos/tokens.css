@@ -1,0 +1,37 @@
+/* Identidade visual: alterar cores, fontes e medidas só aqui. */
+:root {
+  --cor-vermelho: #ed101b;
+  --cor-vermelho-escuro: #c20b14;
+  --cor-vermelho-claro: #ff3039;
+  --cor-vermelho-fundo: #fff0f0;
+  --cor-grafite: #27282a;
+  --cor-grafite-cabecalho: #292a2b;
+  --cor-grafite-escuro: #191a1c;
+  --cor-grafite-rodape: #252628;
+  --cor-texto: #27282a;
+  --cor-texto-suave: #70747b;
+  --cor-fundo: #f4f5f6;
+  --cor-linha: #e1e3e7;
+  --cor-branco: #fff;
+  --cor-sucesso: #168a4b;
+  --cor-sucesso-fundo: #e7f7ed;
+  --cor-erro: #b3261e;
+  --cor-estrela: #e69a17;
+  --cor-foco: #ff9196;
+
+  --fonte: Arial, Helvetica, sans-serif;
+  --raio: 12px;
+  --raio-pequeno: 7px;
+  --largura-max: 1320px;
+  --margem-lateral: 28px;
+  --sombra-cartao: 0 8px 25px #0000000c;
+  --sombra-flutuante: 0 12px 35px #0002;
+  --altura-cabecalho: 120px;
+}
+
+@media (max-width: 800px) {
+  :root { --margem-lateral: 18px; --altura-cabecalho: 150px; }
+}
+@media (max-width: 480px) {
+  :root { --margem-lateral: 13px; }
+}

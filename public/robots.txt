@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maniaadesivosltda.github.io/mania-adesivos-site/sitemap.xml

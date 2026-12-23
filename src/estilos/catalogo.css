@@ -1,0 +1,34 @@
+.catalogo { background: var(--cor-branco); border-top: 1px solid var(--cor-linha); border-bottom: 1px solid var(--cor-linha); }
+.barra-catalogo { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; }
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+.filtro { border: 1px solid var(--cor-linha); background: var(--cor-branco); color: #555; padding: 8px 13px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.filtro[aria-pressed="true"] { background: var(--cor-grafite); color: var(--cor-branco); border-color: var(--cor-grafite); }
+.controles-catalogo { display: flex; align-items: center; gap: 10px; color: var(--cor-texto-suave); font-size: 12px; }
+.controles-catalogo select { border: 1px solid var(--cor-linha); padding: 8px; border-radius: 6px; background: var(--cor-branco); color: var(--cor-texto); font-size: 12px; }
+
+.produtos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; }
+.produto { border: 1px solid var(--cor-linha); border-radius: 11px; background: var(--cor-branco); overflow: hidden; display: flex; flex-direction: column; transition: .18s; }
+.produto:hover { border-color: #c6c8cb; box-shadow: var(--sombra-cartao); transform: translateY(-2px); }
+.produto-imagem { width: 100%; height: 205px; object-fit: contain; background: #dedbd9; }
+.produto-info { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+.produto-categoria { font-size: 11px; font-weight: 800; color: var(--cor-vermelho-escuro); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+.produto h3 { font-size: 17px; letter-spacing: -.025em; }
+.produto-descricao { margin: 7px 0 13px; color: var(--cor-texto-suave); font-size: 12px; }
+.preco-rotulo { font-size: 10px; color: var(--cor-texto-suave); margin-top: auto; }
+.preco { font-size: 23px; font-weight: 900; letter-spacing: -.04em; line-height: 1.2; }
+.unidade { font-size: 11px; color: var(--cor-texto-suave); margin: 3px 0 13px; }
+.produto .btn { width: 100%; min-height: 39px; font-size: 12px; }
+
+@media (max-width: 1100px) { .produto-imagem { height: 175px; } }
+@media (max-width: 800px) { .produtos { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) {
+  .produtos { gap: 9px; }
+  .produto-imagem { height: 143px; }
+  .produto-info { padding: 12px 10px; }
+  .produto h3 { font-size: 15px; }
+  .produto-descricao { font-size: 11px; }
+  .produto-categoria { font-size: 10px; }
+  .preco { font-size: 21px; }
+  .produto .btn { font-size: 11px; padding: 8px 6px; }
+  .controles-catalogo { width: 100%; justify-content: space-between; }
+}

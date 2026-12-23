@@ -1,0 +1,116 @@
+# Mania Adesivos — guia de desenvolvimento
+
+Documento principal do projeto. **Ler antes de qualquer tarefa** e atualizar ao fim de toda alteração relevante.
+Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
+
+---
+
+## 1. Contexto do projeto
+
+- **Cliente:** Mania Adesivos, gráfica de adesivos. Instagram: https://www.instagram.com/maniaadesivos/
+- **Objetivo:** site de divulgação, venda e captação de clientes, preparado para painel de gestão e app no futuro.
+- **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
+- **Logo oficial:** `public/img/marca/logo.webp` (logo restaurada: dragão vermelho, letras brancas inclinadas, fundo grafite).
+
+### Estado atual (22/12/2026) — versão 0.1.0
+
+- **Site pronto e testado localmente** a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
+- **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
+- **GitHub:** conta **`maniaadesivosltda`** (exclusiva da Mania), repositório `mania-adesivos-site`, publicado pelo GitHub Pages via Actions. **Não usar a conta pessoal `SrTob`** neste projeto (o `gh` guarda as duas; conferir com `gh auth status`).
+- **Commits:** autor local configurado como "Mania Adesivos" com o e-mail noreply do GitHub da conta.
+- **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp a confirmar.
+- **Sem banco de dados ainda.** Supabase indicado para os dados; artes em **PDF vetorial** (decidido), guardadas fora do Supabase (local, depois Google Drive). Ver `docs/DECISIONS.md`.
+
+Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.
+
+---
+
+## 2. Regras de autoria (obrigatórias)
+
+- Não inserir marcas-d'água, assinaturas, créditos ou publicidade do Claude Code ou da Anthropic.
+- Não se identificar como autor, coautor ou desenvolvedor do projeto.
+- **Commits sem `Co-Authored-By` do Claude** e sem linhas "Generated with Claude Code" em PRs.
+- Nenhuma referência promocional à IA na interface, no código, na documentação ou nos PRs.
+- Respeitar créditos e licenças exigidos por bibliotecas e recursos de terceiros (ex.: arquivos LICENSE, atribuições de fontes e imagens).
+
+## 3. Documentação permanente
+
+- Atualizar este arquivo e os documentos de `docs/` após cada alteração relevante.
+- Registrar funcionalidades, pendências, decisões e problemas conhecidos no documento certo.
+- Só marcar algo como concluído depois de implementado **e** validado.
+- Texto objetivo, sem repetir informação entre documentos. Assunto extenso vira documento próprio em `docs/`.
+
+## 4. Organização e arquitetura
+
+- Separar interface, regras de negócio, acesso a dados e integrações externas.
+- Uma funcionalidade = um módulo identificável. Arquivos pequenos e com uma responsabilidade.
+- Separar páginas, componentes, serviços, modelos, utilitários, configurações, assets e testes.
+- Reutilizar componentes e funções; evitar duplicação.
+- Nomes claros e consistentes (pastas e arquivos em português, minúsculas, com hífen).
+- Configurações, constantes e padrões visuais centralizados; nada de valores fixos espalhados.
+- Sem abstrações desnecessárias, código morto, imports sem uso ou arquivos temporários.
+- Respeitar a arquitetura existente; não impor estrutura incompatível.
+
+## 5. Frontend e visual
+
+- Cores, tipografia e espaçamentos centralizados (variáveis CSS). Identidade: preto, vermelho e branco da logo.
+- Componentes reutilizáveis e consistência entre telas.
+- Responsivo (celular primeiro) e acessível (contraste, rótulos, navegação por teclado, `alt` em imagens).
+- Lógica de negócio fora dos arquivos de interface.
+- Estados padronizados de carregando, sucesso, erro e vazio.
+
+## 6. Segurança
+
+- Nunca colocar senhas, tokens ou chaves no código. Usar `.env` (fora do git) e secrets do GitHub Actions.
+- Manter arquivos sensíveis no `.gitignore` (`.env`, `.env.*` exceto `.env.example`).
+- Validar dados do usuário no cliente **e** no banco (constraints e RLS, se for Supabase).
+- Permissões verificadas no backend/banco, nunca só na interface.
+- Sem dados sensíveis em logs ou mensagens de erro.
+- Nunca desligar mecanismos de segurança para facilitar o desenvolvimento.
+- Testes com dados fictícios.
+
+## 7. Processo de trabalho
+
+**Antes:** ler este arquivo → entender o pedido → identificar arquivos e módulos → ver o que pode ser afetado → definir a abordagem.
+
+**Durante:** só o escopo pedido; preservar o que funciona; buscar a causa raiz; sem gambiarras sem justificativa; não mexer em arquivos não relacionados; não adicionar dependência sem necessidade.
+
+**Depois:** revisar as alterações → rodar os testes e o build → verificar erros de compilação, lint e tipos → avaliar regressões → atualizar a documentação → resumo objetivo.
+
+## 8. Git
+
+- Commits em português, objetivos, uma mudança por commit, sem créditos do Claude.
+- Verificar alterações locais antes de começar; nunca descartar alterações do usuário.
+- Proibido sem autorização: force push, apagar branches, sobrescrever trabalho de terceiros, deploy em produção.
+- Não versionar `node_modules/`, `dist/`, caches, credenciais ou arquivos gerados.
+
+## 9. Comunicação
+
+- Sempre em português do Brasil, de forma objetiva.
+- Com várias opções: indicar a recomendada e o motivo em poucas palavras.
+- Decisões técnicas simples: resolver sozinho, seguindo este documento.
+- **Pedir autorização antes de:** mudanças de arquitetura, ações destrutivas, decisões com impacto em custo, segurança ou funcionalidades existentes.
+- Não dizer que terminou quando há pendências.
+
+## 10. Economia de contexto
+
+- Este arquivo é a fonte central de contexto; não reanalisar o repositório inteiro a cada tarefa.
+- Abrir só os arquivos ligados à tarefa atual.
+- Não repetir investigações já registradas em `docs/`.
+
+---
+
+## Documentação
+
+| Arquivo | Conteúdo | Situação |
+|---|---|---|
+| `CLAUDE.md` | Regras e contexto principal | criado |
+| `README.md` | Apresentação, instalação e execução | criado |
+| `docs/ARCHITECTURE.md` | Organização do código, fluxos e limitações | criado |
+| `docs/ROADMAP.md` | Funcionalidades e pendências | criado |
+| `docs/DECISIONS.md` | Decisões técnicas e propostas em aberto | criado |
+| `docs/CHANGELOG.md` | Histórico de alterações | criado |
+
+## Comandos
+
+`npm run dev` (local) · `npm test` (regras) · `npm run build` (gera `dist/`). Push na `main` publica no GitHub Pages.
