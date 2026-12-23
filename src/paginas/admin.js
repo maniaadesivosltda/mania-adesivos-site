@@ -1,5 +1,7 @@
-// Página /admin/: painel da equipe. Seções pela âncora: #inicio, #pedidos, #orcamentos, #clientes.
-// Só abre para papéis da equipe; o banco confere de novo em cada consulta (políticas "equipe").
+// Página /admin/: painel da equipe. Seções pela âncora: #inicio, #fila, #pedidos, #orcamentos,
+// #encaminhamento, #equipe, #depoimentos, #clientes.
+// Só abre para papéis da equipe; o banco confere de novo em cada consulta e ação (políticas e funções do SQL).
+// Cada funcionário com ficha cai na "Minha fila"; o administrador cai na visão geral e modera os depoimentos.
 import '@fontsource-variable/inter'
 import '@fontsource-variable/saira/wght-italic.css'
 import '../estilos/tokens.css'
@@ -12,20 +14,37 @@ import { dinheiro, plural } from '../utils/formato.js'
 import { inserirIcones, icone } from '../componentes/icones.js'
 import { mostrarAviso } from '../componentes/aviso.js'
 import { linkWhatsApp } from '../servicos/whatsapp.js'
+import { urlPublica } from '../utils/caminhos.js'
+import { estaAberto } from '../servicos/horario.js'
+import { carregarEquipe, STATUS_DEPOIMENTO } from '../servicos/equipe.js'
 import { sessaoAtual, aoMudarSessao, sair, loginDisponivel, modoDemo } from '../servicos/autenticacao.js'
 import { meuPerfil, STATUS_PEDIDO, STATUS_ORCAMENTO } from '../servicos/conta.js'
-import { todosPedidos, todosOrcamentos, todosClientes, alterarStatus, ehEquipe, NOME_PAPEL } from '../servicos/admin.js'
+import {
+  todosPedidos, todosOrcamentos, todosClientes, alterarStatus, ehEquipe, ehAdmin, NOME_PAPEL,
+  meuFuncionario, encaminhar, definirResponsavelArea, todosDepoimentos, moderarDepoimento,
+} from '../servicos/admin.js'
 import { telefoneParaBanco, formatarTelefone, formatarCpf, apenasDigitos } from '../servicos/validacao.js'
 
 const BASE = import.meta.env.BASE_URL
 const conteudo = porId('conteudoAdmin')
 const dialogo = porId('dialogoAdmin')
-const SECOES = { inicio: 'Visão geral', pedidos: 'Pedidos', orcamentos: 'Orçamentos', clientes: 'Clientes' }
+const SECOES = {
+  inicio: 'Visão geral', fila: 'Minha fila', pedidos: 'Pedidos', orcamentos: 'Orçamentos',
+  encaminhamento: 'Encaminhamento', equipe: 'Equipe', depoimentos: 'Depoimentos', clientes: 'Clientes',
+}
 const ABERTOS = ['novo', 'em_atendimento', 'em_producao', 'pronto']
 const FILTROS_PEDIDO = { abertos: 'Em aberto', novo: 'Recebidos', em_producao: 'Em produção', pronto: 'Prontos', entregue: 'Entregues', cancelado: 'Cancelados', todos: 'Todos' }
 const FILTROS_ORCAMENTO = { todos: 'Todos', novo: 'A responder', respondido: 'Respondidos', aprovado: 'Aprovados', recusado: 'Recusados' }
+const FILTROS_DEPOIMENTO = { pendente: 'Em análise', aprovado: 'Aprovados', recusado: 'Recusados', todos: 'Todos' }
+const ORCAMENTO_ABERTO = ['novo', 'respondido']
 
-const estado = { pedidos: [], orcamentos: [], clientes: [], filtroPedidos: 'abertos', filtroOrcamentos: 'todos', busca: '', aberto: null }
+const estado = {
+  pedidos: [], orcamentos: [], clientes: [], funcionarios: [], areas: [], depoimentos: [],
+  filtroPedidos: 'abertos', filtroOrcamentos: 'todos', filtroDepoimentos: 'pendente', filtroResponsavel: 'todos',
+  busca: '', aberto: null,
+  eu: null, // ficha de funcionário de quem está logado
+  admin: false,
+}
 let perfil = null
 
 // ---------- Utilidades de tela ----------
@@ -60,6 +79,100 @@ const mensagemPedido = (p) => `Olá, ${p.cliente_nome.split(' ')[0]}! Aqui é da
 const mensagemOrcamento = (o) => `Olá, ${o.nome.split(' ')[0]}! Aqui é da Mania Adesivos, sobre o seu orçamento nº ${o.numero}.`
 const clientePorId = (id) => estado.clientes.find((c) => c.id === id)
 
+// ---------- Equipe ----------
+const funcionario = (id) => estado.funcionarios.find((f) => f.id === id)
+const nomeResponsavel = (id) => funcionario(id)?.nome ?? 'Sem responsável'
+const avatar = (f, classe = '') => f?.foto
+  ? `<img class="admin-avatar admin-avatar-foto ${classe}" src="${urlPublica(f.foto)}" alt="" width="72" height="72" loading="lazy">`
+  : `<span class="admin-avatar ${classe}">${inicial(f?.nome)}</span>`
+const opcoesPessoas = (atual) => `<option value="">Sem responsável</option>${estado.funcionarios.map((f) =>
+  `<option value="${escaparHtml(f.id)}" ${f.id === atual ? 'selected' : ''}>${escaparHtml(f.nome)}</option>`).join('')}`
+
+const seletorResponsavel = (tipo, registro) => `
+  <label class="seletor-responsavel ${registro.responsavel ? '' : 'sem-responsavel'}"><span class="so-leitor">Responsável pelo ${tipo === 'pedido' ? 'pedido' : 'orçamento'} nº ${registro.numero}</span>
+    ${icone('shuffle', 'icone icone-p')}<select data-encaminhar="${tipo}" data-id="${escaparHtml(registro.id)}">${opcoesPessoas(registro.responsavel)}</select></label>`
+
+/** Marca o que chegou com a gráfica fechada (a equipe atende na abertura seguinte). */
+const foraDoHorario = (registro) => (estaAberto(new Date(registro.criado_em)) ? '' : `<span class="admin-fora" title="Chegou com a gráfica fechada">${icone('moon', 'icone icone-p')}Fora do horário</span>`)
+
+const doResponsavel = (r) => estado.filtroResponsavel === 'todos' || (r.responsavel ?? 'sem') === estado.filtroResponsavel
+const filtroPessoa = () => `
+  <label class="admin-filtro-pessoa">${icone('users', 'icone icone-p')}<span class="so-leitor">Responsável</span>
+    <select data-filtro-responsavel>
+      <option value="todos">Toda a equipe</option>
+      ${estado.funcionarios.map((f) => `<option value="${escaparHtml(f.id)}" ${estado.filtroResponsavel === f.id ? 'selected' : ''}>${escaparHtml(f.nome)}</option>`).join('')}
+      <option value="sem" ${estado.filtroResponsavel === 'sem' ? 'selected' : ''}>Sem responsável</option>
+    </select></label>`
+
+const estrelas = (nota) => `<span class="estrelas" role="img" aria-label="Nota ${nota} de 5">${'★'.repeat(nota)}<span>${'★'.repeat(5 - nota)}</span></span>`
+
+/** Números de um funcionário para o perfil e a fila. */
+function numerosDe(id) {
+  const mes = new Date().toISOString().slice(0, 7)
+  const pedidos = estado.pedidos.filter((p) => p.responsavel === id)
+  const orcamentos = estado.orcamentos.filter((o) => o.responsavel === id)
+  const notas = estado.depoimentos.filter((d) => d.status === 'aprovado' && d.funcionario === id).map((d) => d.nota)
+  return {
+    abertos: pedidos.filter((p) => ABERTOS.includes(p.status)).length,
+    producao: pedidos.filter((p) => p.status === 'em_producao').length,
+    orcamentos: orcamentos.filter((o) => o.status === 'novo').length,
+    entregues: pedidos.filter((p) => p.status === 'entregue' && p.criado_em.startsWith(mes)).length,
+    nota: notas.length ? (notas.reduce((s, n) => s + n, 0) / notas.length).toFixed(1).replace('.', ',') : null,
+    avaliacoes: notas.length,
+  }
+}
+
+/** Cartão de pedido ou orçamento para os funis. */
+function cartaoRegistro(tipo, r, { comEncaminhar = false } = {}) {
+  const pedido = tipo === 'pedido'
+  return `
+    <div class="admin-cartao-pedido ${pedido ? '' : 'cartao-orcamento'}">
+      <button type="button" class="admin-cartao-abrir" data-abrir-${pedido ? 'pedido' : 'orcamento'}="${escaparHtml(r.id)}">
+        <em class="admin-tipo">${pedido ? 'Pedido' : 'Orçamento'} nº ${r.numero}${foraDoHorario(r)}</em>
+        <b>${escaparHtml(pedido ? r.cliente_nome : r.nome)}</b>
+        <small>${escaparHtml(pedido ? r.pedido_itens.map((i) => i.produto_nome).join(', ') : r.servico)}</small>
+        <span>${dataCurta(r.criado_em)} · ${pedido ? (r.entrega === 'entrega' ? 'Entrega' : 'Retirada') : escaparHtml(STATUS_ORCAMENTO[r.status])}${pedido ? `<b>${dinheiro(r.subtotal)}</b>` : ''}</span>
+      </button>
+      ${comEncaminhar ? seletorResponsavel(tipo, r) : ''}
+    </div>`
+}
+
+/** Colunas de cartões: [{ titulo, classe, itens: [[tipo, registro]], cabeca? }]. */
+const funil = (colunas, opcoes) => `
+  <div class="admin-fluxo" style="--colunas:${colunas.length}">${colunas.map((c) => `
+    <div class="admin-coluna ${c.classe ?? ''}">
+      <h3>${c.cabeca ?? ''}<span class="admin-coluna-nome">${escaparHtml(c.titulo)}</span><span>${c.itens.length}</span></h3>
+      ${c.itens.map(([tipo, r]) => cartaoRegistro(tipo, r, opcoes)).join('') || '<p class="admin-coluna-vazia">Nada aqui</p>'}
+    </div>`).join('')}
+  </div>`
+
+/** Ficha de um funcionário: foto, cargo, serviços e números. */
+function fichaFuncionario(f, { acoes = true } = {}) {
+  const n = numerosDe(f.id)
+  const servicos = estado.areas.filter((a) => a.responsavel === f.id)
+  return `
+    <article class="admin-ficha">
+      <div class="admin-ficha-topo">
+        ${avatar(f, 'admin-avatar-g')}
+        <div><h3>${escaparHtml(f.nome)}</h3><span>${escaparHtml(f.cargo)}</span>
+          ${n.nota ? `<small>${estrelas(Math.round(Number(n.nota.replace(',', '.'))))} ${n.nota} · ${plural(n.avaliacoes, 'avaliação', 'avaliações')}</small>` : '<small>Sem avaliações aprovadas ainda</small>'}</div>
+      </div>
+      ${f.apresentacao ? `<p>${escaparHtml(f.apresentacao)}</p>` : ''}
+      <dl class="admin-ficha-numeros">
+        <div><dt>Em aberto</dt><dd>${n.abertos}</dd></div>
+        <div><dt>Em produção</dt><dd>${n.producao}</dd></div>
+        <div><dt>Orçamentos</dt><dd>${n.orcamentos}</dd></div>
+        <div><dt>Entregues no mês</dt><dd>${n.entregues}</dd></div>
+      </dl>
+      <div class="admin-ficha-servicos"><small>Cuida de</small>
+        ${servicos.length ? `<ul>${servicos.map((a) => `<li>${escaparHtml(a.nome)}</li>`).join('')}</ul>` : '<p>Nenhum serviço encaminhado.</p>'}</div>
+      ${acoes ? `<div class="admin-ficha-acoes">
+        <button type="button" class="btn btn-claro" data-ver-pessoa="${escaparHtml(f.id)}" data-destino="pedidos">Pedidos</button>
+        <button type="button" class="btn btn-claro" data-ver-pessoa="${escaparHtml(f.id)}" data-destino="orcamentos">Orçamentos</button>
+      </div>` : ''}
+    </article>`
+}
+
 function chips(filtros, atual, contar, nome) {
   return `<div class="admin-filtros" role="group" aria-label="Filtrar">${Object.entries(filtros).map(([valor, rotulo]) =>
     `<button type="button" class="chip" data-${nome}="${valor}" aria-pressed="${valor === atual}">${rotulo}<span>${contar(valor)}</span></button>`).join('')}</div>`
@@ -67,11 +180,20 @@ function chips(filtros, atual, contar, nome) {
 
 // ---------- Dados ----------
 async function carregar() {
-  const [pedidos, orcamentos, clientes] = await Promise.all([todosPedidos(), todosOrcamentos(), todosClientes()])
-  Object.assign(estado, { pedidos, orcamentos, clientes })
-  const novos = { contadorPedidos: pedidos, contadorOrcamentos: orcamentos }
-  for (const [id, lista] of Object.entries(novos)) {
-    const total = lista.filter((x) => x.status === 'novo').length
+  const [pedidos, orcamentos, clientes, equipe, depoimentos] = await Promise.all([
+    todosPedidos(), todosOrcamentos(), todosClientes(), carregarEquipe(), todosDepoimentos(),
+  ])
+  Object.assign(estado, { pedidos, orcamentos, clientes, depoimentos, funcionarios: equipe.funcionarios, areas: equipe.areas })
+  const meus = (lista) => lista.filter((x) => x.responsavel === estado.eu && x.status === 'novo').length
+  const contadores = {
+    contadorPedidos: pedidos.filter((x) => x.status === 'novo').length,
+    contadorOrcamentos: orcamentos.filter((x) => x.status === 'novo').length,
+    contadorFila: estado.eu ? meus(pedidos) + meus(orcamentos) : 0,
+    contadorEncaminhamento: pedidos.filter((p) => ABERTOS.includes(p.status) && !p.responsavel).length
+      + orcamentos.filter((o) => ORCAMENTO_ABERTO.includes(o.status) && !o.responsavel).length,
+    contadorDepoimentos: estado.admin ? depoimentos.filter((d) => d.status === 'pendente').length : 0,
+  }
+  for (const [id, total] of Object.entries(contadores)) {
     porId(id).textContent = total
     porId(id).classList.toggle('oculto', !total)
   }
@@ -91,7 +213,11 @@ function secaoInicio() {
   ]
   const recentes = clientes.filter((c) => c.papel === 'cliente')
     .sort((a, b) => String(b.criado_em ?? '').localeCompare(String(a.criado_em ?? ''))).slice(0, 5)
+  const semDono = Number(porId('contadorEncaminhamento').textContent) || 0
+  const pendentes = estado.depoimentos.filter((d) => d.status === 'pendente').length
   conteudo.innerHTML = `
+    ${semDono ? `<a class="admin-alerta" href="#encaminhamento">${icone('shuffle')}<span><b>${plural(semDono, 'item sem responsável', 'itens sem responsável')}</b>Encaminhe para alguém da equipe.</span>${icone('chevron-right')}</a>` : ''}
+    ${estado.admin && pendentes ? `<a class="admin-alerta admin-alerta-azul" href="#depoimentos">${icone('message-square-quote')}<span><b>${plural(pendentes, 'depoimento para aprovar', 'depoimentos para aprovar')}</b>Só aparecem no site depois da sua aprovação.</span>${icone('chevron-right')}</a>` : ''}
     <section class="admin-kpis" aria-label="Resumo">${cartoes.map((c) => `
       <a class="admin-kpi kpi-${c.cor}" href="${c.href}">
         <span class="admin-kpi-icone">${icone(c.icone)}</span>
@@ -101,20 +227,20 @@ function secaoInicio() {
 
     <section class="admin-bloco">
       <div class="admin-bloco-topo"><h2>Fluxo de produção</h2><a class="btn-texto" href="#pedidos">Ver pedidos ${icone('chevron-right', 'icone icone-p')}</a></div>
-      <div class="admin-fluxo">${ABERTOS.map((status) => {
-        const lista = pedidos.filter((p) => p.status === status)
-        return `
-        <div class="admin-coluna coluna-${status}">
-          <h3>${STATUS_PEDIDO[status]}<span>${lista.length}</span></h3>
-          ${lista.slice(0, 4).map((p) => `
-            <button type="button" class="admin-cartao-pedido" data-abrir-pedido="${escaparHtml(p.id)}">
-              <b>nº ${p.numero} · ${escaparHtml(p.cliente_nome)}</b>
-              <small>${escaparHtml(p.pedido_itens.map((i) => i.produto_nome).join(', '))}</small>
-              <span>${dataCurta(p.criado_em)} · ${p.entrega === 'entrega' ? 'Entrega' : 'Retirada'}<b>${dinheiro(p.subtotal)}</b></span>
-            </button>`).join('') || '<p class="admin-coluna-vazia">Nada aqui</p>'}
-          ${lista.length > 4 ? `<a class="btn-texto" href="#pedidos">+ ${lista.length - 4}</a>` : ''}
-        </div>`
-      }).join('')}</div>
+      ${funil(ABERTOS.map((status) => ({
+        titulo: STATUS_PEDIDO[status], classe: `coluna-${status}`,
+        itens: pedidos.filter((p) => p.status === status).slice(0, 4).map((p) => ['pedido', p]),
+      })))}
+    </section>
+
+    <section class="admin-bloco">
+      <div class="admin-bloco-topo"><h2>Equipe agora</h2><a class="btn-texto" href="#equipe">Ver perfis ${icone('chevron-right', 'icone icone-p')}</a></div>
+      <ul class="admin-equipe-agora">${estado.funcionarios.map((f) => {
+        const n = numerosDe(f.id)
+        return `<li><button type="button" data-ver-pessoa="${escaparHtml(f.id)}" data-destino="pedidos">${avatar(f)}
+          <span class="admin-lista-texto"><b>${escaparHtml(f.nome)}</b><small>${escaparHtml(f.cargo)}</small></span>
+          <span class="admin-numero-pequeno"><b>${n.abertos}</b> pedidos · <b>${n.orcamentos}</b> orçamentos</span></button></li>`
+      }).join('')}</ul>
     </section>
 
     <div class="admin-duas">
@@ -144,17 +270,19 @@ const filtraPedido = (filtro) => (p) => filtro === 'todos' ? true : filtro === '
 
 function secaoPedidos() {
   const buscados = estado.pedidos.filter((p) => combina(p.numero, p.cliente_nome, p.cliente_telefone, ...p.pedido_itens.map((i) => i.produto_nome)))
-  const visiveis = buscados.filter(filtraPedido(estado.filtroPedidos))
-  conteudo.innerHTML = chips(FILTROS_PEDIDO, estado.filtroPedidos, (f) => buscados.filter(filtraPedido(f)).length, 'filtro-pedido') + (visiveis.length ? `
+  const daPessoa = buscados.filter(doResponsavel)
+  const visiveis = daPessoa.filter(filtraPedido(estado.filtroPedidos))
+  conteudo.innerHTML = `<div class="admin-barra-filtros">${chips(FILTROS_PEDIDO, estado.filtroPedidos, (f) => daPessoa.filter(filtraPedido(f)).length, 'filtro-pedido')}${filtroPessoa()}</div>` + (visiveis.length ? `
     <div class="admin-tabela-caixa"><table class="admin-tabela">
-      <thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Entrega</th><th class="direita">Total</th><th>Status</th><th><span class="so-leitor">Ações</span></th></tr></thead>
+      <thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th class="direita">Total</th><th>Responsável</th><th>Status</th><th><span class="so-leitor">Ações</span></th></tr></thead>
       <tbody>${visiveis.map((p) => `
         <tr>
-          <td data-rotulo="Pedido" class="admin-curta"><b>nº ${p.numero}</b><small>${dataTabela(p.criado_em)}</small></td>
+          <td data-rotulo="Pedido" class="admin-curta"><b>nº ${p.numero}</b><small>${dataTabela(p.criado_em)}</small>${foraDoHorario(p)}</td>
           <td data-rotulo="Cliente" class="admin-curta"><b>${escaparHtml(p.cliente_nome)}</b><small>${escaparHtml(p.cliente_telefone)}${p.cliente_id ? '' : ' · sem conta'}</small></td>
-          <td data-rotulo="Itens">${escaparHtml(p.pedido_itens.map((i) => `${i.quantidade}x ${i.produto_nome}`).join(', '))}${p.pedido_itens.some((i) => i.arquivo) ? `<small>${icone('file-text', 'icone icone-p')} com arquivo</small>` : ''}</td>
-          <td data-rotulo="Entrega"><span class="admin-entrega">${p.entrega === 'entrega' ? `${icone('truck', 'icone icone-p')}Entrega` : `${icone('store', 'icone icone-p')}Retirada`}</span></td>
+          <td data-rotulo="Itens">${escaparHtml(p.pedido_itens.map((i) => `${i.quantidade}x ${i.produto_nome}`).join(', '))}
+            <small>${p.entrega === 'entrega' ? `${icone('truck', 'icone icone-p')}Entrega` : `${icone('store', 'icone icone-p')}Retirada`}${p.pedido_itens.some((i) => i.arquivo) ? ` · ${icone('file-text', 'icone icone-p')}com arquivo` : ''}</small></td>
           <td data-rotulo="Total" class="direita"><b>${dinheiro(p.subtotal)}</b></td>
+          <td data-rotulo="Responsável">${seletorResponsavel('pedido', p)}</td>
           <td data-rotulo="Status">${seletorStatus('pedido', p, STATUS_PEDIDO)}</td>
           <td class="admin-acoes">
             <button type="button" class="btn btn-claro" data-abrir-pedido="${escaparHtml(p.id)}">Detalhes</button>
@@ -179,6 +307,7 @@ function detalhePedido(p) {
           <b>${p.entrega === 'entrega' ? 'Entregar no endereço' : 'Retira na Mania'}</b>
           <span>${p.entrega === 'entrega' ? escaparHtml(p.endereco) : 'Combinar o horário pelo WhatsApp'}</span></div>
       </div>
+      ${estaAberto(new Date(p.criado_em)) ? '' : `<p class="admin-nota-fora">${icone('moon', 'icone icone-p')}Chegou com a gráfica fechada: o cliente foi avisado de que a equipe responde na abertura seguinte.</p>`}
       <h3>Itens</h3>
       <ul class="admin-itens">${p.pedido_itens.map((i) => `
         <li><span><b>${i.quantidade}x ${escaparHtml(i.produto_nome)}</b>
@@ -191,6 +320,7 @@ function detalhePedido(p) {
       <div class="admin-total"><span>Total pelo site</span><b>${dinheiro(p.subtotal)}</b></div>
     </div>
     <div class="dialogo-rodape admin-dialogo-rodape">
+      ${seletorResponsavel('pedido', p)}
       ${seletorStatus('pedido', p, STATUS_PEDIDO)}
       ${botaoWhatsApp(p.cliente_telefone, mensagemPedido(p), 'Chamar cliente')}
     </div>`
@@ -203,18 +333,19 @@ const filtraOrcamento = (filtro) => (o) => filtro === 'todos' || o.status === fi
 
 function secaoOrcamentos() {
   const buscados = estado.orcamentos.filter((o) => combina(o.numero, o.nome, o.servico, clientePorId(o.cliente_id)?.telefone))
-  const visiveis = buscados.filter(filtraOrcamento(estado.filtroOrcamentos))
-  conteudo.innerHTML = chips(FILTROS_ORCAMENTO, estado.filtroOrcamentos, (f) => buscados.filter(filtraOrcamento(f)).length, 'filtro-orcamento') + (visiveis.length ? `
+  const daPessoa = buscados.filter(doResponsavel)
+  const visiveis = daPessoa.filter(filtraOrcamento(estado.filtroOrcamentos))
+  conteudo.innerHTML = `<div class="admin-barra-filtros">${chips(FILTROS_ORCAMENTO, estado.filtroOrcamentos, (f) => daPessoa.filter(filtraOrcamento(f)).length, 'filtro-orcamento')}${filtroPessoa()}</div>` + (visiveis.length ? `
     <div class="admin-tabela-caixa"><table class="admin-tabela">
-      <thead><tr><th>Orçamento</th><th>Cliente</th><th>Serviço</th><th>Medidas</th><th>Status</th><th><span class="so-leitor">Ações</span></th></tr></thead>
+      <thead><tr><th>Orçamento</th><th>Cliente</th><th>Serviço</th><th>Responsável</th><th>Status</th><th><span class="so-leitor">Ações</span></th></tr></thead>
       <tbody>${visiveis.map((o) => {
         const cliente = clientePorId(o.cliente_id)
         return `
         <tr>
-          <td data-rotulo="Orçamento" class="admin-curta"><b>nº ${o.numero}</b><small>${dataTabela(o.criado_em)}</small></td>
+          <td data-rotulo="Orçamento" class="admin-curta"><b>nº ${o.numero}</b><small>${dataTabela(o.criado_em)}</small>${foraDoHorario(o)}</td>
           <td data-rotulo="Cliente" class="admin-curta"><b>${escaparHtml(o.nome)}</b><small>${cliente ? escaparHtml(formatarTelefone(cliente.telefone)) : 'sem conta'}</small></td>
-          <td data-rotulo="Serviço">${escaparHtml(o.servico)}</td>
-          <td data-rotulo="Medidas">${escaparHtml(o.medidas || '—')}</td>
+          <td data-rotulo="Serviço">${escaparHtml(o.servico)}${o.medidas ? `<small>${escaparHtml(o.medidas)}</small>` : ''}</td>
+          <td data-rotulo="Responsável">${seletorResponsavel('orcamento', o)}</td>
           <td data-rotulo="Status">${seletorStatus('orcamento', o, STATUS_ORCAMENTO)}</td>
           <td class="admin-acoes">
             <button type="button" class="btn btn-claro" data-abrir-orcamento="${escaparHtml(o.id)}">Detalhes</button>
@@ -238,11 +369,13 @@ function detalheOrcamento(o) {
           <span>${cliente ? `${escaparHtml(formatarTelefone(cliente.telefone))} · ${escaparHtml(cliente.email)}` : 'Enviado sem conta: o contato chegou pelo WhatsApp.'}</span></div>
         <div><small>Serviço</small><b>${escaparHtml(o.servico)}</b><span>${o.medidas ? `Medidas: ${escaparHtml(o.medidas)}` : 'Medidas não informadas'}</span></div>
       </div>
+      ${estaAberto(new Date(o.criado_em)) ? '' : `<p class="admin-nota-fora">${icone('moon', 'icone icone-p')}Chegou com a gráfica fechada.</p>`}
       <h3>O que o cliente precisa</h3>
       <p class="admin-observacao">${escaparHtml(o.detalhes)}</p>
       ${o.arquivo ? `<p class="admin-arquivo">${icone('file-text', 'icone icone-p')}${escaparHtml(o.arquivo)}</p>` : ''}
     </div>
     <div class="dialogo-rodape admin-dialogo-rodape">
+      ${seletorResponsavel('orcamento', o)}
       ${seletorStatus('orcamento', o, STATUS_ORCAMENTO)}
       ${cliente ? botaoWhatsApp(formatarTelefone(cliente.telefone), mensagemOrcamento(o), 'Chamar cliente') : ''}
     </div>`
@@ -271,16 +404,111 @@ function secaoClientes() {
     <p class="admin-resumo">Os papéis da equipe são definidos pela Mania no banco de dados.</p>` : vazio('Ninguém encontrado para essa busca.'))
 }
 
+// ---------- Minha fila (funcionário) ----------
+function secaoFila() {
+  const eu = funcionario(estado.eu)
+  if (!eu) { conteudo.innerHTML = vazio('Sua conta ainda não está ligada a uma ficha da equipe. Fale com o administrador.'); return }
+  const meusPedidos = estado.pedidos.filter((p) => p.responsavel === eu.id)
+  const meusOrcamentos = estado.orcamentos.filter((o) => o.responsavel === eu.id)
+  const n = numerosDe(eu.id)
+  conteudo.innerHTML = `
+    <section class="admin-boas-vindas">
+      ${avatar(eu, 'admin-avatar-g')}
+      <div><small>Seu painel</small><h2>Olá, ${escaparHtml(eu.nome)}!</h2><p>${escaparHtml(eu.cargo)} · ${plural(n.abertos + n.orcamentos, 'item esperando você', 'itens esperando você')}</p></div>
+      <a class="btn btn-claro" href="#equipe">Meu perfil</a>
+    </section>
+    <section class="admin-kpis" aria-label="Seus números">
+      <a class="admin-kpi kpi-azul" href="#orcamentos"><span class="admin-kpi-icone">${icone('clipboard-list')}</span><b>${n.orcamentos}</b><span>Orçamentos a responder</span><small>encaminhados para você</small></a>
+      <a class="admin-kpi" href="#pedidos"><span class="admin-kpi-icone">${icone('package')}</span><b>${n.abertos}</b><span>Pedidos em aberto</span><small>do recebido ao pronto</small></a>
+      <a class="admin-kpi kpi-amarelo" href="#pedidos"><span class="admin-kpi-icone">${icone('printer')}</span><b>${n.producao}</b><span>Em produção</span><small>na sua bancada</small></a>
+      <a class="admin-kpi kpi-verde" href="#pedidos"><span class="admin-kpi-icone">${icone('circle-check')}</span><b>${n.entregues}</b><span>Entregues no mês</span><small>${n.nota ? `nota ${n.nota} dos clientes` : 'sem avaliações ainda'}</small></a>
+    </section>
+    <section class="admin-bloco">
+      <div class="admin-bloco-topo"><h2>Seu funil</h2><span class="admin-resumo">Abra o cartão para mudar o status, ou passe para um colega.</span></div>
+      ${funil([
+        { titulo: 'Orçamentos a responder', classe: 'coluna-orcamento', itens: meusOrcamentos.filter((o) => o.status === 'novo').map((o) => ['orcamento', o]) },
+        ...ABERTOS.map((status) => ({ titulo: STATUS_PEDIDO[status], classe: `coluna-${status}`, itens: meusPedidos.filter((p) => p.status === status).map((p) => ['pedido', p]) })),
+      ], { comEncaminhar: true })}
+    </section>`
+}
+
+// ---------- Encaminhamento (funil por pessoa) ----------
+function secaoEncaminhamento() {
+  const abertosDe = (id) => [
+    ...estado.orcamentos.filter((o) => ORCAMENTO_ABERTO.includes(o.status) && (o.responsavel ?? null) === id).map((o) => ['orcamento', o]),
+    ...estado.pedidos.filter((p) => ABERTOS.includes(p.status) && (p.responsavel ?? null) === id).map((p) => ['pedido', p]),
+  ]
+  const colunas = [
+    { titulo: 'Sem responsável', classe: 'coluna-sem', cabeca: `<span class="admin-avatar admin-avatar-vazio">${icone('inbox', 'icone icone-p')}</span>`, itens: abertosDe(null) },
+    ...estado.funcionarios.map((f) => ({ titulo: f.nome, classe: 'coluna-pessoa', cabeca: avatar(f), itens: abertosDe(f.id) })),
+  ]
+  const grupos = [['sob-medida', 'Serviços sob medida (orçamento)'], ['loja', 'Produtos da loja (pedido)']]
+  conteudo.innerHTML = `
+    <section class="admin-bloco">
+      <div class="admin-bloco-topo"><h2>Funil por responsável</h2><span class="admin-resumo">Pedidos e orçamentos em aberto. Troque o nome no cartão para passar adiante.</span></div>
+      ${funil(colunas, { comEncaminhar: true })}
+    </section>
+    <section class="admin-bloco">
+      <div class="admin-bloco-topo"><h2>Quem cuida de cada serviço</h2></div>
+      <p class="admin-resumo">Pedidos e orçamentos novos já chegam para essa pessoa. ${estado.admin ? 'Mudanças valem para os próximos que chegarem.' : 'Só o administrador muda esta lista.'}</p>
+      <div class="admin-areas">${grupos.map(([grupo, titulo]) => `
+        <div><h3>${titulo}</h3><ul>${estado.areas.filter((a) => a.grupo === grupo).map((a) => `
+          <li><span>${escaparHtml(a.nome)}</span>${estado.admin
+            ? `<label class="seletor-responsavel ${a.responsavel ? '' : 'sem-responsavel'}"><span class="so-leitor">Responsável por ${escaparHtml(a.nome)}</span><select data-area="${escaparHtml(a.id)}">${opcoesPessoas(a.responsavel)}</select></label>`
+            : `<b>${escaparHtml(nomeResponsavel(a.responsavel))}</b>`}</li>`).join('')}</ul></div>`).join('')}
+      </div>
+    </section>`
+}
+
+// ---------- Equipe (perfis) ----------
+function secaoEquipe() {
+  conteudo.innerHTML = `
+    <p class="admin-resumo">Os perfis também aparecem na página inicial do site, em "Nossa equipe".</p>
+    <div class="admin-fichas">${estado.funcionarios.map((f) => fichaFuncionario(f)).join('') || vazio('Nenhum funcionário cadastrado.')}</div>`
+}
+
+// ---------- Depoimentos ----------
+const filtraDepoimento = (filtro) => (d) => filtro === 'todos' || d.status === filtro
+
+function secaoDepoimentos() {
+  const buscados = estado.depoimentos.filter((d) => combina(d.nome, d.texto, nomeResponsavel(d.funcionario)))
+  const visiveis = buscados.filter(filtraDepoimento(estado.filtroDepoimentos))
+  const acoes = (d) => [
+    d.status !== 'aprovado' && `<button type="button" class="btn" data-moderar="aprovado" data-id="${escaparHtml(d.id)}">${icone('check', 'icone icone-p')}Aprovar</button>`,
+    d.status !== 'recusado' && `<button type="button" class="btn btn-claro" data-moderar="recusado" data-id="${escaparHtml(d.id)}">Recusar</button>`,
+    d.status !== 'pendente' && `<button type="button" class="btn-texto" data-moderar="pendente" data-id="${escaparHtml(d.id)}">Voltar para análise</button>`,
+  ].filter(Boolean).join('')
+  conteudo.innerHTML = chips(FILTROS_DEPOIMENTO, estado.filtroDepoimentos, (f) => buscados.filter(filtraDepoimento(f)).length, 'filtro-depoimento') + `
+    <p class="admin-resumo">Depoimentos enviados pelo site. Só os aprovados aparecem na página inicial.</p>` + (visiveis.length ? `
+    <div class="admin-depoimentos">${visiveis.map((d) => {
+      const f = funcionario(d.funcionario)
+      return `
+      <article class="admin-depoimento depoimento-${escaparHtml(d.status)}">
+        <header>${estrelas(d.nota)}${etiqueta(d.status, STATUS_DEPOIMENTO)}</header>
+        <blockquote>${escaparHtml(d.texto)}</blockquote>
+        <footer><b>${escaparHtml(d.nome)}</b><small>${dataHora(d.criado_em)}${f ? ` · atendido por ${escaparHtml(f.nome)}` : ''}</small></footer>
+        ${estado.admin ? `<div class="admin-depoimento-acoes">${acoes(d)}</div>` : ''}
+      </article>`
+    }).join('')}</div>` : vazio(estado.filtroDepoimentos === 'pendente' ? 'Nenhum depoimento esperando aprovação.' : 'Nenhum depoimento aqui.'))
+}
+
 // ---------- Navegação ----------
-const PAGINAS = { inicio: secaoInicio, pedidos: secaoPedidos, orcamentos: secaoOrcamentos, clientes: secaoClientes }
-const secaoAtual = () => (location.hash.slice(1) in PAGINAS ? location.hash.slice(1) : 'inicio')
+const PAGINAS = {
+  inicio: secaoInicio, fila: secaoFila, pedidos: secaoPedidos, orcamentos: secaoOrcamentos,
+  encaminhamento: secaoEncaminhamento, equipe: secaoEquipe, depoimentos: secaoDepoimentos, clientes: secaoClientes,
+}
+const permitida = (secao) => secao in PAGINAS && (secao !== 'fila' || estado.eu) && (secao !== 'depoimentos' || estado.admin)
+const secaoAtual = () => {
+  const pedida = location.hash.slice(1)
+  return permitida(pedida) ? pedida : estado.eu ? 'fila' : 'inicio'
+}
 const desenhar = () => PAGINAS[secaoAtual()]()
 
 function mostrarSecao() {
   const secao = secaoAtual()
   document.title = `${SECOES[secao]} | Painel da equipe | Mania Adesivos`
   porId('tituloAdmin').textContent = SECOES[secao]
-  porId('caixaBusca').classList.toggle('oculto', secao === 'inicio')
+  porId('caixaBusca').classList.toggle('oculto', !['pedidos', 'orcamentos', 'depoimentos', 'clientes'].includes(secao))
   document.querySelectorAll('[data-secao]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.secao === secao))
   abrirMenu(false)
   desenhar()
@@ -298,6 +526,21 @@ function abrirRegistro(tipo, id) {
   if (registro) (tipo === 'pedido' ? detalhePedido : detalheOrcamento)(registro)
 }
 
+/** Executa uma ação, recarrega os dados e redesenha (mantendo a janela de detalhes aberta). */
+async function salvar(controle, acao, mensagem) {
+  controle.disabled = true
+  try {
+    await acao()
+    await carregar()
+    desenhar()
+    if (dialogo.open && estado.aberto) abrirRegistro(estado.aberto.tipo, estado.aberto.id)
+    mostrarAviso(mensagem)
+  } catch (erro) {
+    mostrarAviso(erro.message)
+    controle.disabled = false
+  }
+}
+
 function ligarEventos() {
   porId('botaoMenuAdmin').addEventListener('click', () => abrirMenu(!porId('menuAdmin').classList.contains('aberto')))
   porId('fundoMenuAdmin').addEventListener('click', () => abrirMenu(false))
@@ -309,28 +552,31 @@ function ligarEventos() {
   // A página e a janela de detalhes usam os mesmos botões e seletores.
   for (const area of [conteudo, dialogo]) {
     area.addEventListener('click', (e) => {
-      const alvo = e.target.closest('[data-abrir-pedido], [data-abrir-orcamento], [data-filtro-pedido], [data-filtro-orcamento], [data-fechar]')
+      const alvo = e.target.closest('[data-abrir-pedido], [data-abrir-orcamento], [data-filtro-pedido], [data-filtro-orcamento], [data-filtro-depoimento], [data-ver-pessoa], [data-moderar], [data-fechar]')
       if (!alvo) return
       if (alvo.dataset.abrirPedido) abrirRegistro('pedido', alvo.dataset.abrirPedido)
       else if (alvo.dataset.abrirOrcamento) abrirRegistro('orcamento', alvo.dataset.abrirOrcamento)
       else if (alvo.dataset.filtroPedido) { estado.filtroPedidos = alvo.dataset.filtroPedido; desenhar() }
       else if (alvo.dataset.filtroOrcamento) { estado.filtroOrcamentos = alvo.dataset.filtroOrcamento; desenhar() }
-      else dialogo.close()
+      else if (alvo.dataset.filtroDepoimento) { estado.filtroDepoimentos = alvo.dataset.filtroDepoimento; desenhar() }
+      else if (alvo.dataset.verPessoa) {
+        estado.filtroResponsavel = alvo.dataset.verPessoa
+        Object.assign(estado, { filtroPedidos: 'abertos', filtroOrcamentos: 'todos' })
+        location.hash = alvo.dataset.destino
+      } else if (alvo.dataset.moderar) {
+        salvar(alvo, () => moderarDepoimento(alvo.dataset.id, alvo.dataset.moderar),
+          { aprovado: 'Depoimento aprovado: já aparece no site', recusado: 'Depoimento recusado', pendente: 'Depoimento voltou para análise' }[alvo.dataset.moderar])
+      } else dialogo.close()
     })
-    area.addEventListener('change', async (e) => {
-      const seletor = e.target.closest('[data-status]')
-      if (!seletor) return
-      seletor.disabled = true
-      try {
-        await alterarStatus(seletor.dataset.status, seletor.dataset.id, seletor.value)
-        await carregar()
-        desenhar()
-        if (dialogo.open && estado.aberto) abrirRegistro(estado.aberto.tipo, estado.aberto.id)
-        mostrarAviso('Status atualizado')
-      } catch (erro) {
-        mostrarAviso(erro.message)
-        seletor.disabled = false
-      }
+    area.addEventListener('change', (e) => {
+      const alvo = e.target.closest('[data-status], [data-encaminhar], [data-area], [data-filtro-responsavel]')
+      if (!alvo) return
+      if (alvo.dataset.filtroResponsavel !== undefined) { estado.filtroResponsavel = alvo.value; desenhar(); return }
+      if (alvo.dataset.status) salvar(alvo, () => alterarStatus(alvo.dataset.status, alvo.dataset.id, alvo.value), 'Status atualizado')
+      else if (alvo.dataset.encaminhar) {
+        salvar(alvo, () => encaminhar(alvo.dataset.encaminhar, alvo.dataset.id, alvo.value),
+          alvo.value ? `Encaminhado para ${nomeResponsavel(alvo.value)}` : 'Ficou sem responsável')
+      } else salvar(alvo, () => definirResponsavelArea(alvo.dataset.area, alvo.value), 'Encaminhamento salvo')
     })
   }
   dialogo.addEventListener('click', (e) => { if (e.target === dialogo) dialogo.close() })
@@ -352,12 +598,17 @@ async function iniciar() {
     conteudo.innerHTML = `<div class="estado-vazio">Esta área é só para a equipe da Mania.<br><br><a class="btn" href="${BASE}conta/">Ir para Minha conta</a></div>`
     return
   }
-  porId('quemSou').innerHTML = `<span class="admin-avatar">${inicial(perfil.nome)}</span>
-    <span><b>${escaparHtml(perfil.nome)}</b><small>${escaparHtml(NOME_PAPEL[perfil.papel])}</small></span>`
   porId('seloDemo').classList.toggle('oculto', !modoDemo)
   ligarEventos()
   try {
+    estado.admin = ehAdmin(perfil)
+    estado.eu = await meuFuncionario()
     await carregar()
+    const eu = funcionario(estado.eu)
+    porId('quemSou').innerHTML = `${eu ? avatar(eu) : `<span class="admin-avatar">${inicial(perfil.nome)}</span>`}
+      <span><b>${escaparHtml(eu?.nome ?? perfil.nome)}</b><small>${escaparHtml(eu?.cargo ?? NOME_PAPEL[perfil.papel])}</small></span>`
+    document.querySelector('[data-secao="fila"]').classList.toggle('oculto', !estado.eu)
+    document.querySelector('[data-secao="depoimentos"]').classList.toggle('oculto', !estado.admin)
     mostrarSecao()
   } catch {
     conteudo.innerHTML = '<div class="estado-erro">Não foi possível carregar o painel agora. Atualize a página para tentar de novo.</div>'

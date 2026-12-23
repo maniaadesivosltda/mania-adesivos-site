@@ -1,4 +1,4 @@
-// Painel da equipe: todos os pedidos, orçamentos e clientes, e mudança de status.
+// Painel da equipe: pedidos, orçamentos, clientes, encaminhamento e depoimentos.
 // Quem decide o acesso é o banco (políticas "equipe" e função alterar_status); aqui só se consulta.
 import { supabase } from './supabase.js'
 import * as demo from './demo.js'
@@ -7,13 +7,14 @@ import { modoDemo } from './demo.js'
 export const PAPEIS_EQUIPE = ['admin', 'atendimento', 'producao']
 export const NOME_PAPEL = { cliente: 'Cliente', atendimento: 'Atendimento', producao: 'Produção', admin: 'Administrador' }
 export const ehEquipe = (perfil) => Boolean(perfil?.ativo && PAPEIS_EQUIPE.includes(perfil.papel))
+export const ehAdmin = (perfil) => Boolean(perfil?.ativo && perfil.papel === 'admin')
 
 const falha = () => new Error('Não foi possível carregar o painel. Tente de novo.')
 
 export async function todosPedidos() {
   if (modoDemo) return demo.todosPedidos(...arguments)
   const { data, error } = await supabase.from('pedidos')
-    .select('id, numero, cliente_id, cliente_nome, cliente_telefone, entrega, endereco, observacoes, subtotal, status, criado_em, pedido_itens (produto_nome, tamanho, acabamento, arte, arquivo, quantidade, preco_unitario, taxa_arte)')
+    .select('id, numero, responsavel, cliente_id, cliente_nome, cliente_telefone, entrega, endereco, observacoes, subtotal, status, criado_em, pedido_itens (produto_nome, tamanho, acabamento, arte, arquivo, quantidade, preco_unitario, taxa_arte)')
     .order('criado_em', { ascending: false }).limit(300)
   if (error) throw falha()
   return data
@@ -22,7 +23,7 @@ export async function todosPedidos() {
 export async function todosOrcamentos() {
   if (modoDemo) return demo.todosOrcamentos(...arguments)
   const { data, error } = await supabase.from('orcamentos')
-    .select('id, numero, cliente_id, nome, servico, medidas, detalhes, arquivo, status, criado_em')
+    .select('id, numero, responsavel, cliente_id, nome, servico, medidas, detalhes, arquivo, status, criado_em')
     .order('criado_em', { ascending: false }).limit(300)
   if (error) throw falha()
   return data
@@ -46,4 +47,41 @@ export async function alterarStatus(tipo, id, status) {
   if (modoDemo) return demo.alterarStatus(...arguments)
   const { error } = await supabase.rpc('alterar_status', { tipo, registro: id, novo_status: status })
   if (error) throw new Error('Não foi possível mudar o status.')
+}
+
+/** Ficha de funcionário de quem está logado (id), ou null para quem não tem ficha. */
+export async function meuFuncionario() {
+  if (modoDemo) return demo.meuFuncionario(...arguments)
+  const { data, error } = await supabase.rpc('meu_funcionario')
+  if (error) throw falha()
+  return data
+}
+
+/** Passa um pedido ou orçamento para outro funcionário (null = sem responsável). */
+export async function encaminhar(tipo, id, funcionario) {
+  if (modoDemo) return demo.encaminhar(...arguments)
+  const { error } = await supabase.rpc('encaminhar', { tipo, registro: id, funcionario: funcionario || null })
+  if (error) throw new Error('Não foi possível encaminhar.')
+}
+
+/** Só o administrador: muda quem cuida de um serviço (vale para os próximos pedidos e orçamentos). */
+export async function definirResponsavelArea(area, funcionario) {
+  if (modoDemo) return demo.definirResponsavelArea(...arguments)
+  const { error } = await supabase.rpc('definir_responsavel_area', { area, funcionario: funcionario || null })
+  if (error) throw new Error(error.code === '42501' ? 'Só o administrador muda o encaminhamento.' : 'Não foi possível salvar.')
+}
+
+export async function todosDepoimentos() {
+  if (modoDemo) return demo.todosDepoimentos(...arguments)
+  const { data, error } = await supabase.from('depoimentos')
+    .select('id, nome, texto, nota, funcionario, status, criado_em').order('criado_em', { ascending: false }).limit(300)
+  if (error) throw falha()
+  return data
+}
+
+/** Só o administrador: status 'aprovado', 'recusado' ou 'pendente'. */
+export async function moderarDepoimento(id, status) {
+  if (modoDemo) return demo.moderarDepoimento(...arguments)
+  const { error } = await supabase.rpc('moderar_depoimento', { depoimento: id, novo_status: status })
+  if (error) throw new Error(error.code === '42501' ? 'Só o administrador aprova depoimentos.' : 'Não foi possível salvar.')
 }

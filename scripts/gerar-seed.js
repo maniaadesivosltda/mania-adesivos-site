@@ -2,6 +2,7 @@
 // Uso: npm run db:seed  (gera o arquivo e recria o banco local)
 import { writeFileSync } from 'node:fs'
 import { categorias, produtos, servicos, portfolio, destaques, opcoesArte } from '../src/dados/catalogo.js'
+import { funcionarios, areas } from '../src/dados/equipe.js'
 
 const texto = (v) => (v == null ? 'null' : `'${String(v).replaceAll("'", "''")}'`)
 const lista = (arr) => `array[${arr.map(texto).join(', ')}]::text[]`
@@ -29,6 +30,10 @@ const sql = [
     portfolio.map((t, i) => [texto(t.titulo), texto(t.servico), texto(t.imagem), i])),
   insert('destaques', ['chamada', 'titulo', 'titulo_destaque', 'texto', 'imagem', 'botao', 'destino', 'ordem'],
     destaques.map((d, i) => [texto(d.chamada), texto(d.titulo), texto(d.tituloDestaque), texto(d.texto), texto(d.imagem), texto(d.botao), texto(d.destino), i])),
+  insert('funcionarios', ['id', 'nome', 'cargo', 'foto', 'apresentacao', 'ordem'],
+    funcionarios.map((f, i) => [texto(f.id), texto(f.nome), texto(f.cargo), texto(f.foto), texto(f.apresentacao), i])),
+  insert('areas', ['id', 'nome', 'grupo', 'categoria_id', 'responsavel', 'ordem'],
+    areas.map((a, i) => [texto(a.id), texto(a.nome), texto(a.grupo), texto(a.categoria), texto(a.responsavel), i])),
 ].join('\n')
 
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql)

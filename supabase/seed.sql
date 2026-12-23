@@ -88,3 +88,27 @@ insert into public.destaques (chamada, titulo, titulo_destaque, texto, imagem, b
   ('Gráfica & comunicação visual', 'Sua marca.', 'Em todo lugar.', 'Adesivos, impressos e comunicação visual personalizados para sua empresa, seu veículo ou seu próximo projeto.', 'img/trabalhos/aplicacao-vinil.webp', 'Comprar produtos', 'todos', 0),
   ('Adesivos personalizados', 'Cole sua ideia.', 'Deixe sua marca.', 'Rótulos, etiquetas, adesivos e vinis. Escolha o produto, personalize e envie sua arte.', 'img/trabalhos/adesivos-destaque.webp', 'Ver adesivos', 'adesivos', 1),
   ('Projetos sob medida', 'Transforme seu', 'espaço.', 'Fachadas, placas, plotagem e aplicações para a sua empresa.', 'img/trabalhos/fachada.webp', 'Ver serviços', 'servicos', 2);
+
+insert into public.funcionarios (id, nome, cargo, foto, apresentacao, ordem) values
+  ('neia', 'Neia', 'Atendimento e criação', 'img/equipe/neia.webp', 'Recebe o seu pedido, ajuda a escolher o material certo e cuida da arte para que tudo saia como você imaginou.', 0),
+  ('guilherme', 'Guilherme', 'Produção e instalação', 'img/equipe/guilherme.webp', 'Cuida da plotagem de veículos, das fachadas e das aplicações, do corte do vinil até a instalação no local.', 1);
+
+insert into public.areas (id, nome, grupo, categoria_id, responsavel, ordem) values
+  ('adesivos', 'Adesivos personalizados', 'loja', 'adesivos', 'neia', 0),
+  ('rotulos', 'Rótulos e etiquetas', 'loja', 'rotulos', 'neia', 1),
+  ('banners', 'Banners e faixas', 'loja', 'banners', 'neia', 2),
+  ('impressao', 'Impressão digital', 'loja', 'impressao', 'neia', 3),
+  ('placas', 'Placas e sinalização', 'loja', 'placas', 'guilherme', 4),
+  ('automotivo', 'Personalização automotiva', 'loja', 'automotivo', 'guilherme', 5),
+  ('toldos-loja', 'Toldos e lonas', 'loja', 'toldos', 'guilherme', 6),
+  ('plotagem-veiculos', 'Plotagem de veículos', 'sob-medida', null, 'guilherme', 7),
+  ('envelopamento', 'Envelopamento de carros, móveis e eletrodomésticos', 'sob-medida', null, 'guilherme', 8),
+  ('fachadas-sinalizacao', 'Fachadas e sinalização', 'sob-medida', null, 'guilherme', 9),
+  ('vitrines', 'Adesivação de vitrines e vidros', 'sob-medida', null, 'guilherme', 10),
+  ('impressao-aplicacao', 'Impressão e aplicação', 'sob-medida', null, 'guilherme', 11),
+  ('toldos', 'Toldos', 'sob-medida', null, 'guilherme', 12),
+  ('interiores', 'Comunicação visual de interiores (paredes, quadros)', 'sob-medida', null, 'neia', 13),
+  ('displays', 'Bandeiras, wind banners e displays', 'sob-medida', null, 'neia', 14),
+  ('impressos', 'Cartões, panfletos e impressos', 'sob-medida', null, 'neia', 15),
+  ('criacao-arte', 'Criação de arte e identidade visual', 'sob-medida', null, 'neia', 16),
+  ('projeto-personalizado', 'Projeto personalizado', 'sob-medida', null, null, 17);

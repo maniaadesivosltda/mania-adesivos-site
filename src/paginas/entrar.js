@@ -148,16 +148,17 @@ function telaEntrar(painel) {
 
 /** Só no modo demonstração: atalhos para as contas de teste (dados ficam neste navegador). */
 function caixaDemo() {
-  const [cliente, equipe] = CONTAS_DEMO
+  const [cliente, equipe, ...funcionarios] = CONTAS_DEMO
   return `
     <div class="caixa-demo">
       <b>${icone('sparkles')}Site em demonstração</b>
       <p>Use as contas de teste. Tudo o que você fizer fica salvo só neste navegador.</p>
       <div class="botoes-demo">
         <button type="button" class="btn btn-claro" data-demo="${cliente.id}">${icone('user')}Entrar como cliente</button>
-        <button type="button" class="btn btn-escuro" data-demo="${equipe.id}">${icone('layers')}Entrar como equipe</button>
+        <button type="button" class="btn btn-escuro" data-demo="${equipe.id}">${icone('layers')}Entrar como administrador</button>
+        ${funcionarios.map((f) => `<button type="button" class="btn btn-claro" data-demo="${f.id}">${icone('id-card')}Entrar como ${f.nome}</button>`).join('')}
       </div>
-      <small>Cliente: ${cliente.email} · senha ${cliente.senha}<br>Equipe: ${equipe.email} · senha ${equipe.senha}</small>
+      <small>${CONTAS_DEMO.map((c) => `${c.email} · senha ${c.senha}`).join('<br>')}</small>
     </div>`
 }
 

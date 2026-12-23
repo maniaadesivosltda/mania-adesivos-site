@@ -6,7 +6,9 @@ declare c record;
 begin
   for c in select * from (values
     ('00000000-0000-4000-a000-000000000001'::uuid, 'cliente@example.com', 'Cliente2026', 'Cliente Teste', '5531911112222', '12345678909', 'cliente'),
-    ('00000000-0000-4000-a000-000000000002'::uuid, 'admin@example.com',   'Admin2026',   'Admin Teste',   '5531933334444', '11144477735', 'admin')
+    ('00000000-0000-4000-a000-000000000002'::uuid, 'admin@example.com',   'Admin2026',   'Admin Teste',   '5531933334444', '11144477735', 'admin'),
+    ('00000000-0000-4000-a000-000000000003'::uuid, 'neia@example.com',    'Neia2026',    'Neia Teste',    '5531955556666', '39053344705', 'atendimento'),
+    ('00000000-0000-4000-a000-000000000004'::uuid, 'guilherme@example.com', 'Guilherme2026', 'Guilherme Teste', '5531977778888', '15350946056', 'producao')
   ) as t(id, email, senha, nome, telefone, cpf, papel)
   loop
     if not exists (select 1 from auth.users u where u.email = c.email) then
@@ -28,3 +30,8 @@ begin
     update public.perfis set papel = c.papel::public.papel_usuario where email = c.email;
   end loop;
 end $$;
+
+-- Liga as fichas da equipe (seed) às contas de teste de cada funcionário.
+update public.funcionarios f set perfil_id = p.id
+from public.perfis p
+where (f.id, p.email) in (('neia', 'neia@example.com'), ('guilherme', 'guilherme@example.com'));

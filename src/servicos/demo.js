@@ -1,10 +1,11 @@
 // Modo demonstração: quando o site roda sem banco (GitHub Pages hoje), contas, pedidos, orçamentos,
 // endereços, favoritos e artes ficam guardados só no navegador de quem está testando.
 // Serve para apresentar o site; nada aqui é seguro nem compartilhado entre aparelhos. Sem DOM.
-// As funções têm a mesma forma das de autenticacao.js, conta.js, artes.js, pedidos.js e admin.js.
+// As funções têm a mesma forma das de autenticacao.js, conta.js, artes.js, pedidos.js, admin.js e equipe.js.
 import { bancoConfigurado } from './supabase.js'
 import { loja } from '../config/loja.js'
 import { produtos } from '../dados/catalogo.js'
+import { funcionarios, areas as areasPadrao, responsavelPorServico, responsavelPorCategoria } from '../dados/equipe.js'
 import { precoUnitario, taxaArte, totalItem, quantidadeValida } from './precos.js'
 import { apenasDigitos } from './validacao.js'
 
@@ -14,9 +15,12 @@ export const modoDemo = !bancoConfigurado && loja.modoDemonstracao
 export const CONTAS_DEMO = [
   { id: 'demo-cliente', email: 'cliente@demo.mania', senha: 'cliente123', nome: 'Cliente Demonstração', telefone: '5531911112222', cpf: '12345678909', papel: 'cliente' },
   { id: 'demo-admin', email: 'admin@demo.mania', senha: 'admin123', nome: 'Equipe Mania', telefone: '5531933334444', cpf: '11144477735', papel: 'admin' },
+  { id: 'demo-neia', email: 'neia@demo.mania', senha: 'neia123', nome: 'Neia', telefone: '5531955556666', cpf: '39053344705', papel: 'atendimento', funcionario: 'neia' },
+  { id: 'demo-guilherme', email: 'guilherme@demo.mania', senha: 'guilherme123', nome: 'Guilherme', telefone: '5531977778888', cpf: '15350946056', papel: 'producao', funcionario: 'guilherme' },
 ]
 
-const CHAVE = 'mania-demo-v1'
+const CHAVE = 'mania-demo-v2' // v2: equipe, encaminhamento e depoimentos
+const CHAVES_ANTIGAS = ['mania-demo-v1']
 const CHAVE_SESSAO = 'mania-demo-sessao'
 const CHAVE_MANTER = 'mania-manter-conectado'
 const EQUIPE = ['admin', 'atendimento', 'producao']
@@ -36,13 +40,30 @@ function itemDoPedido(produtoId, iTam, iAcab, quantidade, arte = 'Tenho arte pro
 const subtotalDe = (itens) =>
   Math.round(itens.reduce((s, i) => s + totalItem({ precoUnitario: i.preco_unitario, quantidade: i.quantidade, taxaArte: i.taxa_arte }), 0) * 100) / 100
 
+const produtoDaCategoria = (categoria) => produtos.find((p) => p.categoria === categoria).id
+const categoriaDoProduto = (id) => produtos.find((p) => p.id === id)?.categoria
+/** Mesma regra do banco: quem cuida da categoria do primeiro item que tiver responsável. */
+function responsavelDoPedido(areas, itens) {
+  for (const i of itens) {
+    const r = responsavelPorCategoria(areas, categoriaDoProduto(i.produto_id))
+    if (r) return r
+  }
+  return null
+}
+
 function semente() {
   const perfis = CONTAS_DEMO.map((c) => ({
     ...c, ativo: true, termos_aceitos_em: diasAtras(30), aceita_novidades: false, criado_em: diasAtras(30),
   }))
+  const areas = areasPadrao.map((a) => ({ ...a }))
   const pedido = (numero, dias, status, itens, extra = {}) => ({
     id: novoId(), numero, cliente_id: 'demo-cliente', cliente_nome: 'Cliente Demonstração', cliente_telefone: '(31) 91111-2222',
-    entrega: 'retirada', endereco: '', observacoes: '', status, criado_em: diasAtras(dias), subtotal: subtotalDe(itens), pedido_itens: itens, ...extra,
+    entrega: 'retirada', endereco: '', observacoes: '', status, criado_em: diasAtras(dias), subtotal: subtotalDe(itens), pedido_itens: itens,
+    responsavel: responsavelDoPedido(areas, itens), ...extra,
+  })
+  const orcamento = (numero, dias, status, campos) => ({
+    id: novoId(), numero, cliente_id: null, medidas: '', status, criado_em: diasAtras(dias),
+    responsavel: responsavelPorServico(areas, campos.servico), ...campos,
   })
   return {
     perfis,
@@ -52,10 +73,23 @@ function semente() {
         { entrega: 'entrega', endereco: 'Rua Exemplo, 100, Centro, Contagem – MG, CEP 32000-000' }),
       { ...pedido(3, 0, 'novo', [itemDoPedido('banner-personalizado', 0, 0, 1, 'Preciso de criação da arte')]),
         cliente_id: null, cliente_nome: 'Visitante Exemplo', cliente_telefone: '(31) 95555-6666' },
+      { ...pedido(4, 1, 'em_atendimento', [itemDoPedido(produtoDaCategoria('automotivo'), 0, 0, 2)]),
+        cliente_id: null, cliente_nome: 'Oficina Exemplo', cliente_telefone: '(31) 97777-0000' },
     ],
     orcamentos: [
-      { id: novoId(), numero: 1, cliente_id: 'demo-cliente', nome: 'Cliente Demonstração',
-        servico: 'Fachadas e sinalização', medidas: '4 × 1 m', detalhes: 'Letreiro em ACM para a frente da loja.', status: 'respondido', criado_em: diasAtras(6) },
+      orcamento(1, 6, 'respondido', { cliente_id: 'demo-cliente', nome: 'Cliente Demonstração', servico: 'Fachadas e sinalização',
+        medidas: '4 × 1 m', detalhes: 'Letreiro em ACM para a frente da loja.' }),
+      orcamento(2, 1, 'novo', { nome: 'Frota Exemplo', servico: 'Plotagem de veículos', medidas: '3 vans',
+        detalhes: 'Identificação das portas e da traseira com a logo da empresa.' }),
+      orcamento(3, 0, 'novo', { nome: 'Loja Exemplo', servico: 'Cartões, panfletos e impressos', medidas: '1.000 unidades',
+        detalhes: 'Panfletos de inauguração, frente e verso.' }),
+    ],
+    areas,
+    depoimentos: [
+      { id: novoId(), nome: 'Cliente Exemplo', texto: 'Exemplo de depoimento enviado pelo site: aprove ou recuse para ver como funciona.',
+        nota: 5, funcionario: 'neia', status: 'pendente', criado_em: diasAtras(1) },
+      { id: novoId(), nome: 'Outro Exemplo', texto: 'Depoimento de exemplo sobre uma plotagem. Depois de aprovado, aparece na página inicial.',
+        nota: 4, funcionario: 'guilherme', status: 'pendente', criado_em: diasAtras(0) },
     ],
     enderecos: [
       { id: novoId(), cliente_id: 'demo-cliente', apelido: 'Casa', cep: '32000000', logradouro: 'Rua Exemplo', numero: '100',
@@ -68,6 +102,7 @@ function semente() {
 
 function ler() {
   try {
+    CHAVES_ANTIGAS.forEach((c) => localStorage.removeItem(c))
     const salvo = JSON.parse(localStorage.getItem(CHAVE))
     if (salvo?.perfis) return salvo
   } catch { /* dado corrompido: recomeça */ }
@@ -288,6 +323,7 @@ export async function registrarPedido(cliente, itens) {
       id: novoId(), numero, cliente_id: clienteId, cliente_nome: cliente.nome, cliente_telefone: cliente.telefone,
       entrega: cliente.entrega, endereco: cliente.endereco || '', observacoes: cliente.observacoes || '',
       status: 'novo', criado_em: agora(), subtotal: subtotalDe(itensCalculados), pedido_itens: itensCalculados,
+      responsavel: responsavelDoPedido(dados.areas, itensCalculados),
     }
     dados.pedidos.push(pedido)
     return { numero, subtotal: pedido.subtotal }
@@ -300,6 +336,7 @@ export async function registrarOrcamento(campos) {
     dados.orcamentos.push({
       id: novoId(), numero, cliente_id: clienteId, nome: campos.nome,
       servico: campos.servico, medidas: campos.medidas || '', detalhes: campos.detalhes || '', status: 'novo', criado_em: agora(),
+      responsavel: responsavelPorServico(dados.areas, campos.servico),
     })
     return { numero }
   })
@@ -310,6 +347,10 @@ function exigirEquipe() {
   const id = exigirSessao()
   const perfil = ler().perfis.find((p) => p.id === id)
   if (!EQUIPE.includes(perfil?.papel)) throw new Error('Acesso restrito à equipe da Mania.')
+  return perfil
+}
+function exigirAdmin(mensagem) {
+  if (exigirEquipe().papel !== 'admin') throw new Error(mensagem)
 }
 export async function todosPedidos() {
   exigirEquipe()
@@ -331,5 +372,60 @@ export async function alterarStatus(tipo, id, status) {
     const registro = dados[tipo === 'pedido' ? 'pedidos' : 'orcamentos'].find((r) => r.id === id)
     if (!registro) throw new Error('Registro não encontrado.')
     registro.status = status
+  })
+}
+
+// ---------- Equipe, encaminhamento e depoimentos ----------
+const funcionarioValido = (id) => !id || funcionarios.some((f) => f.id === id)
+
+export async function equipe() {
+  return { funcionarios, areas: ler().areas }
+}
+export async function meuFuncionario() {
+  return exigirEquipe().funcionario ?? null
+}
+export async function encaminhar(tipo, id, funcionario) {
+  exigirEquipe()
+  if (!funcionarioValido(funcionario)) throw new Error('Funcionário inválido.')
+  alterar((dados) => {
+    const registro = dados[tipo === 'pedido' ? 'pedidos' : 'orcamentos'].find((r) => r.id === id)
+    if (!registro) throw new Error('Registro não encontrado.')
+    registro.responsavel = funcionario || null
+  })
+}
+export async function definirResponsavelArea(areaId, funcionario) {
+  exigirAdmin('Só o administrador muda o encaminhamento.')
+  if (!funcionarioValido(funcionario)) throw new Error('Funcionário inválido.')
+  alterar((dados) => {
+    const area = dados.areas.find((a) => a.id === areaId)
+    if (!area) throw new Error('Serviço não encontrado.')
+    area.responsavel = funcionario || null
+  })
+}
+export async function enviarDepoimento({ nome, texto, nota, funcionario }) {
+  nome = String(nome ?? '').trim()
+  texto = String(texto ?? '').trim()
+  if (nome.length < 2 || nome.length > 60) throw new Error('Informe seu nome')
+  if (texto.length < 10 || texto.length > 500) throw new Error('Escreva entre 10 e 500 caracteres')
+  if (!/^[1-5]$/.test(String(nota))) throw new Error('Escolha uma nota de 1 a 5')
+  if (!funcionarioValido(funcionario)) throw new Error('Funcionário inválido.')
+  alterar((dados) => {
+    dados.depoimentos.push({ id: novoId(), nome, texto, nota: Number(nota), funcionario: funcionario || null, status: 'pendente', criado_em: agora() })
+  })
+}
+export async function depoimentosAprovados() {
+  return ler().depoimentos.filter((d) => d.status === 'aprovado').sort(maisRecentes).slice(0, 12)
+}
+export async function todosDepoimentos() {
+  exigirEquipe()
+  return ler().depoimentos.sort(maisRecentes)
+}
+export async function moderarDepoimento(id, status) {
+  exigirAdmin('Só o administrador aprova depoimentos.')
+  if (!['pendente', 'aprovado', 'recusado'].includes(status)) throw new Error('Status inválido.')
+  alterar((dados) => {
+    const depoimento = dados.depoimentos.find((d) => d.id === id)
+    if (!depoimento) throw new Error('Depoimento não encontrado.')
+    depoimento.status = status
   })
 }
