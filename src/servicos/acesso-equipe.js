@@ -8,7 +8,7 @@ import { modoDemo } from './demo.js'
 export const PAPEIS_CONVITE = { atendimento: 'Atendimento', producao: 'Produção', admin: 'Administrador' }
 export const ACOES_REGISTRO = {
   convite: 'enviou o convite para', ligado: 'ligou a conta', senha_definida: 'definiu uma senha para', acesso_removido: 'removeu o acesso de',
-  senha_admin_definida: 'definiu a senha do administrador de', entrada_admin: 'entrou com a senha do administrador em',
+  senha_admin_definida: 'definiu a senha do administrador de', email_trocado: 'trocou o e-mail para', entrada_admin: 'entrou com a senha do administrador em',
 }
 
 async function chamar(corpo) {
@@ -52,6 +52,12 @@ export async function reenviarConvite({ funcionario }, retorno) {
 export async function definirSenhaAdmin({ funcionario, senha }) {
   if (modoDemo) return demo.definirSenhaAdmin({ funcionario, senha })
   return chamar({ acao: 'senha_admin', funcionario, senha })
+}
+
+/** Mesmo login com e-mail novo: senha do administrador, histórico e pedidos continuam. */
+export async function trocarEmailFuncionario({ funcionario, email }, retorno) {
+  if (modoDemo) return demo.trocarEmailFuncionario({ funcionario, email })
+  return chamar({ acao: 'trocar_email', funcionario, email: email.trim().toLowerCase(), retorno })
 }
 
 export async function removerAcesso({ funcionario }) {

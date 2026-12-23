@@ -90,7 +90,8 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] Confirmação do cadastro por código (reenvio a cada 30 s, 5 tentativas) (0.8.2, local)
 - [x] Acesso da equipe pelo painel: convite por e-mail, remoção e histórico (0.8.2, local)
 - [x] Senha do administrador nas contas da equipe, sem trocar a senha do funcionário (0.8.3; local e nuvem)
-- [ ] Trocar os logins provisórios da Neia e do Guilherme (Gmail da Mania com +neia / +guilherme) pelos e-mails deles
+- [x] "Trocar e-mail" na ficha da equipe, mantendo a senha do administrador (0.8.3)
+- [ ] Trocar os logins provisórios da Neia e do Guilherme (Gmail da Mania com +neia / +guilherme) pelos e-mails deles (painel → Equipe → "Trocar e-mail")
 - [x] E-mails de pedido com foto grande, "Confira mais produtos" e mapa da loja (modelos; 0.8.2)
 - [ ] Envio automático dos e-mails de pedido (recebido, andamento, pronto, mensagem nova, promoção), respeitando as preferências: precisa de um serviço de envio (ex.: Resend) e de uma Edge Function; modelos já em `supabase/templates/pedidos/`
 - [ ] Recuperação de senha por WhatsApp: código enviado pela extensão do WhatsApp da Mania (futura). Não haverá verificação por SMS

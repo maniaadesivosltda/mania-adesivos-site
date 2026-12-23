@@ -6,7 +6,7 @@ import { icone } from '../componentes/icones.js'
 import { campo, barraForcaSenha, prepararFormulario, validar, erroGeral, ocupado } from '../componentes/formulario.js'
 import { emailValido, senhaValida } from '../servicos/validacao.js'
 import {
-  PAPEIS_CONVITE, ACOES_REGISTRO, convidarFuncionario, reenviarConvite, definirSenhaAdmin, removerAcesso,
+  PAPEIS_CONVITE, ACOES_REGISTRO, convidarFuncionario, reenviarConvite, definirSenhaAdmin, trocarEmailFuncionario, removerAcesso,
 } from '../servicos/acesso-equipe.js'
 import { modoDemo } from '../servicos/demo.js'
 
@@ -43,6 +43,7 @@ export function htmlAcessoFicha(f, acesso, registros, nomeDe) {
       <div class="acesso-acoes">
         ${acesso.convite_aceito ? '' : `<button type="button" class="btn btn-claro" data-acesso="reenviar" data-funcionario="${e(f.id)}">Reenviar convite</button>`}
         ${acesso.papel === 'admin' ? '' : `<button type="button" class="btn btn-claro" data-acesso="senha" data-funcionario="${e(f.id)}">${icone('key-round', 'icone icone-p')}${acesso.senha_admin_em ? 'Trocar senha do admin' : 'Senha do administrador'}</button>`}
+        ${acesso.papel === 'admin' ? '' : `<button type="button" class="btn btn-claro" data-acesso="email" data-funcionario="${e(f.id)}">${icone('mail', 'icone icone-p')}Trocar e-mail</button>`}
         <button type="button" class="btn-texto" data-acesso="remover" data-funcionario="${e(f.id)}">Remover acesso</button>
       </div>
       ${linhas}
@@ -113,6 +114,31 @@ export function abrirAcesso(dialogo, { acao, funcionario: f, acesso, aoConcluir 
         await ocupado(ev.submitter, 'Salvando…', () => definirSenhaAdmin({ funcionario: f.id, senha: form.elements.senha.value }))
         dialogo.close()
         aoConcluir(`Senha do administrador para ${f.nome} salva`)
+      } catch (erro) {
+        erroGeral(form, erro.message)
+      }
+    })
+  } else if (acao === 'email') {
+    dialogo.innerHTML = topo(`Trocar o e-mail de ${e(f.nome)}`, `Hoje: ${e(acesso.email)}. A conta continua a mesma: pedidos, histórico e a senha do administrador seguem valendo.`) + `
+      <form class="dialogo-corpo form-acesso" novalidate>
+        <div class="estado-erro" role="alert"></div>
+        ${campo({ nome: 'email', rotulo: 'E-mail novo', tipo: 'email', iconeNome: 'mail', auto: 'off', max: 254 })}
+        <div class="caixa-aviso">${icone('circle-alert', 'icone icone-p')}<span>${acesso.convite_aceito
+          ? `${e(f.nome)} passa a entrar com o e-mail novo e a mesma senha.`
+          : `${e(f.nome)} ainda não criou a senha: o e-mail novo recebe um link para criar.`}</span></div>
+        <button class="btn btn-largo" type="submit">${icone('mail', 'icone icone-p')}Trocar e-mail</button>
+      </form>`
+    const form = dialogo.querySelector('form')
+    prepararFormulario(form)
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault()
+      if (!validar(form, { email: (c) => (emailValido(c.value) ? '' : 'Digite um e-mail válido.') })) return
+      try {
+        await ocupado(ev.submitter, 'Trocando…', async () => {
+          const { linkEnviado } = await trocarEmailFuncionario({ funcionario: f.id, email: form.elements.email.value }, retornoConvite())
+          dialogo.close()
+          aoConcluir(linkEnviado ? `E-mail de ${f.nome} trocado; o link para criar a senha foi enviado` : `E-mail de ${f.nome} trocado`)
+        })
       } catch (erro) {
         erroGeral(form, erro.message)
       }

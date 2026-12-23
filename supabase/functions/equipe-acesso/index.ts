@@ -9,6 +9,9 @@
 //   Senha do administrador para a conta (atendimento ou produção): uma segunda senha, guardada só como
 //   hash, para o admin entrar sem pedir a do funcionário. A senha própria da pessoa não muda.
 //   Quem confere no login é a função login-equipe. A pessoa recebe um aviso e a ação fica registrada.
+// POST { acao: 'trocar_email', funcionario, email, retorno }
+//   Troca o e-mail da mesma conta (histórico, pedidos e senha do administrador continuam). Se a pessoa
+//   ainda não criou a senha, o e-mail novo recebe o link para criar.
 // POST { acao: 'remover', funcionario }
 //   A conta volta a ser de cliente e sai da ficha.
 //
@@ -115,6 +118,28 @@ Deno.serve(async (req) => {
     })
     await registrar(user.id, ficha.id, atual.email, 'senha_admin_definida')
     return responder({ situacao: 'senha_admin_definida' })
+  }
+
+  if (acao === 'trocar_email') {
+    const email = String(corpo.email ?? '').trim().toLowerCase()
+    if (!atual) return erro('Esta ficha ainda não tem acesso. Envie o convite primeiro.', 409)
+    if (protegida) return erro('O e-mail de outro administrador não pode ser trocado por aqui.', 403)
+    if (!emailValido(email)) return erro('Digite um e-mail válido.')
+    if (email === atual.email) return erro('Este já é o e-mail da conta.')
+    const { data: emUso } = await servico.from('perfis').select('id').eq('email', email).maybeSingle()
+    if (emUso) return erro('Este e-mail já tem uma conta na Mania. Use outro.', 409)
+    const { data: temSenha } = await servico.rpc('conta_tem_senha', { perfil: atual.id })
+    const { error } = await servico.auth.admin.updateUserById(atual.id, { email, email_confirm: true })
+    if (error) return erro('Não foi possível trocar o e-mail agora. Tente de novo.', 502)
+    // O gatilho ao_trocar_email leva o e-mail novo para o perfil.
+    let linkEnviado = false
+    if (!temSenha) {
+      const publico = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, sessaoDesligada)
+      const { error: erroLink } = await publico.auth.resetPasswordForEmail(email, { redirectTo: String(corpo.retorno ?? '') || undefined })
+      linkEnviado = !erroLink
+    }
+    await registrar(user.id, ficha.id, email, 'email_trocado')
+    return responder({ situacao: 'email_trocado', linkEnviado })
   }
 
   if (acao === 'remover') {

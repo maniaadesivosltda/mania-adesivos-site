@@ -694,6 +694,22 @@ export async function definirSenhaAdmin({ funcionario, senha }) {
   })
   return { situacao: 'senha_admin_definida' }
 }
+export async function trocarEmailFuncionario({ funcionario, email }) {
+  const eu = exigirAdminId()
+  const emailLimpo = String(email ?? '').trim().toLowerCase()
+  if (!emailValido(emailLimpo)) throw new Error('Digite um e-mail válido.')
+  await espera()
+  alterar((dados) => {
+    const perfil = fichaComAcesso(dados, funcionario)
+    if (!perfil) throw new Error('Esta ficha ainda não tem acesso. Envie o convite primeiro.')
+    if (perfil.papel === 'admin') throw new Error('O e-mail de outro administrador não pode ser trocado por aqui.')
+    if (perfil.email === emailLimpo) throw new Error('Este já é o e-mail da conta.')
+    if (dados.perfis.some((p) => p.email === emailLimpo)) throw new Error('Este e-mail já tem uma conta na Mania. Use outro.')
+    perfil.email = emailLimpo
+    registroDe(dados).push({ id: novoId(), feito_por: eu, funcionario_id: funcionario, email: emailLimpo, acao: 'email_trocado', criado_em: agora() })
+  })
+  return { situacao: 'email_trocado', linkEnviado: false }
+}
 export async function removerAcesso({ funcionario }) {
   const eu = exigirAdminId()
   await espera()
