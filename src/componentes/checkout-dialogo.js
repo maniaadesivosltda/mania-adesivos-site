@@ -9,7 +9,8 @@ import { bancoConfigurado } from '../servicos/supabase.js'
 import { mensagemDeErro } from '../utils/erros.js'
 import { abrirDialogo } from './dialogos.js'
 
-export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo }) {
+/** obterCliente: devolve { nome, telefone, endereco } de quem está logado (ou null), para preencher o formulário. */
+export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, obterCliente = async () => null }) {
   const form = porId('formCheckout')
   const botao = porId('botaoConfirmarPedido')
 
@@ -26,6 +27,10 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo }) 
     let todosEnviados = true
     const resultado = []
     for (const item of itens) {
+      if (item.caminho) { // já enviado antes (ex.: PDF do editor)
+        resultado.push(item)
+        continue
+      }
       const arquivo = item.arquivo ? obterArquivo(item.arquivo) : null
       if (item.arquivo && !arquivo) todosEnviados = false
       resultado.push({ ...item, caminho: arquivo ? await enviarArquivo(arquivo) : null })
@@ -46,6 +51,7 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo }) 
     porId('erroCheckout').textContent = ''
     botao.disabled = true
     const dados = Object.fromEntries(new FormData(form))
+    if (dados.entrega !== 'entrega') dados.endereco = '' // retirada: o endereço preenchido da conta não vai para o pedido
     const itens = carrinho.itens().map((i) => ({ ...i, nome: buscarProduto(i.produtoId).nome }))
     let numero = null
     let subtotal = carrinho.subtotal()
@@ -72,6 +78,14 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo }) 
     mostrarSucesso({ numero, texto })
   })
 
+  async function preencherCliente() {
+    const cliente = await obterCliente().catch(() => null)
+    if (!cliente) return
+    if (!form.nome.value) form.nome.value = cliente.nome ?? ''
+    if (!form.telefone.value) form.telefone.value = cliente.telefone ?? ''
+    if (!form.endereco.value) form.endereco.value = cliente.endereco ?? ''
+  }
+
   porId('voltarCarrinho').addEventListener('click', () => porId('dialogoCheckout').close())
 
   return {
@@ -83,6 +97,7 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo }) 
       porId('sucessoCheckout').classList.add('oculto')
       atualizar()
       abrirDialogo('dialogoCheckout')
+      preencherCliente()
     },
   }
 }

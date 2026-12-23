@@ -1,0 +1,68 @@
+/* Página do editor "Crie sua arte" (/criar-arte/). */
+.pagina-editor { height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: #e9e9ec; }
+
+.topo-editor { display: flex; align-items: center; gap: var(--espaco-4); padding: 8px var(--espaco-4); background: var(--cor-grafite); color: #fff; }
+.topo-editor .logo { height: 44px; width: auto; }
+.nome-arte { flex: 1; max-width: 360px; }
+.nome-arte input { width: 100%; min-height: 38px; padding: 0 12px; border: 1px solid #ffffff2e; border-radius: var(--raio-pequeno); background: #ffffff12; color: #fff; font-weight: 600; }
+.nome-arte input:focus { outline: none; border-color: #fff; }
+.acoes-topo-editor { display: flex; gap: var(--espaco-2); margin-left: auto; }
+.acoes-topo-editor .btn { min-height: 38px; padding: 0 14px; }
+
+.editor { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px minmax(0, 1fr) 280px; }
+.painel-editor { overflow-y: auto; padding: var(--espaco-4); background: #fff; border-right: 1px solid var(--cor-linha); }
+.painel-direito { border-right: 0; border-left: 1px solid var(--cor-linha); display: flex; flex-direction: column; gap: var(--espaco-4); }
+.painel-editor section + section { margin-top: var(--espaco-5); }
+.painel-direito section + section { margin-top: 0; }
+.painel-editor h2 { margin-bottom: var(--espaco-3); font-size: 15px; letter-spacing: .02em; }
+.painel-editor .campo { margin-bottom: var(--espaco-3); }
+.painel-editor .campo select, .painel-editor .campo input { min-height: 40px; }
+
+.ferramentas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-2); margin-bottom: var(--espaco-2); }
+.ferramentas button, .botao-arquivo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: var(--espaco-3) var(--espaco-2); border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color var(--transicao), background var(--transicao); }
+.ferramentas button:hover, .botao-arquivo:hover { border-color: var(--cor-vermelho); background: var(--cor-vermelho-suave); }
+.botao-arquivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.botao-arquivo:focus-within { outline: 3px solid var(--cor-foco); }
+
+.paleta { display: flex; flex-wrap: wrap; gap: 6px; }
+.paleta button, .cor-livre { width: 28px; height: 28px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--cor); box-shadow: 0 0 0 1px #c7c9ce; cursor: pointer; }
+.paleta button:hover { transform: scale(1.1); }
+.cor-livre { position: relative; overflow: hidden; background: conic-gradient(#e3111b, #f4b400, #25d366, #2a7de1, #7b3fe4, #e3111b); }
+.cor-livre input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.botoes-acao { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: var(--espaco-3); }
+.botoes-acao button { display: flex; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: #fff; font-size: 12px; font-weight: 600; }
+.botoes-acao button:hover { background: var(--cor-fundo); }
+.botoes-acao .perigo { color: var(--cor-erro); }
+#desfazer[disabled] { opacity: .5; cursor: default; }
+
+.moldura-editor { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden;
+  background-image: radial-gradient(#c9cbd0 1px, transparent 1px); background-size: 18px 18px; }
+.moldura-editor .canvas-container { box-shadow: var(--sombra-2); }
+.legenda-guias { position: absolute; left: var(--espaco-3); bottom: var(--espaco-3); display: flex; gap: var(--espaco-3); font-size: 11px; color: var(--cor-texto-suave); }
+.legenda-guias span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda-guias span::before { content: ""; width: 18px; border-top: 2px dashed; }
+.guia-corte::before { color: #e3111b; }
+.guia-seguranca::before { color: #2a7de1; }
+
+.resumo-editor { margin-top: auto !important; padding-top: var(--espaco-4); border-top: 1px solid var(--cor-linha); }
+.valores { display: grid; gap: 6px; margin: 0 0 var(--espaco-3); font-size: 13px; }
+.valores div { display: flex; justify-content: space-between; gap: var(--espaco-2); }
+.valores dd { margin: 0; font-weight: 600; text-align: right; }
+.valores .total { padding-top: 8px; border-top: 1px solid var(--cor-linha); font-size: 16px; }
+.valores .total dd { font: 800 22px/1 var(--fonte-titulo); }
+.resumo-editor .texto-pequeno { margin-bottom: var(--espaco-3); }
+
+@media (max-width: 1000px) {
+  .pagina-editor { height: auto; overflow: auto; }
+  .editor { grid-template-columns: 1fr; }
+  .moldura-editor { order: -1; height: 62vh; }
+  .painel-editor { border: 0; border-top: 1px solid var(--cor-linha); }
+  .acoes-topo-editor .btn span { display: none; }
+}
+@media (max-width: 560px) {
+  .topo-editor { flex-wrap: wrap; gap: var(--espaco-2); }
+  .topo-editor .logo { height: 36px; }
+  .nome-arte { order: 3; flex-basis: 100%; max-width: none; }
+  .legenda-guias { display: none; }
+}

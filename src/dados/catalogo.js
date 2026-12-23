@@ -81,7 +81,17 @@ export const produtos = [
 ]
 
 /** Opções de arte no pedido. */
-export const opcoesArte = ['Tenho arte pronta (PDF vetorial)', 'Enviarei depois', 'Preciso de criação da arte']
+/**
+ * Origem da arte de cada item. "taxa" é cobrada uma vez por item do pedido (não por unidade).
+ * Arte feita no editor do site: o cliente paga só o material e a taxa da plataforma (DEMONSTRATIVA).
+ * "soEditor": opção que só o editor usa (não aparece na janela do produto).
+ */
+export const opcoesArte = [
+  { nome: 'Tenho arte pronta (PDF vetorial)', taxa: 0 },
+  { nome: 'Enviarei depois', taxa: 0 },
+  { nome: 'Preciso de criação da arte', taxa: 0, observacao: 'valor da criação combinado com a equipe' },
+  { nome: 'Criei no editor do site', taxa: 5, soEditor: true, observacao: 'taxa da plataforma' },
+]
 
 /** Serviços sob medida: sempre por orçamento. */
 export const servicos = [

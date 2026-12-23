@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crie sua arte | Mania Adesivos</title>
+  <meta name="description" content="Monte a arte do seu adesivo, placa ou banner no site da Mania Adesivos e pague só o material e a taxa da plataforma.">
+  <meta name="theme-color" content="#292a2d">
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <script type="module" src="/src/paginas/criar-arte.js"></script>
+</head>
+<body class="pagina-editor">
+  <header class="topo-editor">
+    <a class="marca" href="../" aria-label="Mania Adesivos — voltar para a loja"><img class="logo" src="/img/marca/logo.webp" alt="Mania Adesivos" width="640" height="396"></a>
+    <label class="nome-arte"><span class="so-leitor">Nome da arte</span><input id="nomeArte" value="Minha arte" maxlength="60"></label>
+    <div class="acoes-topo-editor">
+      <a class="btn btn-contorno" id="linhaConta" href="../entrar/"><svg class="icone icone-p" aria-hidden="true"><use href="#i-user"></use></svg><span>Entrar</span></a>
+      <button type="button" class="btn btn-contorno" id="salvarArte"><svg class="icone icone-p" aria-hidden="true"><use href="#i-check"></use></svg>Salvar</button>
+      <button type="button" class="btn btn-contorno" id="baixarPdf"><svg class="icone icone-p" aria-hidden="true"><use href="#i-download"></use></svg>PDF</button>
+    </div>
+  </header>
+
+  <div class="editor">
+    <aside class="painel-editor painel-esquerdo" aria-label="Formato e ferramentas">
+      <section>
+        <h2>1. Formato</h2>
+        <label class="campo">Produto<select id="produtoArte"></select></label>
+        <label class="campo">Tamanho<select id="tamanhoArte"></select></label>
+        <label class="campo">Material<select id="acabamentoArte"></select></label>
+      </section>
+      <section>
+        <h2>2. Adicione</h2>
+        <div class="ferramentas">
+          <button type="button" data-ferramenta="texto"><svg class="icone" aria-hidden="true"><use href="#i-type"></use></svg>Texto</button>
+          <button type="button" data-ferramenta="retangulo"><svg class="icone" aria-hidden="true"><use href="#i-square"></use></svg>Retângulo</button>
+          <button type="button" data-ferramenta="circulo"><svg class="icone" aria-hidden="true"><use href="#i-circle"></use></svg>Círculo</button>
+          <label class="botao-arquivo"><svg class="icone" aria-hidden="true"><use href="#i-image"></use></svg>Imagem<input type="file" id="imagemArte" accept=".svg,.png,.jpg,.jpeg,.webp"></label>
+        </div>
+        <p class="texto-pequeno texto-suave">Logos em SVG continuam vetoriais. Fotos devem ter boa resolução.</p>
+      </section>
+      <section>
+        <h2>Fundo</h2>
+        <div class="paleta" id="paletaFundo"></div>
+      </section>
+    </aside>
+
+    <main class="moldura-editor" id="molduraEditor">
+      <canvas id="telaArte" aria-label="Área de criação da arte"></canvas>
+      <div class="legenda-guias" aria-hidden="true"><span class="guia-corte">Linha de corte</span><span class="guia-seguranca">Margem de segurança</span></div>
+    </main>
+
+    <aside class="painel-editor painel-direito" aria-label="Propriedades e pedido">
+      <section id="propriedades">
+        <h2>Selecionado</h2>
+        <p class="texto-suave texto-pequeno" id="semSelecao">Clique em um elemento da arte para editar.</p>
+        <div id="controlesSelecao" class="oculto">
+          <div class="campo"><span>Cor</span><div class="paleta" id="paletaObjeto"></div></div>
+          <div id="controlesTexto" class="oculto">
+            <label class="campo">Fonte<select id="fonteTexto"></select></label>
+            <label class="caixa"><input type="checkbox" id="negritoTexto"><span>Negrito</span></label>
+          </div>
+          <div class="botoes-acao">
+            <button type="button" data-acao="centralizar"><svg class="icone icone-p" aria-hidden="true"><use href="#i-plus"></use></svg>Centralizar</button>
+            <button type="button" data-acao="duplicar"><svg class="icone icone-p" aria-hidden="true"><use href="#i-copy"></use></svg>Duplicar</button>
+            <button type="button" data-acao="frente"><svg class="icone icone-p" aria-hidden="true"><use href="#i-bring-to-front"></use></svg>Para frente</button>
+            <button type="button" data-acao="tras"><svg class="icone icone-p" aria-hidden="true"><use href="#i-send-to-back"></use></svg>Para trás</button>
+            <button type="button" data-acao="excluir" class="perigo"><svg class="icone icone-p" aria-hidden="true"><use href="#i-trash-2"></use></svg>Excluir</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-claro btn-largo" id="desfazer"><svg class="icone icone-p" aria-hidden="true"><use href="#i-undo-2"></use></svg>Desfazer</button>
+      </section>
+      <section class="resumo-editor">
+        <h2>3. Pedido</h2>
+        <label class="campo">Quantidade<input type="number" id="quantidadeArte" min="1" max="100" value="1" inputmode="numeric"></label>
+        <dl class="valores">
+          <div><dt>Material</dt><dd id="valorMaterial"></dd></div>
+          <div><dt>Taxa da plataforma</dt><dd id="valorTaxa"></dd></div>
+          <div class="total"><dt>Total</dt><dd id="valorTotal"></dd></div>
+        </dl>
+        <p class="texto-pequeno texto-suave">Sem custo de criação: você monta a arte e paga só o material e a taxa. Valores demonstrativos.</p>
+        <button type="button" class="btn btn-largo" id="adicionarCarrinho"><svg class="icone" aria-hidden="true"><use href="#i-shopping-cart"></use></svg>Adicionar ao carrinho</button>
+      </section>
+    </aside>
+  </div>
+  <div class="aviso-flutuante oculto" id="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>

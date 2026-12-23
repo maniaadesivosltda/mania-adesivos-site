@@ -2,10 +2,11 @@
 import { porId, escaparHtml } from '../utils/html.js'
 import { urlPublica } from '../utils/caminhos.js'
 import { dinheiro } from '../utils/formato.js'
-import { precoUnitario, quantidadeValida } from '../servicos/precos.js'
+import { precoUnitario, quantidadeValida, taxaArte } from '../servicos/precos.js'
 import { validarArquivoArte } from '../servicos/arquivos.js'
 import { arquivoArte } from '../config/loja.js'
 import { opcoesArte, orientacoesArte } from '../dados/catalogo.js'
+import { medidasDoTamanho } from '../editor/medidas.js'
 import { abrirDialogo } from './dialogos.js'
 import { icone } from './icones.js'
 
@@ -13,12 +14,12 @@ export function criarDialogoProduto({ buscarProduto, nomeCategoria, aoAdicionar 
   const form = porId('formProduto')
   let produto = null
 
-  form.arte.innerHTML = opcoesArte.map((o) => `<option>${escaparHtml(o)}</option>`).join('')
+  form.arte.innerHTML = opcoesArte.filter((o) => !o.soEditor).map((o) => `<option>${escaparHtml(o.nome)}</option>`).join('')
   form.arquivo.accept = arquivoArte.extensoes
   porId('orientacoesArte').innerHTML = orientacoesArte.map((o) => `<li>${escaparHtml(o)}</li>`).join('')
   porId('dicaArquivoProduto').textContent = `PDF vetorial é o padrão da gráfica. Até ${arquivoArte.tamanhoMaximoMB} MB.`
 
-  const total = () => precoUnitario(produto, Number(form.tamanho.value), Number(form.acabamento.value)) * quantidadeValida(form.quantidade.value)
+  const total = () => precoUnitario(produto, Number(form.tamanho.value), Number(form.acabamento.value)) * quantidadeValida(form.quantidade.value) + taxaArte(form.arte.value)
   const atualizarTotal = () => { if (produto) porId('totalProduto').textContent = dinheiro(total()) }
   form.addEventListener('input', atualizarTotal)
 
@@ -60,6 +61,8 @@ export function criarDialogoProduto({ buscarProduto, nomeCategoria, aoAdicionar 
       form.tamanho.innerHTML = opcoes(produto.tamanhos)
       form.acabamento.innerHTML = opcoes(produto.acabamentos)
       form.quantidade.value = 1
+      porId('linkCriarArte').href = `${import.meta.env.BASE_URL}criar-arte/?produto=${encodeURIComponent(produto.id)}`
+      porId('linkCriarArte').classList.toggle('oculto', !produto.tamanhos.some((t) => medidasDoTamanho(t.nome)))
       atualizarTotal()
       abrirDialogo('dialogoProduto')
     },

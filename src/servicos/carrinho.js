@@ -1,10 +1,13 @@
 // Estado do carrinho, salvo no navegador (localStorage).
 // O preço é sempre recalculado a partir do catálogo: o valor guardado no navegador não é confiável.
-import { precoUnitario, quantidadeValida } from './precos.js'
+import { precoUnitario, quantidadeValida, taxaArte, totalItem } from './precos.js'
+
+// Arquivo já enviado ao armazenamento (ex.: PDF do editor): entrada/<uuid>/<nome>.
+const CAMINHO_VALIDO = /^entrada\/[0-9a-f-]{36}\/[^/]{1,120}$/
 
 const mesmoItem = (a, b) =>
   a.produtoId === b.produtoId && a.tamanho === b.tamanho && a.acabamento === b.acabamento &&
-  a.arte === b.arte && a.arquivo === b.arquivo
+  a.arte === b.arte && a.arquivo === b.arquivo && a.caminho === b.caminho
 
 /**
  * @param {object} opcoes
@@ -29,7 +32,9 @@ export function criarCarrinho({ buscarProduto, armazenamento, chave }) {
       acabamento: produto.acabamentos[iAcabamento].nome,
       arte: String(bruto.arte ?? ''),
       arquivo: String(bruto.arquivo ?? ''),
+      caminho: CAMINHO_VALIDO.test(bruto.caminho ?? '') ? bruto.caminho : '',
       precoUnitario: precoUnitario(produto, iTamanho, iAcabamento),
+      taxaArte: taxaArte(bruto.arte),
       quantidade: quantidadeValida(bruto.quantidade),
     }
   }
@@ -57,7 +62,7 @@ export function criarCarrinho({ buscarProduto, armazenamento, chave }) {
   return {
     itens: () => itens.slice(),
     totalItens: () => itens.reduce((n, i) => n + i.quantidade, 0),
-    subtotal: () => Math.round(itens.reduce((s, i) => s + i.precoUnitario * i.quantidade, 0) * 100) / 100,
+    subtotal: () => Math.round(itens.reduce((s, i) => s + totalItem(i), 0) * 100) / 100,
 
     adicionar(bruto) {
       const novo = normalizar(bruto)

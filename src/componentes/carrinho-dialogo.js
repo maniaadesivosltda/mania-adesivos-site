@@ -2,6 +2,7 @@
 import { porId, escaparHtml } from '../utils/html.js'
 import { urlPublica } from '../utils/caminhos.js'
 import { dinheiro } from '../utils/formato.js'
+import { totalItem } from '../servicos/precos.js'
 import { abrirDialogo } from './dialogos.js'
 import { icone } from './icones.js'
 
@@ -28,6 +29,7 @@ export function criarDialogoCarrinho({ carrinho, buscarProduto, aoFinalizar }) {
             <h3>${escaparHtml(produto.nome)}</h3>
             <small>${escaparHtml(item.tamanho)} • ${escaparHtml(item.acabamento)}</small>
             <small>${escaparHtml(item.arte)}${item.arquivo ? ' • ' + escaparHtml(item.arquivo) : ''}</small>
+            ${item.taxaArte ? `<small>Taxa da plataforma: ${dinheiro(item.taxaArte)}</small>` : ''}
             <div class="quantidade">
               <button type="button" data-item="${i}" data-delta="-1" aria-label="Diminuir quantidade">${icone('minus', 'icone icone-p')}</button>
               <b aria-label="Quantidade">${item.quantidade}</b>
@@ -35,7 +37,7 @@ export function criarDialogoCarrinho({ carrinho, buscarProduto, aoFinalizar }) {
             </div>
           </div>
           <div class="preco-item">
-            <b>${dinheiro(item.precoUnitario * item.quantidade)}</b>
+            <b>${dinheiro(totalItem(item))}</b>
             <button type="button" data-remover="${i}">${icone('trash-2', 'icone icone-p')}Remover</button>
           </div>
         </div>`

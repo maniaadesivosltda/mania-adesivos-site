@@ -1,5 +1,6 @@
 // Monta as mensagens e links do WhatsApp (orçamento e pedido).
 import { dinheiro } from '../utils/formato.js'
+import { totalItem } from './precos.js'
 
 export const linkWhatsApp = (numero, texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
 
@@ -34,7 +35,8 @@ export function mensagemPedido({ itens, cliente, subtotal, precosDemonstrativos,
     linhas.push(`${i + 1}. ${item.nome} — ${item.quantidade}x`)
     linhas.push(`   ${item.tamanho} • ${item.acabamento}`)
     linhas.push(`   Arte: ${item.arte}${item.arquivo ? ` • arquivo: ${item.arquivo}` : ''}`)
-    linhas.push(`   ${dinheiro(item.precoUnitario * item.quantidade)}`)
+    if (item.taxaArte) linhas.push(`   Taxa da plataforma: ${dinheiro(item.taxaArte)}`)
+    linhas.push(`   ${dinheiro(totalItem(item))}`)
   })
   linhas.push('', `Subtotal: ${dinheiro(subtotal)}${precosDemonstrativos ? ' (valores a confirmar)' : ''}`)
   linhas.push('', `Nome: ${limpar(cliente.nome)}`, `Telefone: ${limpar(cliente.telefone)}`)
