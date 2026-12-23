@@ -123,7 +123,8 @@ Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.
 | `docs/DECISIONS.md` | Decisões técnicas e propostas em aberto | criado |
 | `docs/CHANGELOG.md` | Histórico de alterações | criado |
 | `docs/CREDITOS.md` | Licenças de terceiros | criado |
-| `docs/EDITOR.md` | Planejamento do editor "Crie sua arte" (estilo Corel) | em discussão |
+| `docs/EDITOR.md` | Editor "Crie sua arte" (estilo Corel): módulos e pendências | criado |
+| `docs/CONTAS-TESTE.md` | Contas fictícias de teste (site publicado e banco local) | criado |
 
 ## Comandos
 
