@@ -79,13 +79,14 @@
 .cartao-contato .linha-info .icone { color: var(--cor-vermelho); margin-top: 2px; }
 .cartao-contato a:not(.btn) { color: var(--cor-texto); font-weight: 600; }
 .cartao-contato a:not(.btn):hover { color: var(--cor-vermelho); }
+.link-horarios { padding: 0; border: 0; background: none; color: var(--cor-vermelho-texto); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .cartao-contato .btn { margin-top: auto; align-self: start; }
-.nota-google { display: flex; align-items: center; gap: var(--espaco-3); }
-.nota-google b { font: 800 44px/1 var(--fonte-titulo); }
 .estrelas { display: flex; color: var(--cor-estrela); }
 .estrelas .icone { width: 20px; height: 20px; fill: currentColor; }
 .estrelas .icone.vazia { fill: none; }
-.marca-instagram { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--gradiente-instagram); color: #fff; }
+.marca-instagram, .marca-whatsapp { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--gradiente-instagram); color: #fff; }
+.marca-whatsapp { background: var(--cor-whatsapp-escuro); }
+.cartao-contato .linha-info .marca-instagram .icone, .cartao-contato .linha-info .marca-whatsapp .icone { color: #fff; margin: 0; }
 
 @media (max-width: 1100px) {
   .categorias { grid-template-columns: repeat(4, 1fr); }
@@ -145,18 +146,31 @@
 .botao-favorito[aria-pressed="true"] .icone { fill: currentColor; }
 
 /* Impressão 3D (leva ao catálogo da Quartzo Studio) */
-.faixa-3d { display: flex; align-items: center; gap: var(--espaco-5); margin-top: var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-grande); background: linear-gradient(120deg, #1d1e21, #34363b); color: #fff; transition: transform var(--transicao), box-shadow var(--transicao); }
+/* Impressão 3D: parceira Quartzo Studio (cores CMYK da marca dela) */
+.faixa-3d { --q-ciano: #00aeef; --q-magenta: #ec008c; --q-amarelo: #ffd200; position: relative; display: grid; grid-template-columns: minmax(220px, 34%) 1fr; margin-top: var(--espaco-5); border: 1px solid var(--cor-linha); border-radius: var(--raio-grande); background: var(--cor-superficie); overflow: hidden; color: var(--cor-texto); transition: transform .3s, box-shadow .3s; }
+.faixa-3d::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, var(--q-ciano) 0 33.3%, var(--q-magenta) 33.3% 66.6%, var(--q-amarelo) 66.6%); }
 .faixa-3d:hover { transform: translateY(-2px); box-shadow: var(--sombra-2); }
-.faixa-3d-icone { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(135deg, #7b3fe4, #2a7de1); }
-.faixa-3d-icone .icone { width: 28px; height: 28px; }
-.faixa-3d-texto { flex: 1; display: grid; gap: 2px; }
-.faixa-3d-texto small { color: #b9a4ff; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.faixa-3d-texto b { font-size: 18px; }
-.faixa-3d-texto span { color: #c9cbd0; font-size: 13px; }
-.faixa-3d .btn { flex: none; }
+.faixa-3d-foto { position: relative; min-height: 220px; }
+.faixa-3d-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.faixa-3d-selo { position: absolute; left: var(--espaco-4); top: var(--espaco-4); padding: 5px 12px; border-radius: 999px; background: #111; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.faixa-3d-conteudo { display: grid; align-content: center; gap: var(--espaco-3); padding: var(--espaco-6) var(--espaco-6) var(--espaco-7); }
+.faixa-3d-marca { justify-self: start; padding: 8px 12px; border-radius: 12px; background: #fff; }
+.faixa-3d-marca img { display: block; width: 170px; height: auto; }
+.faixa-3d h3 { font: 800 italic clamp(22px, 3vw, 30px)/1.1 var(--fonte-titulo); text-transform: uppercase; }
+.faixa-3d p { max-width: 560px; color: var(--cor-texto-suave); }
+.faixa-3d-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3) var(--espaco-5); margin-top: var(--espaco-2); }
+.btn-quartzo { background: #111; color: #fff; box-shadow: inset 0 -3px 0 var(--q-magenta); }
+.btn-quartzo:hover { background: #000; }
+.faixa-3d-mercados { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); }
+.faixa-3d-mercados small { color: var(--cor-texto-suave); font-size: 13px; }
+.faixa-3d-mercados a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid var(--cor-linha); border-radius: 999px; font-size: 14px; font-weight: 600; transition: border-color .2s, transform .2s; }
+.faixa-3d-mercados a:hover { border-color: var(--cor-texto); transform: translateY(-1px); }
+.faixa-3d-mercados img { width: 26px; height: 26px; }
 @media (max-width: 700px) {
-  .faixa-3d { flex-wrap: wrap; }
-  .faixa-3d .btn { width: 100%; justify-content: center; }
+  .faixa-3d { grid-template-columns: 1fr; }
+  .faixa-3d-foto { min-height: 180px; }
+  .faixa-3d-conteudo { padding: var(--espaco-5) var(--espaco-5) var(--espaco-6); }
+  .faixa-3d .btn-quartzo { width: 100%; justify-content: center; }
 }
 
 /* Celular: categorias e serviços viram faixas que deslizam para o lado (evita uma rolagem enorme). */
@@ -192,6 +206,9 @@
 .depoimento { position: relative; display: flex; flex-direction: column; gap: var(--espaco-3); margin: 0; padding: var(--espaco-5); border-radius: var(--raio); background: var(--cor-superficie); border: 1px solid var(--cor-linha); transition: transform .3s cubic-bezier(.2, .8, .3, 1), box-shadow .3s; }
 .depoimento:hover { transform: translateY(-4px); box-shadow: var(--sombra-2); }
 .depoimento::before { content: "“"; position: absolute; right: 18px; top: -6px; font: 800 80px/1 var(--fonte-titulo); color: var(--cor-vermelho-suave); }
+.depoimento.com-foto::before { display: none; }
+.depoimento.com-foto { overflow: hidden; }
+.depoimento-foto { width: calc(100% + 2 * var(--espaco-5)); max-width: none; height: 180px; margin: calc(-1 * var(--espaco-5)) calc(-1 * var(--espaco-5)) 0; object-fit: cover; border-radius: var(--raio) var(--raio) 0 0; }
 .depoimento blockquote { flex: 1; margin: 0; font-size: 15px; line-height: 1.55; }
 .depoimento figcaption { display: flex; align-items: center; gap: var(--espaco-3); }
 .depoimento figcaption small { display: block; font-size: 12px; color: var(--cor-texto-suave); }

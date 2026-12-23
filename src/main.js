@@ -15,7 +15,8 @@ import { porId } from './utils/html.js'
 import { loja, chavesArmazenamento } from './config/loja.js'
 import { carregarCatalogo } from './servicos/catalogo.js'
 import { criarCarrinho } from './servicos/carrinho.js'
-import { linkWhatsApp } from './servicos/whatsapp.js'
+import { linkWhatsApp, mensagemCarrinho, mensagemOrcamentoRapido } from './servicos/whatsapp.js'
+import { configurarEscolhaCanal, escolherCanal } from './componentes/canal-dialogo.js'
 import { inserirIcones } from './componentes/icones.js'
 import { loginDisponivel, sessaoAtual, aoMudarSessao } from './servicos/autenticacao.js'
 import { meuPerfil, meusFavoritos, alternarFavorito, meusEnderecos, enderecoEmTexto } from './servicos/conta.js'
@@ -57,6 +58,7 @@ function configurarLinksWhatsapp() {
   const link = linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vim pelo site.')
   ;['botaoWhatsapp', 'botaoWhatsappContato', 'botaoWhatsappRodape'].forEach((id) => { porId(id).href = link })
   document.querySelectorAll('[data-impressao-3d]').forEach((a) => { a.href = loja.impressao3d.url })
+  document.querySelectorAll('[data-mercado]').forEach((a) => { a.href = loja.impressao3d[a.dataset.mercado] })
 }
 
 function configurarCredito() {
@@ -70,7 +72,7 @@ async function iniciarEquipe() {
   try {
     const equipe = await carregarEquipe()
     desenharEquipe(equipe)
-    const dialogo = criarDialogoDepoimento(equipe)
+    const dialogo = criarDialogoDepoimento()
     porId('botaoDepoimento').addEventListener('click', () => dialogo.abrir())
     desenharDepoimentos(await depoimentosAprovados().catch(() => []), equipe.funcionarios)
   } catch (erro) {
@@ -148,13 +150,26 @@ async function iniciar() {
   desenharPortfolio(portfolio)
 
   // O formulário de orçamento lista os serviços com responsável, para o pedido já cair com a pessoa certa.
-  const servicosOrcamento = areasLocais.filter((a) => a.grupo === 'sob-medida').map((a) => ({ titulo: a.nome }))
-  const orcamento = criarDialogoOrcamento({ servicos: servicosOrcamento.length ? servicosOrcamento : servicos })
+  const servicosOrcamento = areasLocais.filter((a) => a.grupo === 'sob-medida').map((a) => ({ id: a.id, titulo: a.nome }))
+  const orcamento = criarDialogoOrcamento({ servicos: servicosOrcamento })
   iniciarEquipe()
   const checkout = criarDialogoCheckout({
     carrinho, buscarProduto, obterArquivo: (nome) => arquivos.get(nome), obterCliente: () => (logado ? clienteDoCheckout() : null),
   })
-  const dialogoCarrinho = criarDialogoCarrinho({ carrinho, buscarProduto, aoFinalizar: () => comAvisoHorario(() => checkout.abrir()) })
+  // Antes de finalizar ou pedir orçamento: aviso de fora do horário (se for o caso) e escolha entre site e WhatsApp.
+  const finalizar = () => comAvisoHorario(() => escolherCanal({
+    assunto: 'seu pedido',
+    site: () => checkout.abrir(),
+    mensagem: mensagemCarrinho({
+      itens: carrinho.itens().map((i) => ({ ...i, nome: buscarProduto(i.produtoId).nome })),
+      subtotal: carrinho.subtotal(), precosDemonstrativos: loja.precosDemonstrativos,
+    }),
+  }))
+  const pedirOrcamento = (servico) => comAvisoHorario(() => escolherCanal({
+    assunto: 'seu orçamento', site: () => orcamento.abrir(servico), mensagem: mensagemOrcamentoRapido(servico),
+  }))
+  configurarEscolhaCanal()
+  const dialogoCarrinho = criarDialogoCarrinho({ carrinho, buscarProduto, aoFinalizar: () => { if (carrinho.totalItens()) finalizar() } })
   const dialogoProduto = criarDialogoProduto({
     buscarProduto,
     nomeCategoria,
@@ -184,7 +199,7 @@ async function iniciar() {
     e.preventDefault()
     if (alvo.dataset.categoria) { fecharMenu(); vitrine.filtrar(alvo.dataset.categoria) }
     else if (alvo.dataset.produto) dialogoProduto.abrir(alvo.dataset.produto)
-    else comAvisoHorario(() => orcamento.abrir(alvo.dataset.orcamento))
+    else pedirOrcamento(alvo.dataset.orcamento)
   })
 
   // Links de outras páginas: ?produto=<id> abre a personalização; ?carrinho=1 abre o carrinho.

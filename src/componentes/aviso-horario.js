@@ -1,8 +1,9 @@
 // Horário de atendimento na página: selo "Aberto agora / Fechado" no topo e a janela de
 // "fora do horário" antes de finalizar o pedido ou pedir orçamento (uma vez por visita).
-import { porId } from '../utils/html.js'
+import { porId, escaparHtml } from '../utils/html.js'
 import { loja } from '../config/loja.js'
-import { estaAberto, textoVolta } from '../servicos/horario.js'
+import { estaAberto, textoVolta, semanaDeAtendimento } from '../servicos/horario.js'
+import { linkWhatsApp } from '../servicos/whatsapp.js'
 import { icone } from './icones.js'
 import { abrirDialogo } from './dialogos.js'
 
@@ -21,6 +22,23 @@ function desenharStatus() {
 export function iniciarStatusHorario() {
   desenharStatus()
   setInterval(desenharStatus, 60_000)
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-ver-horarios]')) abrirHorarios() })
+}
+
+/** Janela com os horários da semana (hoje em destaque) e a nota de que às vezes a loja fica até mais tarde. */
+function abrirHorarios() {
+  const aberto = estaAberto()
+  porId('statusHorarios').innerHTML = aberto
+    ? '<span class="selo-aberto"><i aria-hidden="true"></i>Aberto agora</span>'
+    : `<span class="selo-fechado">Fechado agora · voltamos ${escaparHtml(textoVolta())}</span>`
+  porId('listaHorarios').innerHTML = semanaDeAtendimento().map((d) => `
+    <li class="${d.hoje ? 'hoje' : ''}${d.faixa ? '' : ' folga'}">
+      <span>${escaparHtml(d.nome.charAt(0).toUpperCase() + d.nome.slice(1))}${d.hoje ? ' <small>hoje</small>' : ''}</span>
+      <b>${d.faixa ? escaparHtml(d.faixa) : 'Fechado'}</b>
+    </li>`).join('')
+  porId('notaHorarios').textContent = loja.notaHorario
+  porId('whatsappHorarios').href = linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vocês estão atendendo agora? Queria passar aí.')
+  abrirDialogo('dialogoHorarios')
 }
 
 let continuar = null

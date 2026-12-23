@@ -8,6 +8,7 @@ import { produtos } from '../dados/catalogo.js'
 import { funcionarios, areas as areasPadrao, responsavelPorServico, responsavelPorCategoria } from '../dados/equipe.js'
 import { precoUnitario, taxaArte, totalItem, quantidadeValida } from './precos.js'
 import { apenasDigitos } from './validacao.js'
+import { blobParaDataUrl } from '../utils/imagem.js'
 
 export const modoDemo = !bancoConfigurado && loja.modoDemonstracao
 
@@ -402,15 +403,16 @@ export async function definirResponsavelArea(areaId, funcionario) {
     area.responsavel = funcionario || null
   })
 }
-export async function enviarDepoimento({ nome, texto, nota, funcionario }) {
+export async function enviarDepoimento({ nome, texto, nota }, foto = null) {
   nome = String(nome ?? '').trim()
   texto = String(texto ?? '').trim()
   if (nome.length < 2 || nome.length > 60) throw new Error('Informe seu nome')
   if (texto.length < 10 || texto.length > 500) throw new Error('Escreva entre 10 e 500 caracteres')
   if (!/^[1-5]$/.test(String(nota))) throw new Error('Escolha uma nota de 1 a 5')
-  if (!funcionarioValido(funcionario)) throw new Error('Funcionário inválido.')
+  // Na demonstração a foto (já reduzida) fica no próprio navegador, como texto.
+  const fotoUrl = foto ? await blobParaDataUrl(foto) : null
   alterar((dados) => {
-    dados.depoimentos.push({ id: novoId(), nome, texto, nota: Number(nota), funcionario: funcionario || null, status: 'pendente', criado_em: agora() })
+    dados.depoimentos.push({ id: novoId(), nome, texto, nota: Number(nota), funcionario: null, fotoUrl, status: 'pendente', criado_em: agora() })
   })
 }
 export async function depoimentosAprovados() {
@@ -428,4 +430,15 @@ export async function moderarDepoimento(id, status) {
     if (!depoimento) throw new Error('Depoimento não encontrado.')
     depoimento.status = status
   })
+}
+
+// ---------- Configurações ----------
+const CONFIGURACOES_DEMO = { pedir_avaliacao_google: true }
+export async function configuracoes() {
+  return { ...CONFIGURACOES_DEMO, ...ler().configuracoes }
+}
+export async function definirConfiguracao(chave, valor) {
+  exigirAdmin('Só o administrador muda as configurações.')
+  if (!(chave in CONFIGURACOES_DEMO) || typeof valor !== typeof CONFIGURACOES_DEMO[chave]) throw new Error('Configuração inválida.')
+  alterar((dados) => { dados.configuracoes = { ...dados.configuracoes, [chave]: valor } })
 }

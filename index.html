@@ -28,7 +28,7 @@
     "url": "https://maniaadesivosltda.github.io/mania-adesivos-site/",
     "image": "https://maniaadesivosltda.github.io/mania-adesivos-site/img/marca/compartilhar.jpg",
     "logo": "https://maniaadesivosltda.github.io/mania-adesivos-site/img/marca/icone-512.png",
-    "telephone": "+55-31-98905-4856",
+    "telephone": "+55-31-97314-3425",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Av. Coronel Benjamim Guimarães, 967",
@@ -85,7 +85,7 @@
         <a href="#sobre">Sobre a Mania</a>
         <a href="#contato">Localização</a>
         <button type="button" class="botao-tema" data-alternar-tema></button>
-        <span class="status-horario" id="statusHorario"><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</span>
+        <button type="button" class="status-horario" id="statusHorario" data-ver-horarios aria-haspopup="dialog"><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</button>
       </nav>
     </div>
   </div>
@@ -231,11 +231,25 @@
           <button type="button" class="btn-texto" data-orcamento="">Pedir orçamento<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></button>
         </div>
         <div class="servicos" id="gradeServicos"></div>
-        <a class="faixa-3d" href="#servicos" data-impressao-3d target="_blank" rel="noopener">
-          <span class="faixa-3d-icone"><svg class="icone" aria-hidden="true"><use href="#i-box"></use></svg></span>
-          <span class="faixa-3d-texto"><small>Impressão 3D</small><b>Peças, miniaturas e presentes em 3D com a Quartzo Studio</b><span>Abre o catálogo de impressão 3D da Quartzo Studio em outra aba.</span></span>
-          <span class="btn btn-claro">Ver na Quartzo<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
-        </a>
+        <div class="faixa-3d">
+          <div class="faixa-3d-foto">
+            <img src="/img/parceiros/quartzo/impressao-3d.webp" alt="Impressora 3D imprimindo uma peça rosa" loading="lazy" width="800" height="800">
+            <span class="faixa-3d-selo">Impressão 3D</span>
+          </div>
+          <div class="faixa-3d-conteudo">
+            <span class="faixa-3d-marca"><img src="/img/parceiros/quartzo/logo.webp" alt="Quartzo Gráfica &amp; Studio" loading="lazy" width="900" height="216"></span>
+            <h3>Peças, miniaturas e presentes em 3D</h3>
+            <p>A Mania não imprime em 3D: quem faz é a nossa parceira Quartzo Studio. Veja o catálogo, personalize e peça direto com eles.</p>
+            <div class="faixa-3d-acoes">
+              <a class="btn btn-quartzo" href="#servicos" data-impressao-3d target="_blank" rel="noopener">Ver catálogo da Quartzo<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+              <span class="faixa-3d-mercados">
+                <small>Também estão no</small>
+                <a href="#servicos" data-mercado="mercadoLivre" target="_blank" rel="noopener"><img src="/img/parceiros/mercado-livre.webp" alt="" width="256" height="256">Mercado Livre</a>
+                <a href="#servicos" data-mercado="shopee" target="_blank" rel="noopener"><img src="/img/parceiros/shopee.webp" alt="" width="256" height="256">Shopee</a>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -297,29 +311,21 @@
             <h3>Visite a gráfica</h3>
             <address style="font-style:normal;display:grid;gap:10px">
               <div class="linha-info"><svg class="icone" aria-hidden="true"><use href="#i-map-pin"></use></svg><span>Av. Coronel Benjamim Guimarães, 967<br>Industrial, Contagem – MG</span></div>
-              <div class="linha-info"><svg class="icone" aria-hidden="true"><use href="#i-clock"></use></svg><span>Segunda a sexta, das 9h às 18h</span></div>
-              <div class="linha-info"><svg class="icone" aria-hidden="true"><use href="#i-phone"></use></svg><a href="tel:+5531989054856">(31) 98905-4856</a></div>
+              <div class="linha-info"><svg class="icone" aria-hidden="true"><use href="#i-clock"></use></svg><span>Segunda a sexta, das 9h às 18h<br><button type="button" class="link-horarios" data-ver-horarios aria-haspopup="dialog">Ver horários</button></span></div>
+              <div class="linha-info"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg><span><a href="https://wa.me/5531973143425?text=Ol%C3%A1%2C%20Mania%20Adesivos!%20Vim%20pelo%20site." target="_blank" rel="noopener">(31) 97314-3425</a> <small class="texto-suave">loja</small><br><a href="https://wa.me/5531989054856?text=Ol%C3%A1%2C%20Neia!%20Vim%20pelo%20site%20da%20Mania%20Adesivos." target="_blank" rel="noopener">(31) 98905-4856</a> <small class="texto-suave">(Neia)</small></span></div>
             </address>
             <a class="btn btn-escuro" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Mania+Adesivos+Contagem&amp;query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4"><svg class="icone" aria-hidden="true"><use href="#i-googlemaps"></use></svg>Como chegar</a>
           </div>
           <div class="cartao-contato">
-            <h3><span class="so-leitor">Avaliações no </span><svg class="icone icone-g" aria-hidden="true" style="display:inline;vertical-align:-4px"><use href="#i-google-cor"></use></svg> Avaliações</h3>
-            <div class="nota-google">
-              <b>4,3</b>
-              <div>
-                <div class="estrelas" role="img" aria-label="4,3 de 5 estrelas">
-                  <svg class="icone" aria-hidden="true"><use href="#i-star"></use></svg><svg class="icone" aria-hidden="true"><use href="#i-star"></use></svg><svg class="icone" aria-hidden="true"><use href="#i-star"></use></svg><svg class="icone" aria-hidden="true"><use href="#i-star"></use></svg><svg class="icone vazia" aria-hidden="true"><use href="#i-star"></use></svg>
-                </div>
-                <span class="texto-suave texto-pequeno">12 avaliações no Google</span>
-              </div>
-            </div>
-            <p class="texto-suave">Veja o que os clientes dizem sobre a Mania.</p>
-            <a class="btn btn-claro" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Mania+Adesivos+Contagem&amp;query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4">Ver avaliações<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+            <h3>Acompanhe nossos trabalhos</h3>
+            <div class="linha-info"><span class="marca-instagram"><svg class="icone icone-g" aria-hidden="true"><use href="#i-instagram"></use></svg></span><span>Projetos novos, bastidores e instalações no <a href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener">@maniaadesivos</a></span></div>
+            <p class="texto-suave">Veja envelopamentos, fachadas e adesivos prontos antes de pedir o seu.</p>
+            <a class="btn btn-instagram" href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-instagram"></use></svg>Seguir no Instagram</a>
           </div>
           <div class="cartao-contato">
-            <h3>Redes e WhatsApp</h3>
-            <div class="linha-info"><span class="marca-instagram"><svg class="icone icone-g" aria-hidden="true"><use href="#i-instagram"></use></svg></span><span>Acompanhe nossos trabalhos no <a href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener">@maniaadesivos</a></span></div>
-            <p class="texto-suave">Prefere conversar? Chame a equipe no WhatsApp e envie sua arte por lá.</p>
+            <h3>Atendimento no WhatsApp</h3>
+            <div class="linha-info"><span class="marca-whatsapp"><svg class="icone icone-g" aria-hidden="true"><use href="#i-whatsapp"></use></svg></span><span>WhatsApp da loja<br><a href="https://wa.me/5531973143425?text=Ol%C3%A1%2C%20Mania%20Adesivos!%20Vim%20pelo%20site." target="_blank" rel="noopener">(31) 97314-3425</a></span></div>
+            <p class="texto-suave">Tire dúvidas, peça orçamento e envie sua arte direto para a equipe.</p>
             <a class="btn btn-whatsapp" id="botaoWhatsappContato" href="#contato" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Chamar no WhatsApp</a>
           </div>
         </div>
@@ -355,8 +361,9 @@
         </div>
         <div>
           <h2>Atendimento</h2>
-          <a href="tel:+5531989054856"><svg class="icone icone-p" aria-hidden="true"><use href="#i-phone"></use></svg>(31) 98905-4856</a>
-          <p><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</p>
+          <a href="https://wa.me/5531973143425?text=Ol%C3%A1%2C%20Mania%20Adesivos!%20Vim%20pelo%20site." target="_blank" rel="noopener"><svg class="icone icone-p" aria-hidden="true"><use href="#i-whatsapp"></use></svg>(31) 97314-3425 · loja</a>
+          <a href="https://wa.me/5531989054856?text=Ol%C3%A1%2C%20Neia!%20Vim%20pelo%20site%20da%20Mania%20Adesivos." target="_blank" rel="noopener"><svg class="icone icone-p" aria-hidden="true"><use href="#i-whatsapp"></use></svg>(31) 98905-4856 · Neia</a>
+          <button type="button" data-ver-horarios aria-haspopup="dialog"><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</button>
           <button type="button" data-orcamento=""><svg class="icone icone-p" aria-hidden="true"><use href="#i-message-circle"></use></svg>Solicitar orçamento</button>
         </div>
       </div>
@@ -462,6 +469,11 @@
         <p class="nota-horario" id="foraHorarioPedido"></p>
         <p id="textoSucessoCheckout">Envie a mensagem no WhatsApp para a equipe confirmar valores, prazo e pagamento.</p>
         <a class="btn btn-whatsapp btn-largo" id="linkWhatsappPedido" href="#" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Enviar pelo WhatsApp</a>
+        <a class="convite-google oculto" id="conviteGoogle" target="_blank" rel="noopener" href="#">
+          <svg class="icone icone-g" aria-hidden="true"><use href="#i-google-cor"></use></svg>
+          <span><b>Gostou do atendimento?</b>Deixe seu feedback no Google. Leva um minuto e ajuda muito a Mania.</span>
+          <svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+        </a>
         <button type="button" class="btn btn-claro btn-largo" data-fechar style="margin-top:8px">Voltar à loja</button>
       </div>
     </div>
@@ -475,17 +487,24 @@
     <div class="dialogo-corpo">
       <form id="formOrcamento">
         <div class="estado-erro" id="erroOrcamento" role="alert"></div>
-        <label class="campo">Serviço<select name="servico"></select></label>
-        <div class="linha-2">
-          <label class="campo">Nome<input name="nome" required minlength="2" maxlength="80" placeholder="Seu nome" autocomplete="name"></label>
-          <label class="campo">Medidas / veículo<input name="medidas" maxlength="80" placeholder="Ex.: 100 × 50 cm"></label>
-        </div>
-        <label class="campo">Detalhes<textarea name="detalhes" required minlength="3" maxlength="800" placeholder="Conte o que você precisa…"></textarea></label>
-        <label class="campo campo-arquivo">Referência (opcional)
-          <input name="referencia" type="file">
-          <small id="dicaArquivoOrcamento"></small>
+        <fieldset class="campo-servicos">
+          <legend>Tipo de serviço</legend>
+          <div class="servicos-opcoes" id="opcoesServico"></div>
+        </fieldset>
+        <label class="campo oculto" id="campoOutroServico">Qual serviço?<input name="outroServico" maxlength="60" placeholder="Ex.: adesivo de parede infantil"></label>
+        <label class="campo">Nome<input name="nome" required minlength="2" maxlength="80" placeholder="Seu nome" autocomplete="name"></label>
+        <div id="camposMedidas"></div>
+        <label class="campo">Detalhes<textarea name="detalhes" required minlength="3" maxlength="800" placeholder="Conte o que você precisa: cores, material, prazo…"></textarea></label>
+        <div class="campo">
+          <span>Referência <small class="texto-suave">(opcional)</small></span>
+          <label class="envio-arquivo" id="envioReferencia">
+            <input name="referencia" type="file" class="so-leitor">
+            <span class="envio-arquivo-vazio"><svg class="icone" aria-hidden="true"><use href="#i-upload"></use></svg><span><b>Escolher arquivo</b><small id="dicaArquivoOrcamento"></small></span></span>
+            <span class="envio-arquivo-previa oculto" id="previaReferencia"></span>
+          </label>
+          <button type="button" class="btn-texto oculto" id="tirarReferencia">Remover arquivo</button>
           <span class="erro-campo" id="erroArquivoOrcamento" role="alert"></span>
-        </label>
+        </div>
         <button class="btn btn-largo" type="submit" id="botaoPrepararOrcamento">Continuar<svg class="icone" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
       </form>
       <div class="oculto" id="previaOrcamento">
@@ -506,17 +525,25 @@
     </div>
     <div class="dialogo-corpo">
       <form id="formDepoimento" novalidate>
+        <div class="depoimento-arte" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-message-square-quote"></use></svg></div>
         <fieldset class="campo-nota">
           <legend>Sua nota</legend>
           <div class="nota-estrelas" id="notaEstrelas"></div>
           <span class="erro-campo" id="erroNota" role="alert"></span>
         </fieldset>
-        <div class="linha-2">
-          <label class="campo">Seu nome<input name="nome" required minlength="2" maxlength="60" placeholder="Como quer aparecer" autocomplete="name"></label>
-          <label class="campo">Quem te atendeu<select name="funcionario" id="funcionarioDepoimento"></select></label>
-        </div>
+        <label class="campo">Seu nome<input name="nome" required minlength="2" maxlength="60" placeholder="Como quer aparecer" autocomplete="name"></label>
         <label class="campo">Depoimento<textarea name="texto" required minlength="10" maxlength="500" rows="4" placeholder="O que você achou do atendimento e do resultado?"></textarea>
           <small class="contador-texto" id="contadorDepoimento">0 / 500</small></label>
+        <div class="campo">
+          <span>Foto do trabalho <small class="texto-suave">(opcional)</small></span>
+          <label class="envio-foto" id="envioFotoDepoimento">
+            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="so-leitor">
+            <span class="envio-foto-vazio"><svg class="icone" aria-hidden="true"><use href="#i-image"></use></svg><b>Adicionar foto</b><small>JPG, PNG ou WEBP · até 8 MB</small></span>
+            <img class="envio-foto-previa oculto" alt="Prévia da foto escolhida">
+          </label>
+          <button type="button" class="btn-texto oculto" id="tirarFotoDepoimento">Remover foto</button>
+          <span class="erro-campo" id="erroFotoDepoimento" role="alert"></span>
+        </div>
         <div class="estado-erro oculto" id="erroDepoimento" role="alert"></div>
         <button class="btn btn-largo" type="submit">Enviar para análise<svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></button>
       </form>
@@ -529,6 +556,35 @@
     </div>
   </dialog>
 
+  <dialog id="dialogoCanal" class="dialogo-canal" aria-labelledby="tituloDialogoCanal">
+    <div class="dialogo-topo">
+      <div><h2 id="tituloDialogoCanal">Como prefere ser atendido?</h2><p>Escolha por onde quer seguir com <span id="assuntoCanal">seu pedido</span>.</p></div>
+      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar"><svg class="icone" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="dialogo-corpo canal-opcoes">
+      <button type="button" class="canal-opcao" id="canalSite">
+        <span class="canal-icone"><svg class="icone" aria-hidden="true"><use href="#i-clipboard-list"></use></svg></span>
+        <span><b>Pelo site</b><small>Preencha os detalhes aqui, envie seu arquivo e acompanhe pela sua conta.</small></span>
+        <svg class="icone icone-p" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+      </button>
+      <a class="canal-opcao canal-whatsapp" id="canalWhatsapp" href="#" target="_blank" rel="noopener">
+        <span class="canal-icone"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg></span>
+        <span><b>Pelo WhatsApp</b><small>Converse direto com a equipe da Mania no WhatsApp da loja.</small></span>
+        <svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+      </a>
+    </div>
+  </dialog>
+  <dialog id="dialogoHorarios" class="dialogo-horarios" aria-labelledby="tituloDialogoHorarios">
+    <div class="dialogo-topo">
+      <div><h2 id="tituloDialogoHorarios">Horário de atendimento</h2><p id="statusHorarios"></p></div>
+      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar"><svg class="icone" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="dialogo-corpo">
+      <ul class="lista-horarios" id="listaHorarios"></ul>
+      <p class="nota-horarios"><svg class="icone" aria-hidden="true"><use href="#i-info"></use></svg><span id="notaHorarios"></span></p>
+      <a class="btn btn-whatsapp btn-largo" id="whatsappHorarios" href="#" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Confirmar pelo WhatsApp</a>
+    </div>
+  </dialog>
   <dialog id="dialogoHorario" class="dialogo-horario" aria-labelledby="tituloDialogoHorario">
     <div class="horario-arte" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-moon"></use></svg></div>
     <div class="dialogo-corpo">

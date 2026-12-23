@@ -8,6 +8,7 @@ import { registrarPedido, enviarArquivo, registroDisponivel } from '../servicos/
 import { mensagemDeErro } from '../utils/erros.js'
 import { abrirDialogo } from './dialogos.js'
 import { fraseForaDoHorario } from './aviso-horario.js'
+import { lerConfiguracoes } from '../servicos/configuracoes.js'
 
 /** obterCliente: devolve { nome, telefone, endereco } de quem está logado (ou null), para preencher o formulário. */
 export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, obterCliente = async () => null }) {
@@ -45,6 +46,17 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, ob
     porId('numeroPedido').textContent = numero ? `Pedido nº ${numero}` : ''
     porId('linkWhatsappPedido').href = linkWhatsApp(loja.whatsapp, texto)
     porId('foraHorarioPedido').textContent = fraseForaDoHorario()
+    mostrarConviteGoogle()
+  }
+
+  // Convite discreto para avaliar no Google, sem mostrar a nota da loja (o painel liga e desliga).
+  async function mostrarConviteGoogle() {
+    const convite = porId('conviteGoogle')
+    convite.classList.add('oculto')
+    const { pedir_avaliacao_google: pedir } = await lerConfiguracoes().catch(() => ({}))
+    if (!pedir || !loja.avaliarGoogle) return
+    convite.href = loja.avaliarGoogle
+    convite.classList.remove('oculto')
   }
 
   form.addEventListener('submit', async (e) => {

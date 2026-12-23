@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { precoUnitario, quantidadeValida } from '../src/servicos/precos.js'
 import { filtrarProdutos } from '../src/servicos/catalogo.js'
 import { criarCarrinho } from '../src/servicos/carrinho.js'
-import { mensagemOrcamento, mensagemPedido, linkWhatsApp } from '../src/servicos/whatsapp.js'
+import { mensagemOrcamento, mensagemPedido, mensagemCarrinho, linkWhatsApp } from '../src/servicos/whatsapp.js'
+import { textoDasMedidas } from '../src/servicos/orcamento.js'
 import { validarArquivoArte } from '../src/servicos/arquivos.js'
 import { produtos } from '../src/dados/catalogo.js'
 import { nomeArquivoSeguro } from '../src/servicos/pedidos.js'
@@ -79,7 +80,7 @@ test('carrinho ignora dados adulterados no navegador', () => {
 test('mensagens do WhatsApp', () => {
   const orc = mensagemOrcamento({ nome: ' Ana ', servico: 'Toldos', medidas: '', detalhes: 'azul' })
   assert.match(orc, /Nome: Ana\n/)
-  assert.match(orc, /Medidas \/ veículo: A definir/)
+  assert.match(orc, /Medidas: A definir/)
   const ped = mensagemPedido({
     itens: [{ nome: 'Banner', tamanho: 'P', acabamento: 'Lona', arte: 'pronta', arquivo: 'arte.pdf', quantidade: 2, precoUnitario: 10 }],
     cliente: { nome: 'Ana', telefone: '31 9999', entrega: 'entrega', endereco: 'Rua A' },
@@ -122,4 +123,29 @@ test('validação do arquivo de arte', () => {
   assert.equal(validarArquivoArte({ size: 10, type: 'application/pdf' }, regras), null)
   assert.match(validarArquivoArte({ size: 2 * 1024 * 1024, type: 'application/pdf' }, regras), /1 MB/)
   assert.match(validarArquivoArte({ size: 10, type: 'application/zip' }, regras), /Formato/)
+})
+
+test('medidas do orçamento viram texto por parte', () => {
+  const texto = textoDasMedidas({
+    extra: { rotulo: 'Veículo', valor: ' Fiorino 2020 ' },
+    partes: [
+      { nome: 'Frente / capô', marcada: true, largura: '180', altura: '90cm' },
+      { nome: 'Traseira', marcada: true, largura: '', altura: '' },
+      { nome: 'Teto', marcada: false, largura: '100', altura: '100' },
+    ],
+  })
+  assert.equal(texto, 'Veículo: Fiorino 2020; Frente / capô: 180 × 90 cm; Traseira: a medir')
+  assert.equal(textoDasMedidas({ quantidade: 'outra' }), 'Quantidade: a combinar')
+  assert.equal(textoDasMedidas({}), '')
+})
+
+test('carrinho pelo WhatsApp lista os itens sem pedir dados do cliente', () => {
+  const msg = mensagemCarrinho({
+    itens: [{ nome: 'Adesivo', quantidade: 2, tamanho: '5 × 5 cm', acabamento: 'Brilho', arte: 'Tenho arte', arquivo: 'arte.pdf', precoUnitario: 10 }],
+    subtotal: 20, precosDemonstrativos: true,
+  })
+  assert.match(msg, /pelo WhatsApp/)
+  assert.match(msg, /1\. Adesivo — 2x/)
+  assert.match(msg, /valores a confirmar/)
+  assert.match(msg, /Vou enviar os arquivos/)
 })

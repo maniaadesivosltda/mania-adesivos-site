@@ -15,6 +15,7 @@ import { dinheiro, plural } from '../utils/formato.js'
 import { inserirIcones, icone } from '../componentes/icones.js'
 import { mostrarAviso } from '../componentes/aviso.js'
 import { linkWhatsApp } from '../servicos/whatsapp.js'
+import { lerConfiguracoes, definirConfiguracao } from '../servicos/configuracoes.js'
 import { urlPublica } from '../utils/caminhos.js'
 import { estaAberto } from '../servicos/horario.js'
 import { carregarEquipe, STATUS_DEPOIMENTO } from '../servicos/equipe.js'
@@ -40,7 +41,7 @@ const FILTROS_DEPOIMENTO = { pendente: 'Em análise', aprovado: 'Aprovados', rec
 const ORCAMENTO_ABERTO = ['novo', 'respondido']
 
 const estado = {
-  pedidos: [], orcamentos: [], clientes: [], funcionarios: [], areas: [], depoimentos: [],
+  pedidos: [], orcamentos: [], clientes: [], funcionarios: [], areas: [], depoimentos: [], configuracoes: {},
   filtroPedidos: 'abertos', filtroOrcamentos: 'todos', filtroDepoimentos: 'pendente', filtroResponsavel: 'todos',
   busca: '', aberto: null,
   eu: null, // ficha de funcionário de quem está logado
@@ -181,10 +182,10 @@ function chips(filtros, atual, contar, nome) {
 
 // ---------- Dados ----------
 async function carregar() {
-  const [pedidos, orcamentos, clientes, equipe, depoimentos] = await Promise.all([
-    todosPedidos(), todosOrcamentos(), todosClientes(), carregarEquipe(), todosDepoimentos(),
+  const [pedidos, orcamentos, clientes, equipe, depoimentos, configuracoes] = await Promise.all([
+    todosPedidos(), todosOrcamentos(), todosClientes(), carregarEquipe(), todosDepoimentos(), lerConfiguracoes(),
   ])
-  Object.assign(estado, { pedidos, orcamentos, clientes, depoimentos, funcionarios: equipe.funcionarios, areas: equipe.areas })
+  Object.assign(estado, { pedidos, orcamentos, clientes, depoimentos, configuracoes, funcionarios: equipe.funcionarios, areas: equipe.areas })
   const meus = (lista) => lista.filter((x) => x.responsavel === estado.eu && x.status === 'novo').length
   const contadores = {
     contadorPedidos: pedidos.filter((x) => x.status === 'novo').length,
@@ -479,7 +480,13 @@ function secaoDepoimentos() {
     d.status !== 'recusado' && `<button type="button" class="btn btn-claro" data-moderar="recusado" data-id="${escaparHtml(d.id)}">Recusar</button>`,
     d.status !== 'pendente' && `<button type="button" class="btn-texto" data-moderar="pendente" data-id="${escaparHtml(d.id)}">Voltar para análise</button>`,
   ].filter(Boolean).join('')
-  conteudo.innerHTML = chips(FILTROS_DEPOIMENTO, estado.filtroDepoimentos, (f) => buscados.filter(filtraDepoimento(f)).length, 'filtro-depoimento') + `
+  const pedirGoogle = estado.configuracoes.pedir_avaliacao_google !== false
+  conteudo.innerHTML = `
+    <label class="admin-opcao">
+      <span class="admin-opcao-icone">${icone('google-cor')}</span>
+      <span><b>Convidar para avaliar no Google</b><small>Depois de finalizar o pedido, o cliente vê "Gostou? Avalie a Mania no Google". Não mostra a nota da loja.</small></span>
+      <input type="checkbox" role="switch" class="interruptor" data-configuracao="pedir_avaliacao_google" ${pedirGoogle ? 'checked' : ''}>
+    </label>` + chips(FILTROS_DEPOIMENTO, estado.filtroDepoimentos, (f) => buscados.filter(filtraDepoimento(f)).length, 'filtro-depoimento') + `
     <p class="admin-resumo">Depoimentos enviados pelo site. Só os aprovados aparecem na página inicial.</p>` + (visiveis.length ? `
     <div class="admin-depoimentos">${visiveis.map((d) => {
       const f = funcionario(d.funcionario)
@@ -487,6 +494,7 @@ function secaoDepoimentos() {
       <article class="admin-depoimento depoimento-${escaparHtml(d.status)}">
         <header>${estrelas(d.nota)}${etiqueta(d.status, STATUS_DEPOIMENTO)}</header>
         <blockquote>${escaparHtml(d.texto)}</blockquote>
+        ${d.fotoUrl ? `<a class="admin-depoimento-foto" href="${escaparHtml(d.fotoUrl)}" target="_blank" rel="noopener"><img src="${escaparHtml(d.fotoUrl)}" alt="Foto enviada por ${escaparHtml(d.nome)}" loading="lazy"></a>` : ''}
         <footer><b>${escaparHtml(d.nome)}</b><small>${dataHora(d.criado_em)}${f ? ` · atendido por ${escaparHtml(f.nome)}` : ''}</small></footer>
         ${estado.admin ? `<div class="admin-depoimento-acoes">${acoes(d)}</div>` : ''}
       </article>`
@@ -570,8 +578,13 @@ function ligarEventos() {
       } else dialogo.close()
     })
     area.addEventListener('change', (e) => {
-      const alvo = e.target.closest('[data-status], [data-encaminhar], [data-area], [data-filtro-responsavel]')
+      const alvo = e.target.closest('[data-status], [data-encaminhar], [data-area], [data-filtro-responsavel], [data-configuracao]')
       if (!alvo) return
+      if (alvo.dataset.configuracao) {
+        salvar(alvo, () => definirConfiguracao(alvo.dataset.configuracao, alvo.checked),
+          alvo.checked ? 'Convite para avaliar no Google ligado' : 'Convite para avaliar no Google desligado')
+        return
+      }
       if (alvo.dataset.filtroResponsavel !== undefined) { estado.filtroResponsavel = alvo.value; desenhar(); return }
       if (alvo.dataset.status) salvar(alvo, () => alterarStatus(alvo.dataset.status, alvo.dataset.id, alvo.value), 'Status atualizado')
       else if (alvo.dataset.encaminhar) {

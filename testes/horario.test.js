@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { estaAberto, proximaAbertura, textoVolta } from '../src/servicos/horario.js'
+import { estaAberto, proximaAbertura, textoVolta, semanaDeAtendimento } from '../src/servicos/horario.js'
 
 const horario = { fuso: 'America/Sao_Paulo', dias: { 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18] } }
 // Horários de Brasília (UTC−3). 23/12/2026 é quarta-feira.
@@ -29,4 +29,13 @@ test('usa o fuso da loja, não o do aparelho', () => {
   // 13h UTC = 10h em Brasília: aberto
   assert.equal(estaAberto(new Date('2026-12-23T13:00:00Z'), horario), true)
   assert.deepEqual(proximaAbertura(new Date('2026-12-23T22:00:00Z'), horario), { emDias: 1, dia: 4, hora: 9 })
+})
+
+test('semana de atendimento começa na segunda e marca o dia de hoje', () => {
+  const semana = semanaDeAtendimento(new Date('2026-12-23T15:00:00Z'), horario) // quarta-feira
+  assert.equal(semana[0].nome, 'segunda-feira')
+  assert.equal(semana[0].faixa, '9h às 18h')
+  assert.equal(semana[6].nome, 'domingo')
+  assert.equal(semana[6].faixa, null)
+  assert.deepEqual(semana.filter((d) => d.hoje).map((d) => d.nome), ['quarta-feira'])
 })

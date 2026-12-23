@@ -41,3 +41,12 @@ export function textoVolta(data = new Date(), horario = loja.horarioAtendimento)
   const quando = volta.emDias === 0 ? 'hoje' : volta.emDias === 1 ? `amanhã (${NOMES_DIA[volta.dia]})` : NOMES_DIA[volta.dia]
   return `${quando} às ${textoHora(volta.hora)}`
 }
+
+/** Semana para a janela de horários, de segunda a domingo: [{ dia, nome, faixa: "9h às 18h" | null, hoje }]. */
+export function semanaDeAtendimento(data = new Date(), horario = loja.horarioAtendimento) {
+  const hoje = agoraNaLoja(data, horario.fuso).dia
+  return [1, 2, 3, 4, 5, 6, 0].map((dia) => {
+    const faixa = horario.dias[dia]
+    return { dia, nome: NOMES_DIA[dia], faixa: faixa ? `${textoHora(faixa[0])} às ${textoHora(faixa[1])}` : null, hoje: dia === hoje }
+  })
+}

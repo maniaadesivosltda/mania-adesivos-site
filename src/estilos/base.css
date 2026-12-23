@@ -127,3 +127,11 @@ main.pagina-texto { padding-block: var(--espaco-6) var(--espaco-8); }
 .etiqueta-em_producao, .etiqueta-pendente { background: #fff6e0; color: #7a5600; }
 .etiqueta-pronto, .etiqueta-entregue, .etiqueta-aprovado { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); }
 .etiqueta-cancelado, .etiqueta-recusado { background: #fdecea; color: var(--cor-erro); }
+
+/* Interruptor liga/desliga: <input type="checkbox" role="switch" class="interruptor"> */
+.interruptor { appearance: none; flex: none; position: relative; width: 46px; height: 26px; margin: 0; border-radius: 999px; background: var(--cor-linha); cursor: pointer; transition: background .2s; }
+.interruptor::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0000004d; transition: transform .2s; }
+.interruptor:checked { background: var(--cor-sucesso); }
+.interruptor:checked::after { transform: translateX(20px); }
+.interruptor:focus-visible { outline: 3px solid var(--cor-vermelho); outline-offset: 2px; }
+.interruptor:disabled { opacity: .6; cursor: wait; }

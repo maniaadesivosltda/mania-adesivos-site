@@ -6,10 +6,8 @@ export const loja = {
   slogan: 'Gráfica, adesivos e comunicação visual.',
   regiao: 'Contagem e região',
 
-  // a confirmar: número comercial do WhatsApp
-  whatsapp: '5531989054856',
-  telefoneExibicao: '(31) 98905-4856',
-  telefoneLink: 'tel:+5531989054856',
+  // WhatsApp da loja (atendimento). Recebe pedidos, orçamentos e o botão flutuante.
+  whatsapp: '5531973143425',
 
   endereco: {
     linha1: 'Av. Coronel Benjamim Guimarães, 967',
@@ -19,6 +17,8 @@ export const loja = {
   horarioCurto: 'Seg. a sex. — 9h às 18h',
   // Horário usado pelo aviso de "fora do horário" (fuso de Brasília). Dias: 0 = domingo … 6 = sábado.
   // Feriados ainda não entram na conta. Mudar aqui junto com os textos acima.
+  // Aparece na janela de horários (clique em "Seg. a sex." no topo, no contato ou no rodapé).
+  notaHorario: 'Às vezes ficamos abertos um pouco além do horário, conforme os compromissos da equipe. Se for vir no fim do dia, confirme antes pelo WhatsApp.',
   horarioAtendimento: {
     fuso: 'America/Sao_Paulo',
     dias: { 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18] },
@@ -28,11 +28,17 @@ export const loja = {
   instagramUsuario: '@maniaadesivos',
   mapa: 'https://www.google.com/maps/search/?api=1&query=Mania+Adesivos+Contagem&query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4',
 
-  // Referência pública copiada à mão; não atualiza sozinha.
-  avaliacoesGoogle: { nota: 4.3, total: 12 },
+  // Convite "Avalie a Mania no Google" na tela de pedido concluído (o painel liga e desliga).
+  avaliarGoogle: 'https://search.google.com/local/writereview?placeid=ChIJ06e8rxO-pgARlBBqektf1j4',
 
   // Impressão 3D: a Mania não imprime em 3D; o site leva o cliente ao catálogo da Quartzo Studio.
-  impressao3d: { nome: 'Quartzo Studio', url: 'https://quartzosite.github.io/#catalogo' },
+  // Lojas da Quartzo nos marketplaces (mesmos endereços do site da Quartzo; a Shopee ainda aponta para a página inicial).
+  impressao3d: {
+    nome: 'Quartzo Studio',
+    url: 'https://quartzosite.github.io/#catalogo',
+    mercadoLivre: 'https://lista.mercadolivre.com.br/_CustId_3845828391',
+    shopee: 'https://shopee.com.br/',
+  },
 
   // Sem banco configurado, liga contas de teste guardadas no navegador (src/servicos/demo.js) para apresentar o site.
   modoDemonstracao: true,

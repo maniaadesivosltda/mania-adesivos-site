@@ -64,7 +64,9 @@
   .acao-conta span { display: none; }
 }
 
-/* Selo de horário no topo */
+/* Selo de horário no topo (botão: abre a janela de horários) */
+button.status-horario { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+button.status-horario:hover { text-decoration: underline; text-underline-offset: 3px; }
 .status-horario i { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 #3ddc8499; animation: aceso 2s ease-out infinite; }
 .status-horario.fechado { color: #ffd27a; }
 @keyframes aceso { 70% { box-shadow: 0 0 0 6px #3ddc8400; } 100% { box-shadow: 0 0 0 0 #3ddc8400; } }

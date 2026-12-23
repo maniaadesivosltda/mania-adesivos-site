@@ -3,6 +3,7 @@
 import { supabase } from './supabase.js'
 import * as demo from './demo.js'
 import { modoDemo } from './demo.js'
+import { comFotos } from './equipe.js'
 
 export const PAPEIS_EQUIPE = ['admin', 'atendimento', 'producao']
 export const NOME_PAPEL = { cliente: 'Cliente', atendimento: 'Atendimento', producao: 'Produção', admin: 'Administrador' }
@@ -74,9 +75,9 @@ export async function definirResponsavelArea(area, funcionario) {
 export async function todosDepoimentos() {
   if (modoDemo) return demo.todosDepoimentos(...arguments)
   const { data, error } = await supabase.from('depoimentos')
-    .select('id, nome, texto, nota, funcionario, status, criado_em').order('criado_em', { ascending: false }).limit(300)
+    .select('id, nome, texto, nota, funcionario, foto, status, criado_em').order('criado_em', { ascending: false }).limit(300)
   if (error) throw falha()
-  return data
+  return comFotos(data)
 }
 
 /** Só o administrador: status 'aprovado', 'recusado' ou 'pendente'. */
