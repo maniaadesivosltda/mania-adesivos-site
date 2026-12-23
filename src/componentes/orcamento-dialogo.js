@@ -205,12 +205,26 @@ export function criarDialogoOrcamento({ areas }) {
     porId('previaOrcamento').classList.toggle('oculto', !sim)
   }
 
+  // "Já tenho a arte": o arquivo passa a ser obrigatório.
+  function atualizarArtePronta() {
+    const exigir = form.jaTenhoArte.checked
+    porId('rotuloReferencia').innerHTML = exigir ? 'Arquivo da arte <small class="texto-suave">(obrigatório)</small>' : 'Referência <small class="texto-suave">(opcional)</small>'
+  }
+  form.jaTenhoArte.addEventListener('change', atualizarArtePronta)
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     porId('erroOrcamento').textContent = ''
+    if (form.jaTenhoArte.checked && !anexoPronto && !form.referencia.files[0]) {
+      porId('erroArquivoOrcamento').textContent = 'Envie o arquivo da arte (PNG, JPG ou PDF).'
+      caixa.focus?.()
+      porId('envioReferencia').scrollIntoView({ block: 'center', behavior: 'smooth' })
+      return
+    }
     if (!form.reportValidity()) return
     botao.disabled = true
-    const dados = { nome: form.nome.value, servico: nomeServico(), medidas: lerMedidas(), detalhes: form.detalhes.value }
+    const detalhes = form.jaTenhoArte.checked ? `Já tenho a arte pronta. ${form.detalhes.value}`.slice(0, 800) : form.detalhes.value
+    const dados = { nome: form.nome.value, servico: nomeServico(), medidas: lerMedidas(), detalhes }
     const arquivo = form.referencia.files[0] ?? null
     const anexo = anexoPronto
     let numero = null
@@ -268,7 +282,9 @@ export function criarDialogoOrcamento({ areas }) {
         if (form.medidaLivre) form.medidaLivre.value = arte.medidas
         form.detalhes.value = arte.quantidade > 1 ? `Quantidade: ${arte.quantidade}` : ''
         mostrarAnexoPronto(arte.anexo)
+        form.jaTenhoArte.checked = true
       }
+      atualizarArtePronta()
       mostrarPrevia(false)
       abrirDialogo('dialogoOrcamento')
     },

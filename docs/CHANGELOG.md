@@ -9,6 +9,7 @@
 - Mensagem do WhatsApp e detalhe do orçamento no painel com uma medida por linha.
 - Faixa de benefícios clicável: catálogo, "Crie sua arte", endereço da gráfica e WhatsApp da loja.
 - WhatsApp do Guilherme (31) 8927-1075 no contato e no rodapé, ao lado do da Neia.
+- "Crie sua arte" na página inicial: "Pague mais barato." Orçamento com "Já tenho a arte pronta", que torna o envio do arquivo obrigatório.
 - Carrinho: o "–" com uma unidade fica vermelho e pergunta antes de remover (o "Remover" também); miniatura da arte do editor no lugar da foto do produto; "Retirada na loja" (sem "grátis") com botão do Google Maps.
 - Painel (admin) → Pedidos: "Exibir preços no site". Desligado, loja, carrinho, checkout e mensagens mostram "A combinar".
 - Banco: tamanho personalizado ("Personalizado: 25 × 40 cm") aceito nos produtos com limites (preço a combinar); base para o editor e para editar tamanhos e materiais no painel (`salvar_produto_editor`).

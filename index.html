@@ -208,8 +208,8 @@
         <div class="faixa-editor">
           <div>
             <div class="risco">Novo · Crie sua arte</div>
-            <h2>Monte sua arte no site.<span>Pague só o material.</span></h2>
-            <p>Escolha o produto e o tamanho, adicione textos, formas e seu logo. O arquivo sai em PDF vetorial, pronto para a produção, e você paga só o material e a taxa da plataforma, sem custo de criação.</p>
+            <h2>Monte sua arte no site.<span>Pague mais barato.</span></h2>
+            <p>Escolha o produto e o tamanho, adicione textos, formas e seu logo. O arquivo sai em PDF vetorial, pronto para a produção, e sai mais barato: sem custo de criação da arte.</p>
             <div class="sobre-acoes">
               <a class="btn" href="criar-arte/"><svg class="icone" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Abrir o editor</a>
               <a class="btn btn-contorno" href="#catalogo">Já tenho minha arte</a>
@@ -499,8 +499,9 @@
         <label class="campo">Nome<input name="nome" required minlength="2" maxlength="80" placeholder="Seu nome" autocomplete="name"></label>
         <div id="camposMedidas"></div>
         <label class="campo">Detalhes<textarea name="detalhes" required minlength="3" maxlength="800" placeholder="Conte o que você precisa: cores, material, prazo…"></textarea></label>
+        <label class="caixa ja-tenho-arte"><input type="checkbox" name="jaTenhoArte"><span>Já tenho a arte pronta (vou enviar o arquivo)</span></label>
         <div class="campo">
-          <span>Referência <small class="texto-suave">(opcional)</small></span>
+          <span id="rotuloReferencia">Referência <small class="texto-suave">(opcional)</small></span>
           <label class="envio-arquivo" id="envioReferencia">
             <input name="referencia" type="file" class="so-leitor">
             <span class="envio-arquivo-vazio"><svg class="icone" aria-hidden="true"><use href="#i-upload"></use></svg><span><b>Escolher arquivo</b><small id="dicaArquivoOrcamento"></small></span></span>
