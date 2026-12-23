@@ -1,5 +1,6 @@
-// Página /criar-arte/: editor "Crie sua arte". O cliente monta a arte, salva na conta (ou como rascunho
-// neste aparelho), baixa o PDF vetorial ou adiciona ao carrinho pagando só o material e a taxa da plataforma.
+// Página /criar-arte/: editor "Crie sua arte" no estilo Corel/Photoshop.
+// Este arquivo só liga os módulos de src/editor/ (tela, formato, ferramentas, camadas, cor, propriedades,
+// réguas, guias e painéis) e cuida de salvar, exportar, carrinho e orçamento.
 import '@fontsource-variable/inter'
 import '@fontsource-variable/saira/wght-italic.css'
 import '../estilos/tokens.css'
@@ -12,105 +13,119 @@ import { porId, escaparHtml } from '../utils/html.js'
 import { dinheiro } from '../utils/formato.js'
 import { chavesArmazenamento } from '../config/loja.js'
 import { opcoesArte } from '../dados/catalogo.js'
-import { inserirIcones } from '../componentes/icones.js'
+import { inserirIcones, icone } from '../componentes/icones.js'
 import { mostrarAviso } from '../componentes/aviso.js'
 import { ocupado } from '../componentes/formulario.js'
+import { definirPrecosVisiveis, precosVisiveis } from '../componentes/precos-visiveis.js'
 import { carregarCatalogo } from '../servicos/catalogo.js'
+import { lerConfiguracoes, CONFIGURACOES_PADRAO } from '../servicos/configuracoes.js'
 import { criarCarrinho } from '../servicos/carrinho.js'
 import { precoUnitario, quantidadeValida, taxaArte } from '../servicos/precos.js'
 import { enviarArquivo } from '../servicos/pedidos.js'
 import { bancoConfigurado } from '../servicos/supabase.js'
 import { sessaoAtual } from '../servicos/autenticacao.js'
 import { abrirArte, salvarArte } from '../servicos/artes.js'
-import { validarArquivoArte } from '../servicos/arquivos.js'
-import { medidasDoTamanho, produtosDoEditor } from '../editor/medidas.js'
-import { FAMILIAS, carregarFontesNaTela, temNegrito } from '../editor/fontes.js'
-import { gerarPdf, nomeDoPdf } from '../editor/exportar.js'
-import { criarTela } from '../editor/tela.js'
+import { lerTamanhoLivre } from '../servicos/tamanho-livre.js'
+import { produtosDoEditor } from '../editor/medidas.js'
+import { carregarFontesNaTela } from '../editor/fontes.js'
+import { gerarPdf, gerarSvg, gerarPng, pixelsDoPng, nomeDoPdf } from '../editor/exportar.js'
+import { criarTela, PROPS_EXTRAS } from '../editor/tela.js'
+import { criarFormato, OUTRO } from '../editor/formato.js'
+import { criarFerramentas } from '../editor/ferramentas.js'
+import { criarCamadas } from '../editor/camadas.js'
+import { criarPainelCor } from '../editor/painel-cor.js'
+import { criarPainelEfeitos } from '../editor/efeitos.js'
+import { criarBarraPropriedades } from '../editor/propriedades.js'
+import { criarReguas } from '../editor/reguas.js'
+import { criarGuias } from '../editor/guias.js'
+import { configurarPaineis, configurarModo } from '../editor/paineis.js'
+import { abrirArquivoNoEditor } from '../editor/importar.js'
 
 const BASE = import.meta.env.BASE_URL
 const ARTE_DO_EDITOR = opcoesArte.find((o) => o.soEditor).nome
 const CHAVE_RASCUNHO = 'mania-rascunho-arte-v1'
-const IMAGEM_MAXIMA_MB = 5
-const CORES = ['#292a2d', '#000000', '#ffffff', '#e3111b', '#f90101', '#ff7a00', '#f4b400', '#25d366', '#2a7de1', '#7b3fe4']
+const SALVAR_NA_CONTA_APOS_MS = 4000
+const DESLOCAR_MM = 1
 
 const parametros = new URLSearchParams(location.search)
-let produtos = []
-let tela = null
+const opcoes = { grade: false, encaixe: true }
+let tela, formato, camadas, painelCor, efeitos, propriedades, paineis
 let arteId = Number(parametros.get('arte')) || null
 let logado = false
+let iniciado = false
 let temporizadorRascunho
+let temporizadorConta
+let areaTransferencia = []
 
-const produtoAtual = () => produtos.find((p) => p.id === porId('produtoArte').value)
-const tamanhosComMedida = (p) => p.tamanhos.map((t, i) => ({ ...t, i })).filter((t) => medidasDoTamanho(t.nome))
-const tamanhoAtual = () => produtoAtual().tamanhos[Number(porId('tamanhoArte').value)]
-
-// ---------- Formato e preço ----------
-function preencherProdutos() {
-  porId('produtoArte').innerHTML = produtos.map((p) => `<option value="${escaparHtml(p.id)}">${escaparHtml(p.nome)}</option>`).join('')
-}
-
-function preencherOpcoes() {
-  const p = produtoAtual()
-  porId('tamanhoArte').innerHTML = tamanhosComMedida(p).map((t) => `<option value="${t.i}">${escaparHtml(t.nome)}</option>`).join('')
-  porId('acabamentoArte').innerHTML = p.acabamentos.map((a, i) => `<option value="${i}">${escaparHtml(a.nome)}</option>`).join('')
-}
-
-function selecionarFormato(produtoId, tamanho, acabamento) {
-  if (produtos.some((p) => p.id === produtoId)) porId('produtoArte').value = produtoId
-  preencherOpcoes()
-  const p = produtoAtual()
-  const iTam = p.tamanhos.findIndex((t) => t.nome === tamanho)
-  if (iTam >= 0 && medidasDoTamanho(tamanho)) porId('tamanhoArte').value = iTam
-  const iAcab = p.acabamentos.findIndex((a) => a.nome === acabamento)
-  if (iAcab >= 0) porId('acabamentoArte').value = iAcab
-}
-
-function atualizarPreco() {
-  const p = produtoAtual()
+// ---------- Preço e botão principal ----------
+function atualizarPedido() {
+  const outro = formato.ehOutro()
+  const principal = porId('adicionarCarrinho')
+  principal.innerHTML = outro
+    ? `${icone('send', 'icone icone-p')}<span>Pedir orçamento com esta arte</span>`
+    : `${icone('shopping-cart', 'icone icone-p')}<span>Adicionar ao carrinho</span>`
   const qtd = quantidadeValida(porId('quantidadeArte').value)
-  const material = precoUnitario(p, Number(porId('tamanhoArte').value), Number(porId('acabamentoArte').value)) * qtd
+  const p = formato.produto()
   const taxa = taxaArte(ARTE_DO_EDITOR)
-  porId('valorMaterial').textContent = `${dinheiro(material)} (${qtd}× ${p.unidade})`
-  porId('valorTaxa').textContent = dinheiro(taxa)
-  porId('valorTotal').textContent = dinheiro(material + taxa)
+  const combinar = formato.aCombinar()
+  porId('valoresArte').classList.toggle('oculto', outro)
+  if (p && !combinar) {
+    const material = precoUnitario(p, formato.estado.tamanho, formato.estado.acabamento) * qtd
+    porId('valorMaterial').textContent = `${dinheiro(material)} (${qtd}× ${p.unidade})`
+    porId('valorTaxa').textContent = dinheiro(taxa)
+    porId('valorTotal').textContent = dinheiro(material + taxa)
+  } else if (p) {
+    porId('valorMaterial').textContent = 'A combinar'
+    porId('valorTaxa').textContent = dinheiro(taxa)
+    porId('valorTotal').textContent = 'A combinar'
+  }
+  porId('notaPedidoArte').textContent = outro
+    ? 'Produto fora do catálogo: a arte vai com o pedido de orçamento e a equipe responde com o valor.'
+    : combinar ? 'Tamanho personalizado: a equipe confirma o valor pelo WhatsApp.'
+      : precosVisiveis() ? 'Sem custo de criação: você paga o material e a taxa da plataforma.' : 'A equipe confirma o valor pelo WhatsApp.'
+  const m = formato.medidas()
+  const nomeProduto = outro ? (formato.estado.outroProduto.trim() || 'Outro produto') : p.nome
+  porId('statusTamanho').textContent = `${nomeProduto} · ${String(m.larguraMm / 10).replace('.', ',')} × ${String(m.alturaMm / 10).replace('.', ',')} cm${outro ? '' : ` · ${formato.nomeAcabamento()}`}`
 }
 
-// ---------- Painel do selecionado ----------
-const ehTexto = (o) => typeof o?.text === 'string'
-
-function atualizarPainel() {
-  const atual = tela.selecionado()
-  porId('semSelecao').classList.toggle('oculto', Boolean(atual))
-  porId('controlesSelecao').classList.toggle('oculto', !atual)
+// ---------- Atualização geral (toda mudança da tela) ----------
+function aoMudarTela() {
+  if (!iniciado) return
+  propriedades.atualizar()
+  camadas.desenhar()
+  painelCor.sincronizar()
+  efeitos.sincronizar()
   porId('desfazer').disabled = !tela.podeDesfazer()
-  porId('controlesTexto').classList.toggle('oculto', !ehTexto(atual))
-  if (ehTexto(atual)) {
-    porId('fonteTexto').value = atual.fontFamily
-    porId('negritoTexto').checked = atual.fontWeight === 'bold'
-    porId('negritoTexto').disabled = !temNegrito(atual.fontFamily)
-  }
+  porId('refazer').disabled = !tela.podeRefazer()
   guardarRascunho()
 }
 
-function paleta(elemento, aoEscolher) {
-  elemento.innerHTML = CORES.map((c) => `<button type="button" style="--cor:${c}" data-cor="${c}" aria-label="Cor ${c}"></button>`).join('') +
-    '<label class="cor-livre" title="Outra cor"><span class="so-leitor">Outra cor</span><input type="color" value="#e3111b"></label>'
-  elemento.addEventListener('click', (e) => { const b = e.target.closest('[data-cor]'); if (b) aoEscolher(b.dataset.cor) })
-  elemento.querySelector('input').addEventListener('input', (e) => aoEscolher(e.target.value))
+function atualizarZoom() {
+  porId('zoomAjustar').textContent = `${tela.vista().percentual}%`
 }
 
-// ---------- Rascunho, salvar e exportar ----------
+// ---------- Rascunho e conta ----------
+function dadosDoFormato() {
+  return {
+    produtoId: formato.estado.produtoId, tamanho: formato.nomeTamanho(), acabamento: formato.nomeAcabamento(),
+    outroProduto: formato.estado.outroProduto,
+  }
+}
+
 function guardarRascunho() {
   clearTimeout(temporizadorRascunho)
   temporizadorRascunho = setTimeout(() => {
     try {
-      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({
-        arteId, nome: porId('nomeArte').value, produtoId: produtoAtual().id, tamanho: tamanhoAtual().nome,
-        acabamento: produtoAtual().acabamentos[Number(porId('acabamentoArte').value)].nome, projeto: tela.projeto(),
-      }))
+      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ arteId, nome: porId('nomeArte').value, ...dadosDoFormato(), projeto: tela.projeto() }))
+      if (!arteId) porId('statusSalvo').textContent = 'Rascunho salvo neste aparelho'
     } catch { /* sem espaço: o rascunho fica só na tela */ }
   }, 600)
+  // Arte já salva na conta: salva de novo sozinha depois de alguns segundos sem mudanças.
+  if (arteId && logado) {
+    clearTimeout(temporizadorConta)
+    porId('statusSalvo').textContent = 'Alterações não salvas'
+    temporizadorConta = setTimeout(() => salvarNaConta().catch(() => { porId('statusSalvo').textContent = 'Não foi possível salvar agora' }), SALVAR_NA_CONTA_APOS_MS)
+  }
 }
 
 function lerRascunho() {
@@ -118,31 +133,37 @@ function lerRascunho() {
 }
 
 async function salvarNaConta() {
-  const medidas = medidasDoTamanho(tamanhoAtual().nome)
+  clearTimeout(temporizadorConta)
+  const medidas = formato.medidas()
+  const formatoSalvo = dadosDoFormato()
   arteId = await salvarArte({
-    id: arteId, nome: porId('nomeArte').value, produtoId: produtoAtual().id, tamanho: tamanhoAtual().nome,
-    larguraMm: medidas.larguraMm, alturaMm: medidas.alturaMm, conteudo: tela.projeto(), previa: tela.previa(),
+    id: arteId, nome: porId('nomeArte').value,
+    produtoId: formato.ehOutro() ? null : formatoSalvo.produtoId, tamanho: formatoSalvo.tamanho,
+    larguraMm: medidas.larguraMm, alturaMm: medidas.alturaMm,
+    conteudo: { ...tela.projeto(), mania: { acabamento: formatoSalvo.acabamento, outroProduto: formatoSalvo.outroProduto, outro: formato.ehOutro() } },
+    previa: tela.previa(),
   })
   const url = new URL(location.href)
   url.searchParams.set('arte', arteId)
   history.replaceState(null, '', url)
-  guardarRascunho()
+  porId('statusSalvo').textContent = `Salvo na conta às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
 }
 
-async function salvar(e) {
+async function salvar() {
   if (!logado) {
     guardarRascunho()
     mostrarAviso('Rascunho salvo neste aparelho. Entre na conta para guardar na nuvem.')
     return
   }
   try {
-    await ocupado(e.currentTarget, 'Salvando…', salvarNaConta)
+    await ocupado(porId('salvarArte'), 'Salvando…', salvarNaConta)
     mostrarAviso('Arte salva em Minhas artes')
   } catch (erro) {
     mostrarAviso(erro.message)
   }
 }
 
+// ---------- Exportar ----------
 function baixar(blob, nome) {
   const url = URL.createObjectURL(blob)
   const link = Object.assign(document.createElement('a'), { href: url, download: nome })
@@ -157,97 +178,172 @@ const pdfDaArte = async () => {
   return gerarPdf(tela.canvas, tela.area())
 }
 
-async function baixarPdf(e) {
-  if (!tela.temConteudo()) return mostrarAviso('Adicione algo à arte primeiro.')
-  try {
-    const blob = await ocupado(e.currentTarget, 'Gerando…', pdfDaArte)
-    baixar(blob, nomeDoPdf(porId('nomeArte').value))
-  } catch {
-    mostrarAviso('Não foi possível gerar o PDF. Tente de novo.')
-  }
+/** id → { nome, dica, gerar() → [blob, extensão] } (o menu Exportar é montado a partir daqui). */
+const EXPORTACOES = {
+  pdf: { nome: 'PDF vetorial', dica: 'Para impressão e corte (recomendado)', icone: 'file-text', gerar: async () => [await pdfDaArte(), 'pdf'] },
+  svg: {
+    nome: 'SVG', dica: 'Vetor para outros programas', icone: 'file-down',
+    gerar: async () => { tela.canvas.discardActiveObject(); return [new Blob([gerarSvg(tela.canvas, tela.area())], { type: 'image/svg+xml' }), 'svg'] },
+  },
+  png: { nome: 'PNG 300 DPI', dica: 'Imagem em alta resolução', icone: 'image-down', gerar: async () => [await gerarPng(tela.canvas, tela.area(), { dpi: 300 }), 'png'] },
+  'png-transparente': { nome: 'PNG transparente', dica: 'Sem a cor de fundo', icone: 'image-down', gerar: async () => [await gerarPng(tela.canvas, tela.area(), { dpi: 300, transparente: true }), 'png'] },
 }
 
-async function adicionarAoCarrinho(e, buscarProduto) {
+function configurarExportar() {
+  const botao = porId('botaoExportar')
+  const menu = porId('menuExportar')
+  const desenhar = () => {
+    const { dpiReal } = pixelsDoPng(tela.area(), 300)
+    menu.innerHTML = Object.entries(EXPORTACOES).map(([id, e]) => `
+      <button type="button" role="menuitem" data-exportar="${id}">${icone(e.icone, 'icone icone-p')}
+        <span><b>${escaparHtml(e.nome)}</b><small>${escaparHtml(id.startsWith('png') && dpiReal < 300 ? `Arte grande: sai com ${dpiReal} DPI` : e.dica)}</small></span></button>`).join('')
+  }
+  const fechar = () => { menu.classList.add('oculto'); botao.setAttribute('aria-expanded', 'false') }
+  botao.addEventListener('click', () => {
+    if (!menu.classList.contains('oculto')) return fechar()
+    desenhar()
+    menu.classList.remove('oculto')
+    botao.setAttribute('aria-expanded', 'true')
+    menu.querySelector('button')?.focus()
+  })
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.menu-exportar')) fechar() })
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fechar(); botao.focus() } })
+  menu.addEventListener('click', async (e) => {
+    const item = e.target.closest('[data-exportar]')
+    if (!item) return
+    fechar()
+    if (!tela.temConteudo()) return mostrarAviso('Adicione algo à arte primeiro.')
+    try {
+      const [blob, extensao] = await ocupado(botao, 'Gerando…', EXPORTACOES[item.dataset.exportar].gerar)
+      baixar(blob, nomeDoPdf(porId('nomeArte').value, extensao))
+    } catch {
+      mostrarAviso('Não foi possível exportar. Tente de novo.')
+    }
+  })
+}
+
+// ---------- Carrinho e orçamento ----------
+async function prepararPdf() {
+  const nome = nomeDoPdf(porId('nomeArte').value)
+  const blob = await pdfDaArte()
+  const arquivo = new File([blob], nome, { type: 'application/pdf' })
+  // Com banco: o PDF sobe agora e o pedido usa o caminho salvo. Sem banco: o cliente anexa no WhatsApp.
+  const caminho = bancoConfigurado ? await enviarArquivo(arquivo) : ''
+  if (!caminho) baixar(blob, nome)
+  if (logado) await salvarNaConta().catch(() => {})
+  return { nome, caminho }
+}
+
+async function concluir(buscarProduto) {
   if (!tela.temConteudo()) return mostrarAviso('Adicione algo à arte primeiro.')
+  const quantidade = quantidadeValida(porId('quantidadeArte').value)
+  if (formato.ehOutro() && !formato.estado.outroProduto.trim()) {
+    paineis.abrir('formato')
+    porId('outroProduto').focus()
+    return mostrarAviso('Conte qual é o produto para a equipe orçar.')
+  }
   try {
-    await ocupado(e.currentTarget, 'Preparando a arte…', async () => {
-      const nome = nomeDoPdf(porId('nomeArte').value)
-      const blob = await pdfDaArte()
-      const arquivo = new File([blob], nome, { type: 'application/pdf' })
-      // Com banco: o PDF já sobe agora e o pedido usa o caminho salvo. Sem banco: o cliente anexa no WhatsApp.
-      const caminho = bancoConfigurado ? await enviarArquivo(arquivo) : ''
-      if (!caminho) baixar(blob, nome)
-      if (logado) await salvarNaConta().catch(() => {})
-      const p = produtoAtual()
+    await ocupado(porId('adicionarCarrinho'), 'Preparando a arte…', async () => {
+      const { nome, caminho } = await prepararPdf()
+      const previa = tela.previa(160)
+      if (formato.ehOutro()) {
+        const m = formato.medidas()
+        sessionStorage.setItem(chavesArmazenamento.orcamentoArte, JSON.stringify({
+          produto: formato.estado.outroProduto.trim(), medidas: `${String(m.larguraMm / 10).replace('.', ',')} × ${String(m.alturaMm / 10).replace('.', ',')} cm`,
+          quantidade, anexo: { nome, caminho, previa },
+        }))
+        location.href = `${BASE}?orcamento=arte`
+        return
+      }
       criarCarrinho({ buscarProduto, armazenamento: localStorage, chave: chavesArmazenamento.carrinho }).adicionar({
-        produtoId: p.id, tamanho: tamanhoAtual().nome, acabamento: p.acabamentos[Number(porId('acabamentoArte').value)].nome,
-        arte: ARTE_DO_EDITOR, arquivo: nome, caminho, quantidade: quantidadeValida(porId('quantidadeArte').value),
+        produtoId: formato.produto().id, tamanho: formato.nomeTamanho(), acabamento: formato.nomeAcabamento(),
+        arte: ARTE_DO_EDITOR, arquivo: nome, caminho, quantidade, previa,
       })
+      location.href = `${BASE}?carrinho=1`
     })
-    location.href = `${BASE}?carrinho=1`
   } catch {
     mostrarAviso('Não foi possível preparar a arte. Tente de novo.')
   }
 }
 
-// ---------- Início ----------
-function ligarEventos(buscarProduto) {
-  const mudarFormato = () => {
-    tela.definirTamanho(medidasDoTamanho(tamanhoAtual().nome))
-    atualizarPreco()
-  }
-  porId('produtoArte').addEventListener('change', () => { preencherOpcoes(); mudarFormato() })
-  porId('tamanhoArte').addEventListener('change', mudarFormato)
-  porId('acabamentoArte').addEventListener('change', () => { atualizarPreco(); guardarRascunho() })
-  porId('quantidadeArte').addEventListener('input', atualizarPreco)
-  porId('nomeArte').addEventListener('input', guardarRascunho)
-
-  const ferramentas = { texto: tela.adicionarTexto, retangulo: tela.adicionarRetangulo, circulo: tela.adicionarCirculo }
-  document.querySelectorAll('[data-ferramenta]').forEach((b) => b.addEventListener('click', () => ferramentas[b.dataset.ferramenta]()))
-  porId('imagemArte').addEventListener('change', async (e) => {
-    const arquivo = e.target.files[0]
-    e.target.value = ''
-    if (!arquivo) return
-    const erro = validarArquivoArte(arquivo, { tamanhoMaximoMB: IMAGEM_MAXIMA_MB, tipos: ['image/svg+xml', 'image/png', 'image/jpeg', 'image/webp'] })
-    if (erro) return mostrarAviso(erro)
-    try { await tela.adicionarImagem(arquivo) } catch { mostrarAviso('Não foi possível abrir esta imagem.') }
-  })
-
-  const acoes = {
-    centralizar: tela.centralizar, duplicar: tela.duplicar, excluir: tela.excluirSelecionado,
-    frente: () => tela.ordenar(true), tras: () => tela.ordenar(false),
-  }
-  document.querySelectorAll('[data-acao]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.acao]()))
-  porId('desfazer').addEventListener('click', () => tela.desfazer())
-
-  porId('fonteTexto').innerHTML = FAMILIAS.map((f) => `<option style="font-family:'${f}'">${escaparHtml(f)}</option>`).join('')
-  porId('fonteTexto').addEventListener('change', (e) => {
-    tela.alterar({ fontFamily: e.target.value, ...(temNegrito(e.target.value) ? {} : { fontWeight: 'normal' }) })
-    atualizarPainel()
-  })
-  porId('negritoTexto').addEventListener('change', (e) => tela.alterar({ fontWeight: e.target.checked ? 'bold' : 'normal' }))
-  paleta(porId('paletaObjeto'), (cor) => tela.alterar({ fill: cor }))
-  paleta(porId('paletaFundo'), (cor) => tela.corDoFundo(cor))
-
-  document.addEventListener('keydown', (e) => {
-    const digitando = e.target.closest('input, select, textarea') || tela.selecionado()?.isEditing
-    if (digitando) return
-    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); tela.excluirSelecionado() }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); tela.desfazer() }
-  })
-
-  porId('salvarArte').addEventListener('click', salvar)
-  porId('baixarPdf').addEventListener('click', baixarPdf)
-  porId('adicionarCarrinho').addEventListener('click', (e) => adicionarAoCarrinho(e, buscarProduto))
+// ---------- Atalhos de teclado ----------
+async function copiar() {
+  const lista = tela.selecionados()
+  if (lista.length) areaTransferencia = await Promise.all(lista.map((o) => o.clone(PROPS_EXTRAS)))
 }
 
+async function colar() {
+  if (!areaTransferencia.length) return
+  const desloca = tela.tamanhoBase() * 0.03
+  const copias = await Promise.all(areaTransferencia.map((o) => o.clone(PROPS_EXTRAS)))
+  tela.canvas.discardActiveObject()
+  copias.forEach((c) => { c.set({ left: c.left + desloca, top: c.top + desloca }); tela.canvas.add(c) })
+  areaTransferencia = await Promise.all(copias.map((o) => o.clone(PROPS_EXTRAS))) // a próxima colagem sai deslocada de novo
+  tela.manterGuiasNaFrente()
+  tela.selecionarObjetos(copias)
+  tela.registrar()
+}
+
+function configurarAtalhos(ferramentas) {
+  let movendo = false
+  document.addEventListener('keydown', (e) => {
+    const digitando = e.target.closest('input, select, textarea, [contenteditable]') || tela.selecionado()?.isEditing
+    const ctrl = e.ctrlKey || e.metaKey
+    const tecla = e.key.toLowerCase()
+    if (ctrl && tecla === 's') { e.preventDefault(); salvar(); return }
+    if (digitando) return
+    const acoes = {
+      z: () => (e.shiftKey ? tela.refazer() : tela.desfazer()), y: () => tela.refazer(),
+      d: () => tela.duplicar(), a: () => tela.selecionarTudo(), c: copiar, v: colar,
+      x: async () => { await copiar(); tela.excluirSelecionado() },
+      g: () => (e.shiftKey ? tela.desagrupar() : tela.agrupar()),
+      '=': () => tela.zoom(tela.fatorZoom() * 1.25), '+': () => tela.zoom(tela.fatorZoom() * 1.25),
+      '-': () => tela.zoom(tela.fatorZoom() / 1.25), 0: () => tela.zoom(1),
+      ']': () => tela.ordenar(e.shiftKey ? 'frente' : 'acima'), '[': () => tela.ordenar(e.shiftKey ? 'tras' : 'abaixo'),
+    }
+    if (ctrl && acoes[tecla]) { e.preventDefault(); acoes[tecla](); return }
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); tela.excluirSelecionado(); return }
+    if (e.key === 'Escape') { tela.canvas.discardActiveObject(); tela.canvas.requestRenderAll(); ferramentas.escolher('selecionar'); return }
+    const setas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+    if (setas[e.key] && tela.selecionado()) {
+      e.preventDefault()
+      const passo = (e.shiftKey ? 10 : DESLOCAR_MM) * tela.area().unidadesPorMm
+      const atual = tela.selecionado()
+      atual.set({ left: atual.left + setas[e.key][0] * passo, top: atual.top + setas[e.key][1] * passo })
+      atual.setCoords()
+      tela.canvas.requestRenderAll()
+      movendo = true
+      propriedades.atualizar()
+      return
+    }
+    if (!ctrl && !e.altKey && e.key.length === 1 && ferramentas.atalho(e.key)) e.preventDefault()
+  })
+  // Setas: um registro no histórico quando a tecla é solta (e não um por passo).
+  document.addEventListener('keyup', (e) => { if (movendo && e.key.startsWith('Arrow')) { movendo = false; tela.registrar() } })
+}
+
+// ---------- Ações da barra de propriedades que outros módulos tratam ----------
+const acoesExtras = {}
+
+/** Ações de outros módulos (curvas, recorte, ajustes de imagem…). */
+function registrarAcao(nome, fn) { acoesExtras[nome] = fn }
+
+function aoAcao(acao) {
+  if (acao === 'grade' || acao === 'encaixe') return tela.canvas.requestRenderAll()
+  const [nome, valor] = acao.split(':')
+  acoesExtras[nome]?.(valor)
+}
+
+// ---------- Início ----------
 async function abrirInicial() {
   if (arteId && logado) {
     try {
       const arte = await abrirArte(arteId)
       porId('nomeArte').value = arte.nome
-      selecionarFormato(arte.produto_id, arte.tamanho)
+      const extra = arte.conteudo?.mania ?? {}
+      formato.restaurar({ produtoId: extra.outro || !arte.produto_id ? OUTRO : arte.produto_id, tamanho: arte.tamanho, acabamento: extra.acabamento, outroProduto: extra.outroProduto })
       await tela.abrirProjeto(arte.conteudo, { larguraMm: Number(arte.largura_mm), alturaMm: Number(arte.altura_mm) })
+      porId('statusSalvo').textContent = 'Aberta da sua conta'
       return
     } catch (erro) {
       mostrarAviso(erro.message)
@@ -257,33 +353,85 @@ async function abrirInicial() {
   const rascunho = parametros.has('nova') ? null : lerRascunho()
   if (rascunho?.projeto) {
     porId('nomeArte').value = rascunho.nome || 'Minha arte'
-    selecionarFormato(rascunho.produtoId, rascunho.tamanho, rascunho.acabamento)
+    formato.restaurar(rascunho)
     if (logado) arteId = rascunho.arteId ?? null
-    await tela.abrirProjeto(rascunho.projeto, medidasDoTamanho(tamanhoAtual().nome))
+    await tela.abrirProjeto(rascunho.projeto, formato.medidas())
     return
   }
-  selecionarFormato(parametros.get('produto'), parametros.get('tamanho'))
-  tela.definirTamanho(medidasDoTamanho(tamanhoAtual().nome))
+  const tamanho = parametros.get('tamanho')
+  formato.restaurar({ produtoId: parametros.get('produto') ?? undefined, tamanho: lerTamanhoLivre(tamanho) || tamanho ? tamanho : undefined })
+  tela.definirTamanho(formato.medidas())
 }
 
 async function iniciar() {
   inserirIcones()
-  const [catalogo, sessao] = await Promise.all([carregarCatalogo(), sessaoAtual().catch(() => null), carregarFontesNaTela().catch(() => {})])
-  produtos = produtosDoEditor(catalogo.produtos)
+  const [catalogo, configuracoes, sessao] = await Promise.all([
+    carregarCatalogo(), lerConfiguracoes().catch(() => CONFIGURACOES_PADRAO), sessaoAtual().catch(() => null), carregarFontesNaTela().catch(() => {}),
+  ])
+  definirPrecosVisiveis(configuracoes.exibir_precos)
+  await import('../componentes/tema.js')
+  const produtos = produtosDoEditor(catalogo.produtos)
   logado = Boolean(sessao)
+  const conta = porId('linhaConta')
   if (logado) {
-    porId('linhaConta').href = `${BASE}conta/#artes`
-    porId('linhaConta').querySelector('span').textContent = 'Minhas artes'
+    conta.href = `${BASE}conta/#artes`
+    conta.querySelector('span').textContent = 'Minhas artes'
   } else {
-    porId('linhaConta').href = `${BASE}entrar/?voltar=${encodeURIComponent(location.pathname + location.search)}`
+    conta.href = `${BASE}entrar/?voltar=${encodeURIComponent(location.pathname + location.search)}`
   }
   const buscarProduto = (id) => catalogo.produtos.find((p) => p.id === id)
-  preencherProdutos()
-  tela = criarTela(porId('telaArte'), porId('molduraEditor'), () => atualizarPainel())
-  ligarEventos(buscarProduto)
+
+  tela = criarTela(porId('telaArte'), porId('molduraEditor'), aoMudarTela)
+  formato = criarFormato({
+    produtos,
+    aoMudar: (_estado, tamanhoMudou) => {
+      if (tamanhoMudou) tela.definirTamanho(formato.medidas())
+      atualizarPedido()
+      guardarRascunho()
+    },
+  })
+  paineis = configurarPaineis(porId('dock'))
+  configurarModo(() => propriedades?.atualizar())
+  painelCor = criarPainelCor({ tela, elemento: porId('painelCor') })
+  efeitos = criarPainelEfeitos({ tela, elemento: porId('painelEfeitos') })
+  camadas = criarCamadas({ tela, lista: porId('listaCamadas'), vazio: porId('semCamadas') })
+  propriedades = criarBarraPropriedades({ tela, barra: porId('barraPropriedades'), opcoes, aoAcao })
+  criarGuias({ tela, opcoes })
+  criarReguas({ tela, reguaH: porId('reguaH'), reguaV: porId('reguaV'), status: porId('statusCursor') })
+  const ferramentas = criarFerramentas({
+    tela, caixa: porId('caixaFerramentas'), menuFormas: porId('menuFormas'), moldura: porId('molduraEditor'),
+    corAtual: () => painelCor.corAtual(),
+    aoEscolherArquivo: (arquivo) => abrirArquivoNoEditor(tela, arquivo).catch((erro) => mostrarAviso(erro.message)),
+  })
+  tela.aoMudarVista(atualizarZoom)
+
+  porId('desfazer').addEventListener('click', () => tela.desfazer())
+  porId('refazer').addEventListener('click', () => tela.refazer())
+  porId('zoomMais').addEventListener('click', () => tela.zoom(tela.fatorZoom() * 1.25))
+  porId('zoomMenos').addEventListener('click', () => tela.zoom(tela.fatorZoom() / 1.25))
+  porId('zoomAjustar').addEventListener('click', () => tela.zoom(1))
+  porId('salvarArte').addEventListener('click', salvar)
+  porId('adicionarCarrinho').addEventListener('click', () => concluir(buscarProduto))
+  porId('quantidadeArte').addEventListener('input', atualizarPedido)
+  porId('nomeArte').addEventListener('input', guardarRascunho)
+  configurarExportar()
+  configurarAtalhos(ferramentas)
+
+  // Arrastar arquivos para a área de trabalho.
+  const moldura = porId('molduraEditor')
+  moldura.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); moldura.classList.add('soltando') } })
+  moldura.addEventListener('dragleave', () => moldura.classList.remove('soltando'))
+  moldura.addEventListener('drop', (e) => {
+    e.preventDefault()
+    moldura.classList.remove('soltando')
+    for (const arquivo of e.dataTransfer.files) abrirArquivoNoEditor(tela, arquivo).catch((erro) => mostrarAviso(erro.message))
+  })
+
   await abrirInicial()
-  atualizarPreco()
-  atualizarPainel()
+  iniciado = true
+  atualizarPedido()
+  aoMudarTela()
+  atualizarZoom()
 }
 
 iniciar()

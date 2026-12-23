@@ -15,9 +15,18 @@ export function medidasDoTamanho(nome) {
   return { larguraMm: numero(m[1]), alturaMm: numero(m[2]) }
 }
 
-/** Produtos que dá para criar no editor: os que têm ao menos um tamanho com medida. */
+/** Limites do produto "Outro" (cm): vira orçamento. */
+export const LIMITES_OUTRO = { minimo: 1, maximo: 500 }
+
+/** Produtos do editor: liberados no painel (noEditor) e com tamanho medido ou personalizado. */
 export const produtosDoEditor = (produtos) =>
-  produtos.filter((p) => p.tamanhos.some((t) => medidasDoTamanho(t.nome)))
+  produtos.filter((p) => p.noEditor !== false && (p.tamanhoLivre || p.tamanhos.some((t) => medidasDoTamanho(t.nome))))
+
+/** Lê uma medida digitada em cm ("12,5") dentro dos limites; null se inválida. */
+export function medidaLivre(texto, { minimo, maximo }) {
+  const n = Math.round(Number(String(texto ?? '').trim().replace(',', '.')) * 10) / 10
+  return Number.isFinite(n) && String(texto ?? '').trim() !== '' && n >= minimo && n <= maximo ? n : null
+}
 
 /**
  * Converte o tamanho final em área de trabalho: total com sangria (mm) e escala em unidades por mm.

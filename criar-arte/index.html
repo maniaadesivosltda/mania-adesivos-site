@@ -11,7 +11,10 @@
   <script>
     // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
     document.documentElement.classList.add('carregando')
-    try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+    try {
+      if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' // tema (componentes/tema.js)
+      if (localStorage.getItem('mania-editor-modo') === '"avancado"') document.documentElement.classList.add('modo-avancado')
+    } catch (e) {}
     setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)
   </script>
   <script type="module" src="/src/paginas/criar-arte.js"></script>
@@ -20,76 +23,124 @@
   <header class="topo-editor">
     <a class="marca" href="../" aria-label="Mania Adesivos — voltar para a loja"><img class="logo" src="/img/marca/logo-transparente.webp" alt="Mania Adesivos" width="645" height="406"></a>
     <label class="nome-arte"><span class="so-leitor">Nome da arte</span><input id="nomeArte" value="Minha arte" maxlength="60"></label>
+
+    <div class="grupo-topo" role="group" aria-label="Histórico">
+      <button type="button" class="botao-topo" id="desfazer" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg class="icone" aria-hidden="true"><use href="#i-undo-2"></use></svg></button>
+      <button type="button" class="botao-topo" id="refazer" title="Refazer (Ctrl+Y)" aria-label="Refazer"><svg class="icone" aria-hidden="true"><use href="#i-redo-2"></use></svg></button>
+    </div>
+    <div class="grupo-topo" role="group" aria-label="Zoom">
+      <button type="button" class="botao-topo" id="zoomMenos" title="Diminuir zoom (Ctrl −)" aria-label="Diminuir zoom"><svg class="icone" aria-hidden="true"><use href="#i-zoom-out"></use></svg></button>
+      <button type="button" class="botao-topo zoom-valor" id="zoomAjustar" title="Ajustar à tela (Ctrl 0)">100%</button>
+      <button type="button" class="botao-topo" id="zoomMais" title="Aumentar zoom (Ctrl +)" aria-label="Aumentar zoom"><svg class="icone" aria-hidden="true"><use href="#i-zoom-in"></use></svg></button>
+    </div>
+    <div class="alternar-modo" role="group" aria-label="Modo do editor">
+      <button type="button" data-modo="simples">Simples</button>
+      <button type="button" data-modo="avancado">Avançado</button>
+    </div>
+
     <div class="acoes-topo-editor">
       <button type="button" class="botao-tema" data-alternar-tema></button>
       <a class="btn btn-contorno" id="linhaConta" href="../entrar/"><svg class="icone icone-p" aria-hidden="true"><use href="#i-user"></use></svg><span>Entrar</span></a>
-      <button type="button" class="btn btn-contorno" id="salvarArte"><svg class="icone icone-p" aria-hidden="true"><use href="#i-check"></use></svg>Salvar</button>
-      <button type="button" class="btn btn-contorno" id="baixarPdf"><svg class="icone icone-p" aria-hidden="true"><use href="#i-download"></use></svg>PDF</button>
+      <button type="button" class="btn btn-contorno" id="salvarArte"><svg class="icone icone-p" aria-hidden="true"><use href="#i-check"></use></svg><span>Salvar</span></button>
+      <div class="menu-exportar">
+        <button type="button" class="btn btn-contorno" id="botaoExportar" aria-haspopup="menu" aria-expanded="false" aria-controls="menuExportar"><svg class="icone icone-p" aria-hidden="true"><use href="#i-download"></use></svg><span>Exportar</span></button>
+        <div class="menu-suspenso oculto" id="menuExportar" role="menu"></div>
+      </div>
+      <button type="button" class="btn" id="adicionarCarrinho"><svg class="icone icone-p" aria-hidden="true"><use href="#i-shopping-cart"></use></svg><span>Adicionar ao carrinho</span></button>
     </div>
   </header>
 
+  <div class="barra-propriedades" id="barraPropriedades" aria-label="Propriedades do selecionado"></div>
+
   <div class="editor">
-    <aside class="painel-editor painel-esquerdo" aria-label="Formato e ferramentas">
-      <section>
-        <h2>1. Formato</h2>
-        <label class="campo">Produto<select id="produtoArte"></select></label>
-        <label class="campo">Tamanho<select id="tamanhoArte"></select></label>
-        <label class="campo">Material<select id="acabamentoArte"></select></label>
-      </section>
-      <section>
-        <h2>2. Adicione</h2>
-        <div class="ferramentas">
-          <button type="button" data-ferramenta="texto"><svg class="icone" aria-hidden="true"><use href="#i-type"></use></svg>Texto</button>
-          <button type="button" data-ferramenta="retangulo"><svg class="icone" aria-hidden="true"><use href="#i-square"></use></svg>Retângulo</button>
-          <button type="button" data-ferramenta="circulo"><svg class="icone" aria-hidden="true"><use href="#i-circle"></use></svg>Círculo</button>
-          <label class="botao-arquivo"><svg class="icone" aria-hidden="true"><use href="#i-image"></use></svg>Imagem<input type="file" id="imagemArte" accept=".svg,.png,.jpg,.jpeg,.webp"></label>
-        </div>
-        <p class="texto-pequeno texto-suave">Logos em SVG continuam vetoriais. Fotos devem ter boa resolução.</p>
-      </section>
-      <section>
-        <h2>Fundo</h2>
-        <div class="paleta" id="paletaFundo"></div>
-      </section>
-    </aside>
+    <nav class="caixa-ferramentas" id="caixaFerramentas" aria-label="Ferramentas"></nav>
+    <div class="menu-suspenso menu-formas oculto" id="menuFormas" role="menu" aria-label="Formas"></div>
 
-    <main class="moldura-editor" id="molduraEditor">
-      <canvas id="telaArte" aria-label="Área de criação da arte"></canvas>
-      <div class="legenda-guias" aria-hidden="true"><span class="guia-corte">Linha de corte</span><span class="guia-seguranca">Margem de segurança</span></div>
-    </main>
+    <div class="area-trabalho">
+      <span class="regua-canto" aria-hidden="true">cm</span>
+      <canvas class="regua regua-h" id="reguaH" aria-hidden="true"></canvas>
+      <canvas class="regua regua-v" id="reguaV" aria-hidden="true"></canvas>
+      <main class="moldura-editor" id="molduraEditor">
+        <div class="palco"><canvas id="telaArte" aria-label="Área de criação da arte"></canvas></div>
+      </main>
+      <div class="legenda-guias" aria-hidden="true"><span class="guia-corte">Corte</span><span class="guia-seguranca">Margem de segurança</span></div>
+    </div>
 
-    <aside class="painel-editor painel-direito" aria-label="Propriedades e pedido">
-      <section id="propriedades">
-        <h2>Selecionado</h2>
-        <p class="texto-suave texto-pequeno" id="semSelecao">Clique em um elemento da arte para editar.</p>
-        <div id="controlesSelecao" class="oculto">
-          <div class="campo"><span>Cor</span><div class="paleta" id="paletaObjeto"></div></div>
-          <div id="controlesTexto" class="oculto">
-            <label class="campo">Fonte<select id="fonteTexto"></select></label>
-            <label class="caixa"><input type="checkbox" id="negritoTexto"><span>Negrito</span></label>
-          </div>
-          <div class="botoes-acao">
-            <button type="button" data-acao="centralizar"><svg class="icone icone-p" aria-hidden="true"><use href="#i-plus"></use></svg>Centralizar</button>
-            <button type="button" data-acao="duplicar"><svg class="icone icone-p" aria-hidden="true"><use href="#i-copy"></use></svg>Duplicar</button>
-            <button type="button" data-acao="frente"><svg class="icone icone-p" aria-hidden="true"><use href="#i-bring-to-front"></use></svg>Para frente</button>
-            <button type="button" data-acao="tras"><svg class="icone icone-p" aria-hidden="true"><use href="#i-send-to-back"></use></svg>Para trás</button>
-            <button type="button" data-acao="excluir" class="perigo"><svg class="icone icone-p" aria-hidden="true"><use href="#i-trash-2"></use></svg>Excluir</button>
-          </div>
+    <aside class="dock" id="dock" aria-label="Painéis">
+      <button type="button" class="recolher-dock" id="recolherDock" aria-expanded="true" title="Recolher painéis">
+        <svg class="icone" aria-hidden="true"><use href="#i-panel-right-close"></use></svg><span class="so-leitor">Recolher painéis</span>
+      </button>
+
+      <section class="painel-dock" data-painel="formato">
+        <h2><button type="button" class="cabeca-painel" aria-expanded="true"><svg class="icone" aria-hidden="true"><use href="#i-ruler"></use></svg><span>Formato</span><svg class="icone icone-p seta" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button></h2>
+        <div class="corpo-painel">
+          <fieldset class="grupo-editor"><legend>Produto</legend><div class="opcoes-cartoes opcoes-produtos" id="produtosArte"></div></fieldset>
+          <label class="campo oculto" id="campoOutroProduto">Qual produto?<input id="outroProduto" maxlength="50" placeholder="Ex.: adesivo de parede"></label>
+          <fieldset class="grupo-editor" id="grupoMaterial"><legend>Material</legend><div class="servicos-opcoes" id="materiaisArte"></div></fieldset>
+          <fieldset class="grupo-editor"><legend>Tamanho</legend>
+            <div class="servicos-opcoes" id="tamanhosArte"></div>
+            <div class="medida-tamanho tamanho-livre oculto" id="campoTamanhoLivre">
+              <input id="larguraLivre" inputmode="decimal" maxlength="5" placeholder="Largura" aria-label="Largura em cm">
+              <span aria-hidden="true">×</span>
+              <input id="alturaLivre" inputmode="decimal" maxlength="5" placeholder="Altura" aria-label="Altura em cm">
+              <small>cm</small>
+            </div>
+            <small class="texto-suave texto-pequeno dica-tamanho" id="dicaTamanhoLivre"></small>
+          </fieldset>
         </div>
-        <button type="button" class="btn btn-claro btn-largo" id="desfazer"><svg class="icone icone-p" aria-hidden="true"><use href="#i-undo-2"></use></svg>Desfazer</button>
       </section>
-      <section class="resumo-editor">
-        <h2>3. Pedido</h2>
-        <label class="campo">Quantidade<input type="number" id="quantidadeArte" min="1" max="100" value="1" inputmode="numeric"></label>
-        <dl class="valores">
-          <div><dt>Material</dt><dd id="valorMaterial"></dd></div>
-          <div><dt>Taxa da plataforma</dt><dd id="valorTaxa"></dd></div>
-          <div class="total"><dt>Total</dt><dd id="valorTotal"></dd></div>
-        </dl>
-        <p class="texto-pequeno texto-suave">Sem custo de criação: você monta a arte e paga só o material e a taxa. Valores demonstrativos.</p>
-        <button type="button" class="btn btn-largo" id="adicionarCarrinho"><svg class="icone" aria-hidden="true"><use href="#i-shopping-cart"></use></svg>Adicionar ao carrinho</button>
+
+      <section class="painel-dock" data-painel="camadas">
+        <h2><button type="button" class="cabeca-painel" aria-expanded="true"><svg class="icone" aria-hidden="true"><use href="#i-layers"></use></svg><span>Camadas</span><svg class="icone icone-p seta" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button></h2>
+        <div class="corpo-painel">
+          <ul class="lista-camadas" id="listaCamadas" aria-label="Camadas, da mais à frente para a mais atrás"></ul>
+          <p class="texto-suave texto-pequeno" id="semCamadas">Adicione texto, formas ou imagens pelas ferramentas da esquerda.</p>
+          <p class="texto-suave texto-pequeno dica-camadas">Shift + clique seleciona várias. Arraste para mudar a ordem. Duplo clique renomeia.</p>
+        </div>
+      </section>
+
+      <section class="painel-dock" data-painel="cor">
+        <h2><button type="button" class="cabeca-painel" aria-expanded="true"><svg class="icone" aria-hidden="true"><use href="#i-palette"></use></svg><span>Cor</span><svg class="icone icone-p seta" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button></h2>
+        <div class="corpo-painel" id="painelCor"></div>
+      </section>
+
+      <section class="painel-dock so-avancado" data-painel="efeitos">
+        <h2><button type="button" class="cabeca-painel" aria-expanded="false"><svg class="icone" aria-hidden="true"><use href="#i-blend"></use></svg><span>Efeitos</span><svg class="icone icone-p seta" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button></h2>
+        <div class="corpo-painel" id="painelEfeitos"></div>
+      </section>
+
+      <section class="painel-dock" data-painel="imagem">
+        <h2><button type="button" class="cabeca-painel" aria-expanded="false"><svg class="icone" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg><span>Imagem</span><svg class="icone icone-p seta" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button></h2>
+        <div class="corpo-painel" id="painelImagem"></div>
+      </section>
+
+      <section class="painel-dock" data-painel="biblioteca">
+        <h2><button type="button" class="cabeca-painel" aria-expanded="false"><svg class="icone" aria-hidden="true"><use href="#i-shapes"></use></svg><span>Elementos e modelos</span><svg class="icone icone-p seta" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button></h2>
+        <div class="corpo-painel" id="painelBiblioteca"></div>
+      </section>
+
+      <section class="painel-dock" data-painel="pedido">
+        <h2><button type="button" class="cabeca-painel" aria-expanded="true"><svg class="icone" aria-hidden="true"><use href="#i-shopping-cart"></use></svg><span>Pedido</span><svg class="icone icone-p seta" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button></h2>
+        <div class="corpo-painel">
+          <label class="campo">Quantidade<input type="number" id="quantidadeArte" min="1" max="100" value="1" inputmode="numeric"></label>
+          <dl class="valores so-com-preco" id="valoresArte">
+            <div><dt>Material</dt><dd id="valorMaterial"></dd></div>
+            <div><dt>Taxa da plataforma</dt><dd id="valorTaxa"></dd></div>
+            <div class="total"><dt>Total</dt><dd id="valorTotal"></dd></div>
+          </dl>
+          <p class="texto-pequeno texto-suave" id="notaPedidoArte"></p>
+          <div id="relatorioQualidade"></div>
+        </div>
       </section>
     </aside>
   </div>
+
+  <footer class="barra-status" aria-live="polite">
+    <span id="statusTamanho"></span>
+    <span id="statusCursor" class="so-tela-grande"></span>
+    <span id="statusQualidade"></span>
+    <span id="statusSalvo" class="status-salvo"></span>
+  </footer>
   <div class="aviso-flutuante oculto" id="aviso" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -18,6 +18,9 @@ Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão em
 
 - **Fabric.js** (MIT): desenho no navegador.
 - **jsPDF** (MIT) e **svg2pdf.js** (MIT): geração do PDF vetorial.
+- **pdf.js** (`pdfjs-dist`, Apache-2.0, Mozilla): abrir PDF e AI no editor (1ª página como imagem).
+- **ag-psd** (MIT): abrir PSD no editor (camadas visíveis como imagens).
+- **lucide-static** (ISC): só no desenvolvimento, fonte dos ícones copiados para o sprite.
 
 ## Animações (npm)
 

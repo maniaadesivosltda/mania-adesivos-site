@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   cpfValido, formatarCpf, telefoneParaBanco, formatarTelefone, emailValido, senhaValida, nomeCompleto, caminhoDeVolta,
 } from '../src/servicos/validacao.js'
-import { medidasDoTamanho, produtosDoEditor, areaDeTrabalho, SANGRIA_MM } from '../src/editor/medidas.js'
+import { medidasDoTamanho, produtosDoEditor, medidaLivre, areaDeTrabalho, SANGRIA_MM } from '../src/editor/medidas.js'
 import { taxaArte, totalItem } from '../src/servicos/precos.js'
 import { criarCarrinho } from '../src/servicos/carrinho.js'
 import { produtos, opcoesArte } from '../src/dados/catalogo.js'
@@ -52,7 +52,18 @@ test('editor: medidas a partir do nome do tamanho', () => {
   assert.equal(medidasDoTamanho('1 m²'), null)
   assert.equal(medidasDoTamanho('Médio'), null)
   assert.ok(produtosDoEditor(produtos).length > 0)
-  produtosDoEditor(produtos).forEach((p) => assert.ok(p.tamanhos.some((t) => medidasDoTamanho(t.nome)), p.id))
+  produtosDoEditor(produtos).forEach((p) => assert.ok(p.tamanhoLivre || p.tamanhos.some((t) => medidasDoTamanho(t.nome)), p.id))
+  assert.equal(produtosDoEditor([{ ...produtos[0], noEditor: false }]).length, 0)
+  assert.equal(produtosDoEditor([{ ...produtos[0], tamanhos: [{ nome: '1 m²', fator: 1 }], tamanhoLivre: null }]).length, 0)
+})
+
+test('editor: medida livre em cm dentro dos limites', () => {
+  const limites = { minimo: 2, maximo: 100 }
+  assert.equal(medidaLivre('12,5', limites), 12.5)
+  assert.equal(medidaLivre(' 100 ', limites), 100)
+  assert.equal(medidaLivre('1,9', limites), null)
+  assert.equal(medidaLivre('abc', limites), null)
+  assert.equal(medidaLivre('', limites), null)
 })
 
 test('editor: área de trabalho inclui a sangria e mantém a proporção', () => {
