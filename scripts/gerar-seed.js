@@ -1,7 +1,7 @@
 // Gera supabase/seed.sql a partir de src/dados/catalogo.js (fonte única do catálogo).
 // Uso: npm run db:seed  (gera o arquivo e recria o banco local)
 import { writeFileSync } from 'node:fs'
-import { categorias, produtos, servicos, portfolio, destaques } from '../src/dados/catalogo.js'
+import { categorias, produtos, servicos, portfolio, destaques, opcoesArte } from '../src/dados/catalogo.js'
 
 const texto = (v) => (v == null ? 'null' : `'${String(v).replaceAll("'", "''")}'`)
 const lista = (arr) => `array[${arr.map(texto).join(', ')}]::text[]`
@@ -21,6 +21,8 @@ const sql = [
     produtos.map((p, i) => [texto(p.id), texto(p.categoria), texto(p.nome), texto(p.descricao), lista(p.detalhes),
       p.precoBase, texto(p.unidade), texto(p.imagem), texto(p.prazo), i])),
   insert('produto_opcoes', ['produto_id', 'tipo', 'nome', 'fator', 'ordem'], opcoes),
+  insert('opcoes_arte', ['nome', 'taxa', 'so_editor', 'ordem'],
+    opcoesArte.map((o, i) => [texto(o.nome), o.taxa, Boolean(o.soEditor), i])),
   insert('servicos', ['id', 'titulo', 'descricao', 'imagem', 'ordem'],
     servicos.map((s, i) => [texto(s.id), texto(s.titulo), texto(s.descricao), texto(s.imagem), i])),
   insert('portfolio', ['titulo', 'servico', 'imagem', 'ordem'],

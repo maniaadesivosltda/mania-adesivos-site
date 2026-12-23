@@ -64,6 +64,12 @@ insert into public.produto_opcoes (produto_id, tipo, nome, fator, ordem) values
   ('lona-toldo', 'acabamento', 'Lona padrão', 1, 0),
   ('lona-toldo', 'acabamento', 'Lona reforçada', 1.25, 1);
 
+insert into public.opcoes_arte (nome, taxa, so_editor, ordem) values
+  ('Tenho arte pronta (PDF vetorial)', 0, false, 0),
+  ('Enviarei depois', 0, false, 1),
+  ('Preciso de criação da arte', 0, false, 2),
+  ('Criei no editor do site', 5, true, 3);
+
 insert into public.servicos (id, titulo, descricao, imagem, ordem) values
   ('plotagem-veiculos', 'Plotagem de veículos', 'Envelopamento total ou parcial e identificação de frotas.', 'img/trabalhos/plotagem-veiculo.webp', 0),
   ('fachadas-sinalizacao', 'Fachadas e sinalização', 'Letreiros, placas, vitrines e comunicação da sua loja.', 'img/trabalhos/fachada.webp', 1),
