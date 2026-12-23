@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 const base = process.env.BASE_PATH ? process.env.BASE_PATH.replace(/\/?$/, '/') : '/'
 
 // Páginas do site (cada uma vira uma pasta com index.html no build).
-const paginas = ['index.html', 'entrar/index.html', 'conta/index.html', 'criar-arte/index.html', 'privacidade/index.html']
+const paginas = ['index.html', 'entrar/index.html', 'conta/index.html', 'criar-arte/index.html', 'privacidade/index.html', 'admin/index.html']
 
 export default defineConfig({
   base,

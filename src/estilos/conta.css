@@ -97,5 +97,25 @@
   .numeros b { font-size: 28px; }
   .grade-campos { grid-template-columns: 1fr; }
   .linha-conta summary { flex-wrap: wrap; }
+  .linha-conta summary .linha-titulo { flex-basis: 100%; }
   .aviso-conta { flex-wrap: wrap; }
+}
+
+/* Painel da equipe (/admin/) */
+.numeros-4 { grid-template-columns: repeat(4, 1fr); }
+.faturamento { display: flex; align-items: center; gap: var(--espaco-3); margin-top: var(--espaco-4); padding: var(--espaco-4) var(--espaco-5); border-radius: var(--raio); background: var(--cor-grafite); color: #fff; }
+.faturamento small { color: #b8babf; }
+.filtros-admin { display: flex; flex-wrap: wrap; gap: var(--espaco-2); margin-bottom: var(--espaco-4); }
+.chip { padding: 8px 14px; border: 1px solid var(--cor-linha); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; }
+.chip[aria-pressed="true"] { border-color: var(--cor-vermelho); background: var(--cor-vermelho); color: #fff; }
+.acoes-admin { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); margin-top: var(--espaco-3); }
+.seletor-status select { height: 42px; padding: 0 var(--espaco-3); border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: #fff; font-weight: 600; }
+.tabela-rolagem { overflow-x: auto; border: 1px solid var(--cor-linha); border-radius: var(--raio); background: #fff; }
+.tabela-admin { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela-admin th, .tabela-admin td { padding: 12px 14px; border-bottom: 1px solid var(--cor-linha); text-align: left; vertical-align: top; }
+.tabela-admin th { background: var(--cor-fundo); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--cor-texto-suave); }
+.tabela-admin small { color: var(--cor-texto-suave); }
+.link-equipe { color: var(--cor-vermelho) !important; }
+@media (max-width: 700px) {
+  .numeros-4 { grid-template-columns: repeat(2, 1fr); }
 }

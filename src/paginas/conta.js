@@ -23,6 +23,7 @@ import {
   meusFavoritos, alternarFavorito, STATUS_PEDIDO, STATUS_ORCAMENTO,
 } from '../servicos/conta.js'
 import { minhasArtes, excluirArte } from '../servicos/artes.js'
+import { ehEquipe } from '../servicos/admin.js'
 import {
   nomeCompleto, telefoneParaBanco, formatarTelefone, formatarCpf, senhaValida, apenasDigitos,
 } from '../servicos/validacao.js'
@@ -277,6 +278,9 @@ function secaoDados() {
         aceita_novidades: f.novidades.checked,
       }))
       desenharQuemSou()
+  if (ehEquipe(perfil)) {
+    porId('sairConta').insertAdjacentHTML('beforebegin', `<a class="link-equipe" href="${BASE}admin/">${icone('layers')}Painel da equipe</a>`)
+  }
       mostrarAviso('Dados salvos')
     } catch (erro) {
       erroGeral(dados, erro.message)
