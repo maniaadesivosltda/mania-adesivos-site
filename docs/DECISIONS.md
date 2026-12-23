@@ -43,6 +43,11 @@ Formato: data · decisão · motivo. Propostas ainda não aprovadas ficam em "Em
 - **23/12/2026 · Logo transparente gerada a partir da original.**
   O fundo grafite da `logo.webp` aparecia como caixa sobre fotos. A `logo-transparente.webp` foi recortada por cor (serve só em fundo escuro). Versões finais em alta e para fundo claro: ver ROADMAP.
 
+- **23/12/2026 · Modo demonstração no site publicado.**
+  Pedido do cliente: mostrar login, Minha conta e o painel da equipe antes de existir o Supabase na nuvem. Sem banco, os dados ficam no navegador de quem testa, com contas fictícias de senha pública. Desliga sozinho quando o banco for configurado.
+- **23/12/2026 · Painel da equipe em `/admin/`, com permissões no banco.**
+  Leitura de tudo para os papéis da equipe e mudança de status por função que confere o papel. O papel só é dado pelo SQL/Studio, nunca pelo site.
+
 ## Em aberto (aguardando aprovação)
 
 - **Texto do PDF do editor: manter como texto ou converter em curvas.**

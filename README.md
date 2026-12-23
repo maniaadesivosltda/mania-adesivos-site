@@ -30,7 +30,18 @@ Copie `.env.example` para `.env.local` e preencha com a URL e a chave `publishab
 Pedidos, orçamentos e arquivos podem ser vistos no Supabase Studio: http://127.0.0.1:55323
 E-mails de teste (confirmação de cadastro, nova senha) chegam no Mailpit: http://127.0.0.1:55324
 O login por CPF usa a Edge Function `supabase/functions/login-cpf`, servida pelo próprio `db:start`.
-Atenção: `db:seed` apaga também as contas de teste.
+O `db:seed` recria o banco e as contas de teste locais (`supabase/contas-teste.sql`, dados fictícios):
+
+| Conta | E-mail | Senha |
+|---|---|---|
+| Cliente | cliente@example.com | Cliente2026 |
+| Administrador | admin@example.com | Admin2026 |
+
+O painel da equipe fica em http://localhost:5173/admin/.
+
+### Modo demonstração (site publicado)
+
+Sem as variáveis `VITE_SUPABASE_*`, o site liga o modo demonstração: a página Entrar mostra os botões "Entrar como cliente" (cliente@demo.mania / cliente123) e "Entrar como equipe" (admin@demo.mania / admin123). Os dados ficam só no navegador. Para desligar, `modoDemonstracao: false` em `src/config/loja.js`.
 
 Login com Google (opcional): criar um cliente OAuth na conta Google da Mania, colocar `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` em `supabase/.env` (fora do git) e ligar `auth.external.google.enabled` em `supabase/config.jsonc`.
 

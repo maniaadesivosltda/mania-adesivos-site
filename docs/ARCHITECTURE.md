@@ -8,12 +8,12 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 | Caminho | Responsabilidade |
 |---|---|
 | `index.html` | Loja: estrutura da página e conteúdo fixo (SEO: textos, endereço, dados estruturados). |
-| `entrar/`, `conta/`, `criar-arte/`, `privacidade/` | Demais páginas (login e cadastro, Minha conta, editor, termos). Cada uma tem o script em `src/paginas/`. |
+| `entrar/`, `conta/`, `admin/`, `criar-arte/`, `privacidade/` | Demais páginas (login e cadastro, Minha conta, painel da equipe, editor, termos). Cada uma tem o script em `src/paginas/`. |
 | `src/main.js` | Ponto de entrada: fontes, ícones, carrega o catálogo e liga os componentes. |
 | `src/config/loja.js` | Dados da empresa (WhatsApp, endereço, links) e limites (arquivo de arte). |
 | `src/dados/catalogo.js` | Catálogo local: **fonte única** dos produtos. Gera o `supabase/seed.sql` e serve de reserva sem banco. |
-| `src/servicos/` | Regras e acesso a dados, sem DOM: `supabase` (cliente), `catalogo`, `pedidos` (pedido, orçamento, envio de arquivo), `precos`, `carrinho`, `whatsapp`, `arquivos`, `autenticacao` (login, cadastro, senha), `conta` (perfil, pedidos, endereços, favoritos), `artes` (artes salvas), `validacao` (CPF, telefone, e-mail, senha, caminho de volta). |
-| `src/paginas/` | Script de cada página além da loja: `entrar`, `conta`, `criar-arte`, `texto`. |
+| `src/servicos/` | Regras e acesso a dados, sem DOM: `supabase` (cliente), `catalogo`, `pedidos` (pedido, orçamento, envio de arquivo), `precos`, `carrinho`, `whatsapp`, `arquivos`, `autenticacao` (login, cadastro, senha), `conta` (perfil, pedidos, endereços, favoritos), `artes` (artes salvas), `admin` (painel da equipe), `demo` (modo demonstração), `validacao` (CPF, telefone, e-mail, senha, caminho de volta). |
+| `src/paginas/` | Script de cada página além da loja: `entrar`, `conta`, `admin`, `criar-arte`, `texto`. |
 | `src/editor/` | Editor "Crie sua arte": `tela` (Fabric.js), `medidas` (tamanho, sangria e margem), `fontes` (fontes da tela e do PDF), `exportar` (SVG e PDF). |
 | `src/componentes/` | Interface: um arquivo por parte da tela (vitrine, destaques, seções, cada janela), `icones.js`, `formulario.js` (campos, máscaras e erros dos formulários de conta) e `janela-termos.js` (termos em janela, lidos da página `privacidade/`). |
 | `src/utils/` | Funções genéricas: formatação, escape de HTML, caminhos de `public/`, mensagens de erro. |
@@ -35,13 +35,16 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 - **Login por CPF:** Edge Function `login-cpf` acha o e-mail pelo CPF e entra com a senha. Erro sempre genérico ("CPF ou senha incorretos") e bloqueio de 15 min após 5 erros (`tentativas_login_cpf`, sem acesso público).
 - **Taxa da arte:** a tabela `opcoes_arte` define a taxa de cada opção (R$ 5 para "Criei no editor do site", demonstrativo). `criar_pedido` soma a taxa por item.
 - **Portas locais:** 5532x (API 55321, banco 55322, Studio 55323, e-mails de teste no Mailpit 55324), para não colidir com outros projetos na máquina.
-- **Sem variáveis de ambiente** (`VITE_SUPABASE_*`), o site usa o catálogo local e o pedido segue só pelo WhatsApp.
+- **Equipe:** papéis `admin`, `atendimento` e `producao` (em `perfis`, definidos pelo SQL/Studio) veem todos os pedidos, orçamentos e perfis (`eh_equipe()`) e mudam status só pela função `alterar_status`, que valida os valores.
+- **Contas de teste locais:** `supabase/contas-teste.sql` (rodado pelo `db:seed`) cria um cliente e um admin fictícios. Nunca aplicar na nuvem.
+- **Sem variáveis de ambiente** (`VITE_SUPABASE_*`), o site usa o catálogo local e liga o **modo demonstração** (`loja.modoDemonstracao`): contas de teste, pedidos, orçamentos, endereços, favoritos e artes ficam no `localStorage` (`servicos/demo.js`), com as mesmas funções dos serviços reais. Serve só para apresentar o site; não é seguro nem compartilhado. Desligando a opção, o login some e o pedido segue só pelo WhatsApp.
 
 ## Fluxos
 
 - **Compra:** produto → personalização → carrinho (`localStorage`) → checkout → envio dos arquivos e registro do pedido (com banco) → tela de sucesso com o número e o botão do WhatsApp. Não há pagamento on-line.
 - **Orçamento:** formulário → envio da referência e registro (com banco) → prévia da mensagem → WhatsApp.
 - **Sessão:** "Manter conectado" guarda a sessão no `localStorage`; desmarcado, no `sessionStorage` (só a aba). O código do PKCE fica sempre no `localStorage`, porque os links de e-mail abrem em outra aba (`servicos/supabase.js`).
+- **Painel da equipe:** `admin/` (visão geral, pedidos com filtro e status, orçamentos, clientes). Abre só para a equipe; quem é cliente vê "Acesso restrito". Minha conta mostra o link "Painel da equipe" para esses papéis.
 - **Conta:** `entrar/` (e-mail ou CPF, Google, cadastro, esqueci a senha, completar cadastro) → volta para a página de origem (`?voltar=`, só caminhos do próprio site). `conta/` tem visão geral, pedidos, orçamentos, minhas artes, favoritos, endereços e meus dados. No checkout, nome, WhatsApp e endereço principal vêm preenchidos.
 - **Crie sua arte:** produto e tamanho (só tamanhos com medida, ex.: "20 × 30 cm") → área com sangria de 2 mm e margem de segurança → texto, formas e imagens (SVG continua vetorial) → salvar na conta (ou rascunho no navegador sem login) → PDF vetorial no tamanho final + sangria, com as fontes embutidas → carrinho com a opção "Criei no editor do site", já com o arquivo enviado.
 - **Arquivos de arte:** validados no navegador (tipo e tamanho). Ficam em memória até o checkout; se a página for recarregada, só o nome continua no carrinho e o cliente anexa o arquivo no WhatsApp.

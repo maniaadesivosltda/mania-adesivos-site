@@ -34,10 +34,11 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 
 ## Etapa 3 — Banco de dados e arquivos
 - [x] Supabase local: produtos, pedidos e orçamentos
-- [ ] Supabase na nuvem para o site publicado
+- [ ] Supabase na nuvem para o site publicado (até lá, o site publicado roda em modo demonstração)
 - [x] Cadastro e login de clientes por e-mail e CPF (local)
 - [ ] Login com Google (precisa do cliente OAuth da conta Google da Mania)
-- [ ] Painel para a equipe ver pedidos e orçamentos (hoje pelo Supabase Studio local)
+- [x] Painel da equipe: pedidos, orçamentos, clientes e status (local e demonstração)
+- [ ] Painel: dar papéis pela interface, baixar arquivos das artes, observações internas
 - [x] Envio do arquivo de arte no desenvolvimento (bucket local do Supabase)
 - [ ] Envio do arquivo em produção: Google Drive da Mania via Supabase Edge Function
 - [ ] Pagamento on-line (escolher gateway: Pix/cartão)

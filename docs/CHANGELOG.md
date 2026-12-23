@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.4.0 — 23/12/2026
+
+- Painel da equipe (`/admin/`): visão geral, pedidos com filtro e troca de status, orçamentos e clientes, com WhatsApp do cliente.
+- Permissões da equipe no banco (`eh_equipe`, `alterar_status`) e contas de teste locais (cliente e admin).
+- Modo demonstração no site publicado: contas de teste e dados guardados no navegador, com atalhos "Entrar como cliente" e "Entrar como equipe".
+
 ## 0.3.0 — 23/12/2026
 
 - Conta do cliente: cadastro com confirmação por e-mail, login por e-mail ou CPF, esqueci a senha e botão do Google (aguardando configuração).
