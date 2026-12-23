@@ -23,6 +23,7 @@ Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão em
 - **ag-psd** (MIT): abrir PSD no editor (camadas visíveis como imagens).
 - **opentype.js** (MIT): converter texto em curvas e exportar texto em arco como contorno.
 - **paper.js** (MIT): unir, interseção, subtrair e excluir sobreposição de formas no editor.
+- **imagetracerjs** (Unlicense, domínio público): vetorizar imagens no editor.
 - **lucide-static** (ISC): só no desenvolvimento, fonte dos ícones copiados para o sprite.
 
 ## Animações (npm)

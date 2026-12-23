@@ -25,6 +25,7 @@
     "@supabase/supabase-js": "^2.121.0",
     "ag-psd": "^34.2.8",
     "fabric": "^7.4.0",
+    "imagetracerjs": "^1.2.6",
     "jspdf": "^4.2.1",
     "motion": "^15.0.3",
     "opentype.js": "^2.0.2",

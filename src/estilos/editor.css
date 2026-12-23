@@ -249,3 +249,8 @@ html[data-tema="escuro"] .area-trabalho::before { background-image: url(/img/mar
 
 .nota-menu { max-width: 240px; margin: 4px 6px 8px; color: var(--cor-texto-suave); font-size: 12px; }
 .menu-exportar .btn-p { width: calc(100% - 12px); margin: 0 6px 6px; }
+
+/* Painel Imagem: seções recolhíveis */
+.corpo-painel details { border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); }
+.corpo-painel summary { padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.corpo-painel details > .opcoes-cor { padding: 0 10px 10px; }

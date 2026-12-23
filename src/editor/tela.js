@@ -9,7 +9,7 @@ const COR_GUIA_CORTE = '#e3111b'
 const COR_GUIA_SEGURANCA = '#2a7de1'
 const FOLGA_PALCO = 48 // px em volta da arte dentro da área de rolagem
 /** Propriedades próprias que vão junto no projeto salvo. */
-export const PROPS_EXTRAS = ['papel', 'nome', 'bloqueado', 'curvatura', 'corte']
+export const PROPS_EXTRAS = ['papel', 'nome', 'bloqueado', 'curvatura', 'corte', 'ajustes', 'recorte']
 const NOMES = {
   'i-text': 'Texto', text: 'Texto', textbox: 'Texto', rect: 'Retângulo', circle: 'Círculo', ellipse: 'Elipse',
   triangle: 'Triângulo', polygon: 'Polígono', polyline: 'Linha', line: 'Linha', path: 'Forma', image: 'Imagem', group: 'Grupo',

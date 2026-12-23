@@ -39,6 +39,7 @@ import { criarFerramentas } from '../editor/ferramentas.js'
 import { criarCamadas } from '../editor/camadas.js'
 import { criarPainelCor } from '../editor/painel-cor.js'
 import { criarPainelEfeitos } from '../editor/efeitos.js'
+import { criarPainelImagem } from '../editor/imagem.js'
 import { criarBarraPropriedades } from '../editor/propriedades.js'
 import { criarReguas } from '../editor/reguas.js'
 import { criarGuias } from '../editor/guias.js'
@@ -57,7 +58,7 @@ const DESLOCAR_MM = 1
 
 const parametros = new URLSearchParams(location.search)
 const opcoes = { grade: false, encaixe: true }
-let tela, formato, camadas, painelCor, efeitos, propriedades, paineis
+let tela, formato, camadas, painelCor, efeitos, painelImagem, propriedades, paineis
 let arteId = Number(parametros.get('arte')) || null
 let logado = false
 let equipe = false // admin e equipe exportam os arquivos de produção; o cliente, só a prévia com marca-d'água
@@ -104,6 +105,7 @@ function aoMudarTela() {
   camadas.desenhar()
   painelCor.sincronizar()
   efeitos.sincronizar()
+  painelImagem.sincronizar()
   porId('desfazer').disabled = !tela.podeDesfazer()
   porId('refazer').disabled = !tela.podeRefazer()
   guardarRascunho()
@@ -368,6 +370,8 @@ registrarAcao('curvatura-fim', () => tela.registrar())
 registrarAcao('booleana', async (operacao) => {
   try { await operacaoBooleana(tela, operacao) } catch (erro) { mostrarAviso(erro.message) }
 })
+registrarAcao('painel-imagem', () => paineis.abrir('imagem'))
+registrarAcao('recortar', () => { paineis.abrir('imagem'); document.querySelectorAll('#painelImagem details')[1].open = true })
 registrarAcao('nos', () => { alternarNos(tela); propriedades.atualizar() })
 registrarAcao('curvas', async () => {
   try {
@@ -447,6 +451,7 @@ async function iniciar() {
   paineis = configurarPaineis(porId('dock'))
   configurarModo(() => propriedades?.atualizar())
   painelCor = criarPainelCor({ tela, elemento: porId('painelCor') })
+  painelImagem = criarPainelImagem({ tela, elemento: porId('painelImagem'), aviso: mostrarAviso })
   efeitos = criarPainelEfeitos({ tela, elemento: porId('painelEfeitos') })
   camadas = criarCamadas({ tela, lista: porId('listaCamadas'), vazio: porId('semCamadas') })
   propriedades = criarBarraPropriedades({ tela, barra: porId('barraPropriedades'), opcoes, aoAcao })
