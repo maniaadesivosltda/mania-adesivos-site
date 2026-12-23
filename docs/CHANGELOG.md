@@ -6,4 +6,4 @@
 - Personalização de produto (tamanho, acabamento, quantidade, arte) e carrinho salvo no navegador.
 - Checkout e orçamento enviados pelo WhatsApp.
 - SEO: título, descrição, Open Graph, dados estruturados (LocalBusiness), `robots.txt` e `sitemap.xml`.
-- Publicação automática no GitHub Pages com testes antes do build.
+- Publicação automática no GitHub Pages com testes antes do build (Node 24).

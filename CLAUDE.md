@@ -14,7 +14,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 
 ### Estado atual (22/12/2026) — versão 0.1.0
 
-- **Site pronto e testado localmente** a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
+- **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
 - **GitHub:** conta **`maniaadesivosltda`** (exclusiva da Mania), repositório `mania-adesivos-site`, publicado pelo GitHub Pages via Actions. **Não usar a conta pessoal `SrTob`** neste projeto (o `gh` guarda as duas; conferir com `gh auth status`).
 - **Commits:** autor local configurado como "Mania Adesivos" com o e-mail noreply do GitHub da conta.

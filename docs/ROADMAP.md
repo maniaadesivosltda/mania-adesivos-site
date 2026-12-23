@@ -5,7 +5,8 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 ## Etapa 0 — Base do projeto
 - [x] Conta do GitHub exclusiva da Mania Adesivos (`maniaadesivosltda`), logada no `gh` desta máquina
 - [x] Estrutura do site (Vite, sem framework), testes e documentação
-- [~] Repositório `mania-adesivos-site` e publicação automática no GitHub Pages
+- [x] Repositório `mania-adesivos-site` e publicação automática no GitHub Pages (no ar em 23/12/2026)
+- [ ] Atualizar as actions do workflow para versões em Node 24 (hoje o GitHub avisa que as atuais usam Node 20, descontinuado)
 
 ## Etapa 1 — Site (versão 0.1.0, validada localmente)
 - [x] Página inicial responsiva com a identidade da logo restaurada
