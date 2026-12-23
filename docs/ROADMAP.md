@@ -49,6 +49,13 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] E-mails de confirmação e senha em português (local)
 - [ ] Cupons e carteira de créditos (existem no Quartzo; não implementados)
 - [ ] Revisão dos Termos e da Privacidade pela Mania (`privacidade/`)
+- [x] Manter conectado, continuar como visitante e termos em janela no cadastro
+
+## Imagens a produzir
+- [ ] Logo em alta, com fundo transparente: versão para fundo escuro (letras brancas) e para fundo claro (letras grafite)
+- [ ] Fotos/ilustrações próprias dos produtos e do portfólio (hoje são do mock)
+- [ ] Imagem lateral do login e imagem da chamada "Crie sua arte"
+- [ ] Imagem de compartilhamento (Open Graph) e ícones do site a partir da logo nova
 
 ## Etapa 4 — "Crie sua arte" (versão 0.3.0, validada localmente)
 - [x] Editor no navegador (Fabric.js): texto, formas, imagens, cores, fontes, desfazer

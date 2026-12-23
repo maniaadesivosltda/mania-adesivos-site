@@ -38,6 +38,11 @@ Formato: data · decisão · motivo. Propostas ainda não aprovadas ficam em "Em
 - **23/12/2026 · Google só depois do cliente OAuth da conta Google da Mania.**
   O botão já existe; enquanto o provedor estiver desligado, avisa "ainda não disponível". As chaves vão em `supabase/.env` (fora do git), nunca no código.
 
+- **23/12/2026 · Impressão 3D encaminhada para a Quartzo Studio.**
+  Pedido do cliente: a Mania não imprime em 3D. O menu e a seção Serviços abrem o catálogo da Quartzo em outra aba; a URL fica em `loja.impressao3d`.
+- **23/12/2026 · Logo transparente gerada a partir da original.**
+  O fundo grafite da `logo.webp` aparecia como caixa sobre fotos. A `logo-transparente.webp` foi recortada por cor (serve só em fundo escuro). Versões finais em alta e para fundo claro: ver ROADMAP.
+
 ## Em aberto (aguardando aprovação)
 
 - **Texto do PDF do editor: manter como texto ou converter em curvas.**

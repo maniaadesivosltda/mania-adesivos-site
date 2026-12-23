@@ -29,7 +29,8 @@ Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão em
   >
   > THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-- **Simple Icons** (https://simpleicons.org): logos do WhatsApp, Instagram, Google e Google Maps. Licença CC0 1.0.
+- **Simple Icons** (https://simpleicons.org): logos do WhatsApp, Instagram e Google Maps. Licença CC0 1.0.
+- **"G" colorido do Google** (botão "Continuar com Google" e avaliações): marca do Google, usada conforme as diretrizes de botões de login do Google, sem alterações.
   As marcas pertencem aos seus donos (Meta e Google). Elas aparecem só para indicar os canais de contato da Mania, sem sugerir parceria.
 
 ## Imagens

@@ -15,7 +15,7 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 | `src/servicos/` | Regras e acesso a dados, sem DOM: `supabase` (cliente), `catalogo`, `pedidos` (pedido, orçamento, envio de arquivo), `precos`, `carrinho`, `whatsapp`, `arquivos`, `autenticacao` (login, cadastro, senha), `conta` (perfil, pedidos, endereços, favoritos), `artes` (artes salvas), `validacao` (CPF, telefone, e-mail, senha, caminho de volta). |
 | `src/paginas/` | Script de cada página além da loja: `entrar`, `conta`, `criar-arte`, `texto`. |
 | `src/editor/` | Editor "Crie sua arte": `tela` (Fabric.js), `medidas` (tamanho, sangria e margem), `fontes` (fontes da tela e do PDF), `exportar` (SVG e PDF). |
-| `src/componentes/` | Interface: um arquivo por parte da tela (vitrine, destaques, seções, cada janela), `icones.js` e `formulario.js` (campos, máscaras e erros dos formulários de conta). |
+| `src/componentes/` | Interface: um arquivo por parte da tela (vitrine, destaques, seções, cada janela), `icones.js`, `formulario.js` (campos, máscaras e erros dos formulários de conta) e `janela-termos.js` (termos em janela, lidos da página `privacidade/`). |
 | `src/utils/` | Funções genéricas: formatação, escape de HTML, caminhos de `public/`, mensagens de erro. |
 | `src/estilos/` | CSS. `tokens.css` concentra cores, fontes e medidas; `base.css` tem botões, campos e estados; os demais são por área. |
 | `src/icones/sprite.svg` | Ícones (Lucide e Simple Icons), inseridos uma vez no `<body>` e usados com `<use href="#i-nome">`. |
@@ -41,6 +41,7 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 
 - **Compra:** produto → personalização → carrinho (`localStorage`) → checkout → envio dos arquivos e registro do pedido (com banco) → tela de sucesso com o número e o botão do WhatsApp. Não há pagamento on-line.
 - **Orçamento:** formulário → envio da referência e registro (com banco) → prévia da mensagem → WhatsApp.
+- **Sessão:** "Manter conectado" guarda a sessão no `localStorage`; desmarcado, no `sessionStorage` (só a aba). O código do PKCE fica sempre no `localStorage`, porque os links de e-mail abrem em outra aba (`servicos/supabase.js`).
 - **Conta:** `entrar/` (e-mail ou CPF, Google, cadastro, esqueci a senha, completar cadastro) → volta para a página de origem (`?voltar=`, só caminhos do próprio site). `conta/` tem visão geral, pedidos, orçamentos, minhas artes, favoritos, endereços e meus dados. No checkout, nome, WhatsApp e endereço principal vêm preenchidos.
 - **Crie sua arte:** produto e tamanho (só tamanhos com medida, ex.: "20 × 30 cm") → área com sangria de 2 mm e margem de segurança → texto, formas e imagens (SVG continua vetorial) → salvar na conta (ou rascunho no navegador sem login) → PDF vetorial no tamanho final + sangria, com as fontes embutidas → carrinho com a opção "Criei no editor do site", já com o arquivo enviado.
 - **Arquivos de arte:** validados no navegador (tipo e tamanho). Ficam em memória até o checkout; se a página for recarregada, só o nome continua no carrinho e o cliente anexa o arquivo no WhatsApp.
@@ -54,6 +55,7 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 
 ## Limitações conhecidas
 
+- O link de impressão 3D (Quartzo Studio) fica em `loja.impressao3d` (`src/config/loja.js`).
 - Telefone, endereço e horário aparecem no `index.html` (para SEO) **e** em `src/config/loja.js` (para o WhatsApp). Ao mudar, alterar os dois.
 - A URL do site está escrita em `index.html`, `public/robots.txt` e `public/sitemap.xml`. Mudar se o endereço mudar (ex.: domínio próprio).
 - O banco local só existe neste PC. Ainda não há painel para a equipe ver pedidos: por enquanto, pelo Supabase Studio (http://127.0.0.1:55323).
