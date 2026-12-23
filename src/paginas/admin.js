@@ -22,7 +22,7 @@ import { carregarCatalogo } from '../servicos/catalogo.js'
 import { urlPublica } from '../utils/caminhos.js'
 import { estaAberto } from '../servicos/horario.js'
 import { carregarEquipe, STATUS_DEPOIMENTO } from '../servicos/equipe.js'
-import { sessaoAtual, aoMudarSessao, sair, loginDisponivel, modoDemo } from '../servicos/autenticacao.js'
+import { sessaoAtual, aoMudarSessao, sair, loginDisponivel } from '../servicos/autenticacao.js'
 import { meuPerfil, STATUS_PEDIDO, STATUS_ORCAMENTO } from '../servicos/conta.js'
 import {
   todosPedidos, todosOrcamentos, todosClientes, alterarStatus, ehEquipe, ehAdmin, NOME_PAPEL,
@@ -668,7 +668,6 @@ async function iniciar() {
     conteudo.innerHTML = `<div class="estado-vazio">Esta área é só para a equipe da Mania.<br><br><a class="btn" href="${BASE}conta/">Ir para Minha conta</a></div>`
     return
   }
-  porId('seloDemo').classList.toggle('oculto', !modoDemo)
   ligarEventos()
   try {
     estado.admin = ehAdmin(perfil)

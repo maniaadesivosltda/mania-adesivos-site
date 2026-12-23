@@ -16,7 +16,7 @@ import { mostrarAviso } from '../componentes/aviso.js'
 import { campo, barraForcaSenha, prepararFormulario, validar, erroGeral, ocupado } from '../componentes/formulario.js'
 import { ligarJanelaTermos } from '../componentes/janela-termos.js'
 import {
-  loginDisponivel, modoDemo, CONTAS_DEMO, manterConectado, sessaoMantida, entrarComEmail, entrarComCpf, entrarComGoogle, cadastrar, cpfEmUso,
+  loginDisponivel, manterConectado, sessaoMantida, entrarComEmail, entrarComCpf, entrarComGoogle, cadastrar, cpfEmUso,
   reenviarConfirmacao, pedirNovaSenha, trocarSenha, sair, aoMudarSessao, cadastroCompleto,
 } from '../servicos/autenticacao.js'
 import { meuPerfil, atualizarPerfil } from '../servicos/conta.js'
@@ -34,8 +34,7 @@ let aba = parametros.get('modo') === 'cadastro' ? 'cadastro' : 'entrar'
 let telaAtual = ''
 
 const primeiroNome = (nome = '') => nome.trim().split(/\s+/)[0] || ''
-let destino = voltar // o botão "Entrar como equipe" da demonstração troca para o painel
-const irParaVoltar = () => location.replace(destino)
+const irParaVoltar = () => location.replace(voltar)
 // Visitante volta para onde estava, menos para a área logada (que mandaria de novo para cá).
 const destinoVisitante = ['conta', 'admin'].some((p) => voltar.startsWith(`${BASE}${p}`)) ? BASE : voltar
 const linkVisitante = () => `<a class="link-visitante" href="${destinoVisitante}">Continuar como visitante${icone('chevron-right', 'icone icone-p')}</a>`
@@ -91,7 +90,6 @@ function trocarAba(nova) {
 function telaEntrar(painel) {
   painel.innerHTML = `
     <h1>Entre na sua conta</h1>
-    ${modoDemo ? caixaDemo() : ''}
     ${botaoGoogle('Continuar com Google')}
     ${divisor('ou entre com e-mail ou CPF')}
     <form novalidate>
@@ -109,17 +107,6 @@ function telaEntrar(painel) {
     </div>
     ${linkVisitante()}`
   const form = painel.querySelector('form')
-  painel.querySelectorAll('[data-demo]').forEach((botao) => botao.addEventListener('click', async () => {
-    const conta = CONTAS_DEMO.find((c) => c.id === botao.dataset.demo)
-    if (conta.papel !== 'cliente') destino = `${BASE}admin/`
-    manterConectado(true)
-    try {
-      await ocupado(botao, 'Entrando…', () => entrarComEmail(conta.email, conta.senha))
-    } catch (erro) {
-      destino = voltar
-      erroGeral(form, erro.message)
-    }
-  }))
   painel.querySelector('#irCadastro').addEventListener('click', () => trocarAba('cadastro'))
   painel.querySelector('#esqueci').addEventListener('click', () => {
     const valor = form.elements.identificador.value
@@ -145,22 +132,6 @@ function telaEntrar(painel) {
       erroGeral(form, erro.message)
     }
   })
-}
-
-/** Só no modo demonstração: atalhos para as contas de teste (dados ficam neste navegador). */
-function caixaDemo() {
-  const [cliente, equipe, ...funcionarios] = CONTAS_DEMO
-  return `
-    <div class="caixa-demo">
-      <b>${icone('sparkles')}Site em demonstração</b>
-      <p>Use as contas de teste. Tudo o que você fizer fica salvo só neste navegador.</p>
-      <div class="botoes-demo">
-        <button type="button" class="btn btn-claro" data-demo="${cliente.id}">${icone('user')}Entrar como cliente</button>
-        <button type="button" class="btn btn-escuro" data-demo="${equipe.id}">${icone('layers')}Entrar como administrador</button>
-        ${funcionarios.map((f) => `<button type="button" class="btn btn-claro" data-demo="${f.id}">${icone('id-card')}Entrar como ${f.nome}</button>`).join('')}
-      </div>
-      <small>${CONTAS_DEMO.map((c) => `${c.email} · senha ${c.senha}`).join('<br>')}</small>
-    </div>`
 }
 
 // ---------- Criar conta ----------

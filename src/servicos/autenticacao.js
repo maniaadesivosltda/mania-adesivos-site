@@ -9,7 +9,6 @@ import { apenasDigitos } from './validacao.js'
 /** Login funciona com banco ou no modo demonstração (contas guardadas no navegador). */
 export const loginDisponivel = bancoConfigurado || modoDemo
 export { modoDemo }
-export { CONTAS_DEMO } from './demo.js'
 
 function cliente() {
   if (!supabase) throw new Error('Login indisponível no momento.')

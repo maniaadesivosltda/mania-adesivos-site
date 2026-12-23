@@ -13,6 +13,7 @@
 - Exportar só com login: o cliente recebe prévia com marca-d'água; a equipe exporta PDF, SVG, PNG e o SVG do corte limpos.
 - Tamanho personalizado e produto "Outro" (vira orçamento); aviso para usar em tela cheia; logo da Mania como marca-d'água no fundo cinza.
 - Painel (admin) → "Produtos do editor": tamanhos, materiais e tamanho personalizado de cada produto.
+- Login sem o quadro "Site em demonstração" (atalhos e senhas) e painel sem o selo "Demonstração": as contas de teste continuam valendo digitadas (`docs/CONTAS-TESTE.md`).
 - Página do editor não trava se o banco não responder (usa o catálogo local depois de 8 s).
 
 ## 0.6.1 — 23/12/2026

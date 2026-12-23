@@ -35,8 +35,6 @@
 .admin-busca { flex: 1; max-width: 420px; margin-left: auto; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid var(--cor-linha); border-radius: 999px; background: var(--admin-fundo); color: var(--cor-texto-suave); }
 .admin-busca:focus-within { border-color: var(--cor-vermelho); background: var(--cor-superficie); box-shadow: 0 0 0 3px var(--cor-vermelho-suave); }
 .admin-busca input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; color: var(--cor-texto); }
-.admin-selo { flex: none; padding: 6px 12px; border-radius: 999px; background: #fff6e0; color: #7a5600; font-size: 12px; font-weight: 700; }
-.admin-busca.oculto + .admin-selo { margin-left: auto; }
 .admin-botao-menu { display: none; flex: none; width: 42px; height: 42px; place-items: center; border: 1px solid var(--cor-linha); border-radius: 10px; background: var(--cor-superficie); }
 
 .admin-conteudo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-5); align-content: start; padding: var(--espaco-6); }
@@ -238,7 +236,6 @@
   .admin-botao-menu { display: grid; }
   .admin-topo { flex-wrap: wrap; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); }
   .admin-busca { order: 5; flex-basis: 100%; max-width: none; margin: 0; }
-  .admin-selo { margin-left: auto; }
   .admin-conteudo { padding: var(--espaco-4); gap: var(--espaco-4); }
 
   /* Tabelas viram cartões */
@@ -279,7 +276,7 @@
 html[data-tema="escuro"] .pagina-admin { --admin-fundo: #141517; --admin-escuro: #0e0f10; }
 html[data-tema="escuro"] .admin-topo { background: #1f2023f2; }
 html[data-tema="escuro"] .admin-tabela th, html[data-tema="escuro"] .admin-tabela tbody tr:hover { background: #26272b; }
-html[data-tema="escuro"] .admin-selo, html[data-tema="escuro"] .seletor-status select.status-em_producao { background-color: #3a2e10; border-color: #5c4a1a; color: #f3cf74; }
+html[data-tema="escuro"] .seletor-status select.status-em_producao { background-color: #3a2e10; border-color: #5c4a1a; color: #f3cf74; }
 html[data-tema="escuro"] .kpi-amarelo { --kpi-suave: #3a2e10; }
 html[data-tema="escuro"] .kpi-azul { --kpi: #7aa7f5; --kpi-suave: #172a4a; }
 html[data-tema="escuro"] .admin-coluna:not(.coluna-orcamento):not(.coluna-sem):not(.coluna-pessoa) { --coluna: #3d78e0; }

@@ -41,7 +41,7 @@ O painel da equipe fica em http://localhost:5173/admin/.
 
 ### Modo demonstração (site publicado)
 
-Sem as variáveis `VITE_SUPABASE_*`, o site liga o modo demonstração: a página Entrar mostra os botões "Entrar como cliente" (cliente@demo.mania / cliente123) e "Entrar como equipe" (admin@demo.mania / admin123). Os dados ficam só no navegador. Para desligar, `modoDemonstracao: false` em `src/config/loja.js`.
+Sem as variáveis `VITE_SUPABASE_*`, o site liga o modo demonstração: o login aceita as contas de teste de `docs/CONTAS-TESTE.md` (digitadas, sem atalhos na tela). Os dados ficam só no navegador. Para desligar, `modoDemonstracao: false` em `src/config/loja.js`.
 
 Login com Google (opcional): criar um cliente OAuth na conta Google da Mania, colocar `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` em `supabase/.env` (fora do git) e ligar `auth.external.google.enabled` em `supabase/config.jsonc`.
 
