@@ -38,9 +38,9 @@
 
 /* Atalhos do início */
 .atalhos-conta { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: var(--espaco-3); }
-.atalho, .atalho-arte { position: relative; overflow: hidden; display: grid; align-content: start; gap: 4px; padding: var(--espaco-4); background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio); transition: border-color var(--transicao), transform var(--transicao), box-shadow var(--transicao); }
+.atalho, .atalho-arte { position: relative; overflow: hidden; display: grid; align-content: start; gap: 4px; padding: var(--espaco-4); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); transition: border-color var(--transicao), transform var(--transicao), box-shadow var(--transicao); }
 .atalho:hover, .atalho-arte:hover { border-color: var(--cor-vermelho); transform: translateY(-2px); box-shadow: var(--sombra-1); }
-.atalho > .icone { width: 40px; height: 40px; padding: 9px; margin-bottom: var(--espaco-2); border-radius: 12px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho); }
+.atalho > .icone { width: 40px; height: 40px; padding: 9px; margin-bottom: var(--espaco-2); border-radius: 12px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-texto); }
 .atalho small, .atalho-arte small { color: var(--cor-texto-suave); font-size: 13px; }
 .atalho-arte { min-height: 190px; align-content: end; border: 0; color: #fff; isolation: isolate; }
 .atalho-arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
@@ -51,7 +51,7 @@
 .atalho-arte small { color: #d0d1d4; }
 
 /* Pedido em andamento */
-.cartao-andamento { padding: var(--espaco-5); background: #fff; border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-vermelho); border-radius: var(--raio); }
+.cartao-andamento { padding: var(--espaco-5); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-left: 4px solid var(--cor-vermelho); border-radius: var(--raio); }
 .cartao-andamento-topo { display: flex; align-items: start; justify-content: space-between; gap: var(--espaco-3); flex-wrap: wrap; margin-bottom: var(--espaco-4); }
 .cartao-andamento .risco { color: var(--cor-vermelho); }
 .cartao-andamento h2 { font-size: 24px; margin: 6px 0 2px; }
@@ -62,15 +62,15 @@
 .progresso-pedido li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 12px; font-weight: 600; color: var(--cor-texto-suave); }
 .progresso-pedido li::before { content: ""; position: absolute; top: 15px; right: 50%; width: 100%; height: 3px; background: var(--cor-linha); z-index: 0; }
 .progresso-pedido li:first-child::before { display: none; }
-.progresso-pedido li > span { position: relative; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2px solid var(--cor-linha); font-weight: 700; }
+.progresso-pedido li > span { position: relative; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--cor-superficie); border: 2px solid var(--cor-linha); font-weight: 700; }
 .progresso-pedido li.feito, .progresso-pedido li.atual { color: var(--cor-texto); }
 .progresso-pedido li.feito::before, .progresso-pedido li.atual::before { background: var(--cor-vermelho); }
 .progresso-pedido li.feito > span { background: var(--cor-vermelho); border-color: var(--cor-vermelho); color: #fff; }
-.progresso-pedido li.atual > span { background: #fff; border-color: var(--cor-vermelho); color: var(--cor-vermelho); box-shadow: 0 0 0 4px var(--cor-vermelho-suave); }
+.progresso-pedido li.atual > span { background: var(--cor-superficie); border-color: var(--cor-vermelho); color: var(--cor-vermelho); box-shadow: 0 0 0 4px var(--cor-vermelho-suave); }
 .pedido-cancelado { display: flex; align-items: center; gap: 8px; margin-bottom: var(--espaco-3); padding: var(--espaco-3); border-radius: var(--raio-pequeno); background: #fdecea; color: var(--cor-erro) !important; font-weight: 600; }
 
 .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espaco-3); }
-.numeros a { padding: var(--espaco-4) var(--espaco-5); background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio); transition: border-color var(--transicao); }
+.numeros a { padding: var(--espaco-4) var(--espaco-5); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); transition: border-color var(--transicao); }
 .numeros a:hover { border-color: var(--cor-vermelho); }
 .numeros b { display: block; font: 800 32px/1 var(--fonte-titulo); }
 .numeros span { color: var(--cor-texto-suave); font-size: 14px; }
@@ -79,7 +79,7 @@
 .aviso-conta .btn { margin-left: auto; min-height: 38px; }
 
 .lista-conta { display: grid; gap: var(--espaco-2); }
-.linha-conta { padding: var(--espaco-4); background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio); }
+.linha-conta { padding: var(--espaco-4); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); }
 .linha-conta summary, .cabeca-linha { display: flex; align-items: center; gap: var(--espaco-3); cursor: pointer; list-style: none; }
 .cabeca-linha { cursor: default; margin-bottom: var(--espaco-2); }
 .linha-conta summary::-webkit-details-marker { display: none; }
@@ -98,7 +98,7 @@
 
 
 .grade-artes, .grade-favoritos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--espaco-3); }
-.cartao-arte { overflow: hidden; background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio); }
+.cartao-arte { overflow: hidden; background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); }
 .previa-arte { aspect-ratio: 4 / 3; display: grid; place-items: center; background: #e9e9ec; color: var(--cor-texto-suave); }
 .previa-arte img { max-width: 90%; max-height: 90%; object-fit: contain; box-shadow: var(--sombra-1); }
 .cartao-arte-info { padding: var(--espaco-3) var(--espaco-4) var(--espaco-4); }
@@ -108,11 +108,11 @@
 .acoes-arte .btn { min-height: 38px; }
 
 .grade-enderecos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--espaco-3); }
-.cartao-endereco { padding: var(--espaco-4); background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio); }
+.cartao-endereco { padding: var(--espaco-4); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); }
 .cartao-endereco b { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .cartao-endereco p { color: var(--cor-texto-suave); font-size: 14px; }
 
-.cartao-formulario { padding: var(--espaco-5); background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio); }
+.cartao-formulario { padding: var(--espaco-5); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); }
 .cartao-formulario h2 { font-size: 20px; margin-bottom: var(--espaco-4); }
 .grade-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--espaco-4); }
 

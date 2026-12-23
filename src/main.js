@@ -33,6 +33,7 @@ import { carregarEquipe, depoimentosAprovados } from './servicos/equipe.js'
 import { desenharEquipe, desenharDepoimentos, criarDialogoDepoimento } from './componentes/equipe-secao.js'
 import { iniciarStatusHorario, configurarAvisoHorario, comAvisoHorario } from './componentes/aviso-horario.js'
 import { iniciarAnimacoes } from './componentes/animacoes.js'
+import './componentes/tema.js'
 import { areas as areasLocais } from './dados/equipe.js'
 
 function obterArmazenamento() {
@@ -130,7 +131,10 @@ async function iniciar() {
     produtos,
     async aoFavoritar(produtoId, favoritar) {
       if (!loginDisponivel) return mostrarAviso('Favoritos disponíveis em breve')
-      if (!logado) return irParaLogin(`${BASE}#catalogo`)
+      if (!logado) {
+        try { sessionStorage.setItem(chavesArmazenamento.favoritoPendente, produtoId) } catch { /* sem armazenamento: só não lembra */ }
+        return irParaLogin(`${BASE}#catalogo`)
+      }
       try {
         await alternarFavorito(produtoId, favoritar)
         vitrine.marcarFavoritos(await meusFavoritos())
@@ -195,7 +199,20 @@ async function iniciar() {
       const perfil = sessao ? await meuPerfil().catch(() => null) : null
       logado = Boolean(perfil) // sessão antiga de uma conta que não existe mais conta como visitante
       desenharConta(perfil)
+      if (logado) await salvarFavoritoPendente()
       vitrine.marcarFavoritos(logado ? await meusFavoritos().catch(() => []) : [])
+    }
+    // O visitante clicou no coração, entrou na conta e voltou: o favorito já fica salvo.
+    const salvarFavoritoPendente = async () => {
+      let id = null
+      try {
+        id = sessionStorage.getItem(chavesArmazenamento.favoritoPendente)
+        sessionStorage.removeItem(chavesArmazenamento.favoritoPendente)
+      } catch { return }
+      if (!id) return
+      await alternarFavorito(id, true)
+        .then(() => mostrarAviso('Adicionado aos favoritos'))
+        .catch((erro) => mostrarAviso(erro.message))
     }
     await atualizarConta(await sessaoAtual())
     aoMudarSessao((sessao, evento) => { if (evento !== 'INITIAL_SESSION' && evento !== 'TOKEN_REFRESHED') atualizarConta(sessao) })

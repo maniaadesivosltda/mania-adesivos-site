@@ -18,7 +18,7 @@ h3 { font-size: 19px; font-weight: 700; }
 
 .oculto { display: none !important; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.pular-conteudo { position: absolute; left: 8px; top: -60px; z-index: 100; background: #fff; padding: 10px 14px; border-radius: var(--raio-pequeno); }
+.pular-conteudo { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--cor-superficie); padding: 10px 14px; border-radius: var(--raio-pequeno); }
 .pular-conteudo:focus { top: 8px; }
 .conteiner { width: 100%; max-width: var(--largura-max); padding: 0 var(--margem-lateral); margin: 0 auto; }
 .texto-suave { color: var(--cor-texto-suave); }
@@ -62,6 +62,9 @@ h3 { font-size: 19px; font-weight: 700; }
 .btn-texto .icone { transition: transform var(--transicao); }
 .btn-texto:hover .icone:last-child { transform: translate(2px, -2px); }
 @media (prefers-reduced-motion: reduce) { .btn::after { display: none; } .btn:hover { transform: none !important; } }
+/* Botão de tema (componentes/tema.js): segue a cor do lugar onde está (topo escuro ou claro). */
+.botao-tema { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; background: transparent; color: inherit; font: 600 12px/1 var(--fonte-texto); white-space: nowrap; cursor: pointer; transition: background var(--transicao), border-color var(--transicao); }
+.botao-tema:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .btn-texto { display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 0; background: none; font-weight: 700; color: var(--cor-vermelho); }
 .btn-texto:hover { color: var(--cor-vermelho-escuro); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -74,12 +77,12 @@ h3 { font-size: 19px; font-weight: 700; }
 
 /* Campos */
 .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--espaco-4); font-size: 13px; font-weight: 600; }
-.campo input, .campo textarea, .campo select { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #d5d7dc; border-radius: var(--raio-pequeno); background: #fff; font-weight: 400; transition: border-color var(--transicao), box-shadow var(--transicao); }
+.campo input, .campo textarea, .campo select { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #d5d7dc; border-radius: var(--raio-pequeno); background: var(--cor-superficie); font-weight: 400; transition: border-color var(--transicao), box-shadow var(--transicao); }
 .campo textarea { min-height: 96px; resize: vertical; }
 .campo input:focus, .campo textarea:focus, .campo select:focus { outline: none; border-color: var(--cor-vermelho); box-shadow: 0 0 0 3px #e3111b26; }
 .campo small { font-weight: 400; color: var(--cor-texto-suave); }
 .campo-arquivo { padding: var(--espaco-4); border: 1.5px dashed #c6c8cd; border-radius: var(--raio); background: #fafafa; }
-.campo-arquivo input { min-height: 0; padding: 8px; background: #fff; }
+.campo-arquivo input { min-height: 0; padding: 8px; background: var(--cor-superficie); }
 .erro-campo { color: var(--cor-erro); font-weight: 600; }
 .erro-campo:empty { display: none; }
 .linha-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--espaco-4); }

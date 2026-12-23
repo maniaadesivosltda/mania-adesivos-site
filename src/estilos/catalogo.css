@@ -1,14 +1,14 @@
 .barra-catalogo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); margin-bottom: var(--espaco-5); }
 .filtros { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
-.filtro { padding: 8px 14px; border: 1px solid var(--cor-linha); border-radius: 999px; background: #fff; color: #4a4c52; font-size: 13px; font-weight: 600; transition: all var(--transicao); }
+.filtro { padding: 8px 14px; border: 1px solid var(--cor-linha); border-radius: 999px; background: var(--cor-superficie); color: var(--cor-texto-suave); font-size: 13px; font-weight: 600; transition: all var(--transicao); }
 .filtro:hover { border-color: var(--cor-grafite); }
 .filtro[aria-pressed="true"] { background: var(--cor-grafite); border-color: var(--cor-grafite); color: #fff; }
 .controles-catalogo { display: flex; align-items: center; gap: var(--espaco-3); color: var(--cor-texto-suave); font-size: 13px; }
-.controles-catalogo select { min-height: 38px; padding: 0 10px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: #fff; color: var(--cor-texto); }
+.controles-catalogo select { min-height: 38px; padding: 0 10px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); }
 .selo-demonstrativo { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #fff6e0; color: #7a5600; font-size: 12px; font-weight: 600; }
 
 .produtos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espaco-4); }
-.produto { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--cor-linha); border-radius: var(--raio); background: #fff; transition: box-shadow var(--transicao), transform var(--transicao), border-color var(--transicao); }
+.produto { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--cor-linha); border-radius: var(--raio); background: var(--cor-superficie); transition: box-shadow var(--transicao), transform var(--transicao), border-color var(--transicao); }
 .produto:hover { border-color: #d3d5d9; box-shadow: var(--sombra-2); transform: translateY(-3px); }
 .produto-imagem { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #e8e6e4; }
 .produto-info { flex: 1; display: flex; flex-direction: column; padding: var(--espaco-4); }

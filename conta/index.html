@@ -7,6 +7,13 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#292a2d">
   <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <style>html.carregando { background: #1d1e20; } html.carregando body { visibility: hidden; }</style>
+  <script>
+    // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
+    document.documentElement.classList.add('carregando')
+    try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+    setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)
+  </script>
   <script type="module" src="/src/paginas/conta.js"></script>
 </head>
 <body class="pagina-conta">
@@ -18,6 +25,7 @@
         <a href="../#catalogo"><svg class="icone icone-p" aria-hidden="true"><use href="#i-store"></use></svg>Produtos</a>
         <a href="../criar-arte/"><svg class="icone icone-p" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Crie sua arte</a>
       </nav>
+      <button type="button" class="botao-tema" data-alternar-tema></button>
       <button type="button" class="btn btn-contorno" id="sairConta"><svg class="icone icone-p" aria-hidden="true"><use href="#i-log-out"></use></svg>Sair</button>
     </div>
   </header>

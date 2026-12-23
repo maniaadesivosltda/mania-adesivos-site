@@ -7,12 +7,20 @@
   <meta name="description" content="Como a Mania Adesivos usa e protege os seus dados no site.">
   <meta name="theme-color" content="#292a2d">
   <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <style>html.carregando { background: #1d1e20; } html.carregando body { visibility: hidden; }</style>
+  <script>
+    // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
+    document.documentElement.classList.add('carregando')
+    try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+    setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)
+  </script>
   <script type="module" src="/src/paginas/texto.js"></script>
 </head>
 <body>
   <header class="topo-conta">
     <div class="conteiner">
       <a class="marca" href="../" aria-label="Mania Adesivos — voltar para a loja"><img class="logo" src="/img/marca/logo-transparente.webp" alt="Mania Adesivos" width="645" height="406"></a>
+      <button type="button" class="botao-tema" data-alternar-tema></button>
       <a class="btn btn-contorno" href="../">Voltar à loja</a>
     </div>
   </header>

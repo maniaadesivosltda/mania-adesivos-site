@@ -7,6 +7,7 @@ import '../estilos/base.css'
 import '../estilos/dialogos.css'
 import '../estilos/acesso.css'
 import '../estilos/conta.css'
+import '../componentes/pagina-pronta.js'
 
 import { porId, escaparHtml } from '../utils/html.js'
 import { urlPublica } from '../utils/caminhos.js'

@@ -5,6 +5,7 @@
   --cor-vermelho-vivo: #f90101;     /* vermelho exato da logo, só para detalhes */
   --cor-vermelho-escuro: #b80c14;
   --cor-vermelho-suave: #fff0f0;
+  --cor-vermelho-texto: #b80c14;    /* texto vermelho sobre o fundo suave (contraste nos dois temas) */
   --cor-grafite: #292a2d;           /* fundo da logo */
   --cor-grafite-escuro: #1d1e20;
   --cor-grafite-medio: #3a3b3f;
@@ -50,6 +51,24 @@
   --margem-lateral: 24px;
   --altura-cabecalho: 132px;
   --transicao: .18s ease;
+}
+
+/* Tema escuro (o claro é o padrão). Escolhido no botão de tema (componentes/tema.js) e aplicado
+   no <head> de cada página antes da primeira pintura. Só troca os valores: o resto do CSS usa as variáveis. */
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --cor-vermelho-suave: #3b1517;
+  --cor-vermelho-texto: #ff8f94;
+  --cor-texto: #ececee;
+  --cor-texto-suave: #a5a8ae;
+  --cor-fundo: #141517;
+  --cor-superficie: #1f2023;
+  --cor-linha: #35373c;
+  --cor-sucesso: #4cc47f;
+  --cor-sucesso-suave: #13301f;
+  --cor-erro: #ff7a70;
+  --sombra-1: 0 1px 2px #0000004d, 0 1px 3px #00000066;
+  --sombra-2: 0 10px 30px #00000080;
 }
 
 @media (max-width: 800px) {

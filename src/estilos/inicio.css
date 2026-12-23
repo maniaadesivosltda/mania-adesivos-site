@@ -30,23 +30,23 @@
 .destaque-lateral .btn:hover { background: #ffe9ea; }
 
 /* Benefícios */
-.beneficios { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio); box-shadow: var(--sombra-1); }
+.beneficios { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); box-shadow: var(--sombra-1); }
 .beneficio { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-5); border-right: 1px solid var(--cor-linha); }
 .beneficio:last-child { border: 0; }
-.beneficio-icone { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho); }
+.beneficio-icone { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-texto); }
 .beneficio b { display: block; font-size: 14px; }
 .beneficio small { color: var(--cor-texto-suave); font-size: 12px; }
 
 /* Categorias */
 .categorias { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--espaco-3); }
-.cartao-categoria { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-2) var(--espaco-3); border: 1px solid var(--cor-linha); border-radius: var(--raio); background: #fff; font-weight: 700; font-size: 13px; text-align: center; transition: border-color var(--transicao), transform var(--transicao), box-shadow var(--transicao); }
+.cartao-categoria { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-2) var(--espaco-3); border: 1px solid var(--cor-linha); border-radius: var(--raio); background: var(--cor-superficie); font-weight: 700; font-size: 13px; text-align: center; transition: border-color var(--transicao), transform var(--transicao), box-shadow var(--transicao); }
 .cartao-categoria img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: #e8e6e4; }
 .cartao-categoria:hover { border-color: var(--cor-vermelho); transform: translateY(-3px); box-shadow: var(--sombra-2); }
 .cartao-categoria[aria-pressed="true"] { border-color: var(--cor-vermelho); box-shadow: 0 0 0 1px var(--cor-vermelho); }
 
 /* Serviços */
 .servicos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espaco-4); }
-.servico { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--raio); background: #fff; border: 1px solid var(--cor-linha); transition: box-shadow var(--transicao), transform var(--transicao); }
+.servico { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--raio); background: var(--cor-superficie); border: 1px solid var(--cor-linha); transition: box-shadow var(--transicao), transform var(--transicao); }
 .servico:hover { box-shadow: var(--sombra-2); transform: translateY(-3px); }
 .servico img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .servico-info { flex: 1; display: flex; flex-direction: column; align-items: start; gap: var(--espaco-2); padding: var(--espaco-5); }
@@ -73,7 +73,7 @@
 
 /* Contato */
 .contato { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--espaco-4); }
-.cartao-contato { display: flex; flex-direction: column; gap: var(--espaco-3); padding: var(--espaco-5); border: 1px solid var(--cor-linha); border-radius: var(--raio); background: #fff; }
+.cartao-contato { display: flex; flex-direction: column; gap: var(--espaco-3); padding: var(--espaco-5); border: 1px solid var(--cor-linha); border-radius: var(--raio); background: var(--cor-superficie); }
 .cartao-contato h3 { font: 800 italic 22px/1.1 var(--fonte-titulo); text-transform: uppercase; }
 .cartao-contato .linha-info { display: flex; gap: var(--espaco-3); color: var(--cor-texto-suave); }
 .cartao-contato .linha-info .icone { color: var(--cor-vermelho); margin-top: 2px; }
@@ -139,7 +139,7 @@
 
 /* Favorito nos cartões de produto */
 .produto { position: relative; }
-.botao-favorito { position: absolute; top: 10px; right: 10px; z-index: 1; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: var(--cor-texto-suave); box-shadow: var(--sombra-1); transition: color var(--transicao), transform var(--transicao); }
+.botao-favorito { position: absolute; top: 10px; right: 10px; z-index: 1; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--cor-superficie); color: var(--cor-texto-suave); box-shadow: var(--sombra-1); transition: color var(--transicao), transform var(--transicao); }
 .botao-favorito:hover { color: var(--cor-vermelho); transform: scale(1.08); }
 .botao-favorito[aria-pressed="true"] { color: var(--cor-vermelho); }
 .botao-favorito[aria-pressed="true"] .icone { fill: currentColor; }
@@ -189,7 +189,7 @@
 
 /* ---------- Depoimentos ---------- */
 .depoimentos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--espaco-4); }
-.depoimento { position: relative; display: flex; flex-direction: column; gap: var(--espaco-3); margin: 0; padding: var(--espaco-5); border-radius: var(--raio); background: #fff; border: 1px solid var(--cor-linha); transition: transform .3s cubic-bezier(.2, .8, .3, 1), box-shadow .3s; }
+.depoimento { position: relative; display: flex; flex-direction: column; gap: var(--espaco-3); margin: 0; padding: var(--espaco-5); border-radius: var(--raio); background: var(--cor-superficie); border: 1px solid var(--cor-linha); transition: transform .3s cubic-bezier(.2, .8, .3, 1), box-shadow .3s; }
 .depoimento:hover { transform: translateY(-4px); box-shadow: var(--sombra-2); }
 .depoimento::before { content: "“"; position: absolute; right: 18px; top: -6px; font: 800 80px/1 var(--fonte-titulo); color: var(--cor-vermelho-suave); }
 .depoimento blockquote { flex: 1; margin: 0; font-size: 15px; line-height: 1.55; }

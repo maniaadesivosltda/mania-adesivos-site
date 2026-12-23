@@ -6,6 +6,7 @@ import '../estilos/tokens.css'
 import '../estilos/base.css'
 import '../estilos/dialogos.css'
 import '../estilos/editor.css'
+import '../componentes/pagina-pronta.js'
 
 import { porId, escaparHtml } from '../utils/html.js'
 import { dinheiro } from '../utils/formato.js'

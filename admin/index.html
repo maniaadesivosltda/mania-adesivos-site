@@ -7,6 +7,13 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1d1e21">
   <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <style>html.carregando { background: #1d1e20; } html.carregando body { visibility: hidden; }</style>
+  <script>
+    // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
+    document.documentElement.classList.add('carregando')
+    try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+    setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)
+  </script>
   <script type="module" src="/src/paginas/admin.js"></script>
 </head>
 <body class="pagina-admin">
@@ -53,6 +60,7 @@
           <input type="search" id="buscaAdmin" placeholder="Buscar por nome, nº ou telefone" autocomplete="off">
         </label>
         <span class="admin-selo oculto" id="seloDemo">Demonstração</span>
+        <button type="button" class="botao-tema" data-alternar-tema></button>
       </header>
       <main id="conteudoAdmin" class="admin-conteudo" aria-live="polite">
         <p class="estado-carregando">Carregando o painel…</p>

@@ -8,6 +8,7 @@ import '../estilos/tokens.css'
 import '../estilos/base.css'
 import '../estilos/dialogos.css'
 import '../estilos/admin.css'
+import '../componentes/pagina-pronta.js'
 
 import { porId, escaparHtml } from '../utils/html.js'
 import { dinheiro, plural } from '../utils/formato.js'

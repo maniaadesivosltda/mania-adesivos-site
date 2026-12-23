@@ -7,6 +7,13 @@
   <meta name="description" content="Monte a arte do seu adesivo, placa ou banner no site da Mania Adesivos e pague só o material e a taxa da plataforma.">
   <meta name="theme-color" content="#292a2d">
   <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <style>html.carregando { background: #1d1e20; } html.carregando body { visibility: hidden; }</style>
+  <script>
+    // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
+    document.documentElement.classList.add('carregando')
+    try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+    setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)
+  </script>
   <script type="module" src="/src/paginas/criar-arte.js"></script>
 </head>
 <body class="pagina-editor">
@@ -14,6 +21,7 @@
     <a class="marca" href="../" aria-label="Mania Adesivos — voltar para a loja"><img class="logo" src="/img/marca/logo-transparente.webp" alt="Mania Adesivos" width="645" height="406"></a>
     <label class="nome-arte"><span class="so-leitor">Nome da arte</span><input id="nomeArte" value="Minha arte" maxlength="60"></label>
     <div class="acoes-topo-editor">
+      <button type="button" class="botao-tema" data-alternar-tema></button>
       <a class="btn btn-contorno" id="linhaConta" href="../entrar/"><svg class="icone icone-p" aria-hidden="true"><use href="#i-user"></use></svg><span>Entrar</span></a>
       <button type="button" class="btn btn-contorno" id="salvarArte"><svg class="icone icone-p" aria-hidden="true"><use href="#i-check"></use></svg>Salvar</button>
       <button type="button" class="btn btn-contorno" id="baixarPdf"><svg class="icone icone-p" aria-hidden="true"><use href="#i-download"></use></svg>PDF</button>

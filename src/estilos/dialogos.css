@@ -4,7 +4,7 @@ dialog::backdrop { background: #141416b3; backdrop-filter: blur(3px); }
 dialog[open] { animation: surgir .2s ease; }
 @keyframes surgir { from { opacity: 0; transform: translateY(12px); } }
 @keyframes subir { from { transform: translateY(100%); } }
-.dialogo-topo { position: sticky; top: 0; z-index: 3; display: flex; align-items: start; justify-content: space-between; gap: var(--espaco-4); padding: var(--espaco-5); background: #fff; border-bottom: 1px solid var(--cor-linha); }
+.dialogo-topo { position: sticky; top: 0; z-index: 3; display: flex; align-items: start; justify-content: space-between; gap: var(--espaco-4); padding: var(--espaco-5); background: var(--cor-superficie); border-bottom: 1px solid var(--cor-linha); }
 .dialogo-topo h2 { font-size: 26px; }
 .dialogo-topo p { margin-top: 4px; color: var(--cor-texto-suave); font-size: 13px; }
 .btn-fechar { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--cor-fundo); }
@@ -12,7 +12,7 @@ dialog[open] { animation: surgir .2s ease; }
 .dialogo-corpo { padding: var(--espaco-5); }
 .dialogo-corpo h3 { margin: var(--espaco-5) 0 var(--espaco-3); }
 .dialogo-corpo h3:first-child { margin-top: 0; }
-.dialogo-rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-5); background: #fff; border-top: 1px solid var(--cor-linha); }
+.dialogo-rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-5); background: var(--cor-superficie); border-top: 1px solid var(--cor-linha); }
 
 .produto-detalhe { display: grid; grid-template-columns: 220px 1fr; gap: var(--espaco-5); margin-bottom: var(--espaco-5); }
 .produto-detalhe img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: var(--raio); background: #e8e6e4; }
@@ -21,7 +21,7 @@ dialog[open] { animation: surgir .2s ease; }
 .lista-detalhes { display: grid; gap: 6px; margin-top: var(--espaco-3); font-size: 13px; }
 .lista-detalhes li { display: flex; gap: 8px; }
 .lista-detalhes .icone { color: var(--cor-sucesso); width: 16px; height: 16px; margin-top: 2px; }
-.orientacoes { margin-top: var(--espaco-2); padding: var(--espaco-3); border-radius: var(--raio-pequeno); background: #fff; font-size: 12px; font-weight: 400; color: var(--cor-texto-suave); }
+.orientacoes { margin-top: var(--espaco-2); padding: var(--espaco-3); border-radius: var(--raio-pequeno); background: var(--cor-superficie); font-size: 12px; font-weight: 400; color: var(--cor-texto-suave); }
 .orientacoes summary { cursor: pointer; font-weight: 600; color: var(--cor-texto); }
 .orientacoes ul { margin-top: 6px; padding-left: 18px; list-style: disc; }
 
@@ -65,7 +65,7 @@ dialog[open] { animation: surgir .2s ease; }
   dialog[open] { animation: subir .25s ease; }
   .dialogo-topo h2 { font-size: 22px; }
   .dialogo-rodape { padding: var(--espaco-3) var(--espaco-4); flex-wrap: wrap; }
-  .barra-total { position: sticky; bottom: 0; z-index: 2; margin: var(--espaco-4) calc(var(--espaco-4) * -1) 0; padding: var(--espaco-3) var(--espaco-4); background: #fff; box-shadow: 0 -6px 12px #0000000f; }
+  .barra-total { position: sticky; bottom: 0; z-index: 2; margin: var(--espaco-4) calc(var(--espaco-4) * -1) 0; padding: var(--espaco-3) var(--espaco-4); background: var(--cor-superficie); box-shadow: 0 -6px 12px #0000000f; }
   .barra-total b { font-size: 24px; }
   .dialogo-topo, .dialogo-corpo { padding: var(--espaco-4); }
   .produto-detalhe { grid-template-columns: 110px 1fr; gap: var(--espaco-3); }
@@ -100,7 +100,7 @@ dialog[open] { animation: surgir .2s ease; }
 @keyframes piscar { 50% { opacity: .3; } }
 @keyframes balancar { 50% { transform: rotate(-12deg) translateY(-3px); } }
 .dialogo-horario .dialogo-corpo { display: grid; gap: var(--espaco-3); text-align: center; }
-.horario-selo { justify-self: center; padding: 4px 12px; border-radius: 999px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-escuro); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.horario-selo { justify-self: center; padding: 4px 12px; border-radius: 999px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-texto); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .dialogo-horario h2 { font-size: 24px; line-height: 1.15; }
 .dialogo-horario p { color: var(--cor-texto-suave); }
 .horario-volta { display: flex; align-items: center; justify-content: center; gap: 8px; padding: var(--espaco-3); border-radius: var(--raio-pequeno); background: var(--cor-fundo); font-size: 15px; }

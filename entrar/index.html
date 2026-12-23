@@ -8,6 +8,13 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#292a2d">
   <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <style>html.carregando { background: #1d1e20; } html.carregando body { visibility: hidden; }</style>
+  <script>
+    // Esconde a página até o CSS chegar (src/componentes/pagina-pronta.js tira a classe). Segurança: 5 s.
+    document.documentElement.classList.add('carregando')
+    try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
+    setTimeout(function () { document.documentElement.classList.remove('carregando') }, 5000)
+  </script>
   <script type="module" src="/src/paginas/entrar.js"></script>
 </head>
 <body class="pagina-acesso">
@@ -31,6 +38,7 @@
         <a class="marca-acesso" href="../" aria-label="Mania Adesivos, voltar para a loja">
           <img class="logo" src="/img/marca/logo-claro.webp" alt="Mania Adesivos" width="640" height="424">
         </a>
+        <button type="button" class="botao-tema" data-alternar-tema></button>
         <a class="btn-texto voltar-loja" id="voltarLoja" href="../"><svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Voltar para a loja</a>
       </header>
 

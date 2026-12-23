@@ -64,6 +64,7 @@
     (function () {
       var raiz = document.documentElement, recarregou = false, primeira = false
       raiz.classList.add('carregando')
+      try { if (localStorage.getItem('mania-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {} // tema escolhido (componentes/tema.js)
       try { recarregou = performance.getEntriesByType('navigation')[0].type === 'reload' } catch (e) {}
       try { primeira = !localStorage.getItem('mania-ja-visitou'); localStorage.setItem('mania-ja-visitou', '1') } catch (e) {}
       if (primeira || recarregou) raiz.classList.add('montar')
@@ -83,6 +84,7 @@
       <nav aria-label="Links rápidos">
         <a href="#sobre">Sobre a Mania</a>
         <a href="#contato">Localização</a>
+        <button type="button" class="botao-tema" data-alternar-tema></button>
         <span class="status-horario" id="statusHorario"><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</span>
       </nav>
     </div>
