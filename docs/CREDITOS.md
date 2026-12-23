@@ -35,5 +35,5 @@ Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão em
 
 ## Imagens
 
-- `public/img/produtos/` e `public/img/trabalhos/` vêm do mock aprovado e são **ilustrativas**. Devem ser trocadas por fotos reais da Mania.
-- `public/img/marca/`: logo da Mania Adesivos (propriedade do cliente).
+- `public/img/produtos/` e `public/img/trabalhos/`: ilustrações fornecidas pelo cliente (23/12/2026), convertidas para WebP. Devem ser trocadas por fotos reais da Mania quando houver.
+- `public/img/marca/`: logo da Mania Adesivos e variações (`logo-claro.webp`, ícones, imagem de compartilhamento), propriedade do cliente.

@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.4.1 — 23/12/2026
+
+- Painel da equipe redesenhado: menu lateral escuro, busca, indicadores, fluxo de produção, tabelas com troca de status e janela de detalhes do pedido e do orçamento.
+- Minha conta redesenhada: faixa de perfil, abas, atalhos (pedido, orçamento, WhatsApp, editor) e linha do tempo de cada pedido.
+- Versão de celular revisada: categorias e serviços deslizam para o lado, janelas sobem de baixo com o total fixo, editor com a arte presa no topo.
+- Imagens novas do cliente (produtos, portfólio, login, "Crie sua arte", compartilhamento, ícones e logo para fundo claro).
+- Corrigido: o link "Painel da equipe" em Minha conta só aparecia depois de salvar os dados.
+
 ## 0.4.0 — 23/12/2026
 
 - Painel da equipe (`/admin/`): visão geral, pedidos com filtro e troca de status, orçamentos e clientes, com WhatsApp do cliente.

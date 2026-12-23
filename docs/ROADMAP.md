@@ -53,10 +53,9 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] Manter conectado, continuar como visitante e termos em janela no cadastro
 
 ## Imagens a produzir
-- [ ] Logo em alta, com fundo transparente: versão para fundo escuro (letras brancas) e para fundo claro (letras grafite)
-- [ ] Fotos/ilustrações próprias dos produtos e do portfólio (hoje são do mock)
-- [ ] Imagem lateral do login e imagem da chamada "Crie sua arte"
-- [ ] Imagem de compartilhamento (Open Graph) e ícones do site a partir da logo nova
+- [x] Logo para fundo claro (`logo-claro.webp`, usada no login do celular); o site segue com a logo oficial nos fundos escuros
+- [x] Ilustrações dos produtos e do portfólio, imagem do login, chamada "Crie sua arte", compartilhamento e ícones (enviadas pelo cliente em 23/12/2026)
+- [ ] Trocar as ilustrações por fotos reais de trabalhos da Mania, quando houver
 
 ## Etapa 4 — "Crie sua arte" (versão 0.3.0, validada localmente)
 - [x] Editor no navegador (Fabric.js): texto, formas, imagens, cores, fontes, desfazer
