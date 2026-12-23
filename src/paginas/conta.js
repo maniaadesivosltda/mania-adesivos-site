@@ -30,7 +30,7 @@ import {
 
 const BASE = import.meta.env.BASE_URL
 const conteudo = porId('conteudoConta')
-const SECOES = { inicio: 'Visão geral', pedidos: 'Pedidos', orcamentos: 'Orçamentos', artes: 'Minhas artes', favoritos: 'Favoritos', enderecos: 'Endereços', dados: 'Meus dados' }
+const SECOES = { inicio: 'Início', pedidos: 'Pedidos', orcamentos: 'Orçamentos', artes: 'Minhas artes', favoritos: 'Favoritos', enderecos: 'Endereços', dados: 'Meus dados' }
 let perfil = null
 let catalogo = null
 
@@ -49,25 +49,50 @@ async function obterCatalogo() {
   return catalogo
 }
 
-// ---------- Visão geral ----------
+// ---------- Início ----------
+const ETAPAS_PEDIDO = ['novo', 'em_atendimento', 'em_producao', 'pronto', 'entregue']
+
+/** Linha do tempo do pedido: o que já foi feito e em que etapa está. */
+function progresso(p) {
+  if (p.status === 'cancelado') return `<p class="pedido-cancelado">${icone('x', 'icone icone-p')}Pedido cancelado. Fale com a Mania se tiver dúvidas.</p>`
+  const atual = ETAPAS_PEDIDO.indexOf(p.status)
+  return `<ol class="progresso-pedido" aria-label="Andamento do pedido">${ETAPAS_PEDIDO.map((s, i) => `
+    <li class="${i < atual ? 'feito' : i === atual ? 'atual' : ''}"${i === atual ? ' aria-current="step"' : ''}>
+      <span>${i <= atual ? icone('check', 'icone icone-p') : i + 1}</span>${s === 'pronto' && p.entrega !== 'entrega' ? 'Pronto para retirar' : STATUS_PEDIDO[s]}</li>`).join('')}
+  </ol>`
+}
+
 async function secaoInicio() {
-  const [pedidos, orcamentos, favoritos] = await Promise.all([meusPedidos(), meusOrcamentos(), meusFavoritos()])
+  const [pedidos, orcamentos, favoritos, artes] = await Promise.all([meusPedidos(), meusOrcamentos(), meusFavoritos(), minhasArtes()])
+  const andamento = pedidos.find((p) => !['entregue', 'cancelado'].includes(p.status))
   const aviso = cadastroCompleto(perfil) ? '' : `
     <div class="aviso-conta">${icone('id-card')}<span>Complete seu cadastro para agilizar seus pedidos.</span>
       <a class="btn btn-claro" href="${BASE}entrar/?voltar=${encodeURIComponent(`${BASE}conta/`)}">Completar</a></div>`
+  const numeros = [['pedidos', pedidos.length, 'pedido', 'pedidos'], ['orcamentos', orcamentos.length, 'orçamento', 'orçamentos'],
+    ['artes', artes.length, 'arte salva', 'artes salvas'], ['favoritos', favoritos.length, 'favorito', 'favoritos']]
   conteudo.innerHTML = `
-    ${titulo(`Olá, ${primeiroNome(perfil.nome) || 'cliente'}!`)}
+    <h1 class="so-leitor">Início</h1>
     ${aviso}
-    <div class="numeros">
-      <a href="#pedidos"><b>${pedidos.length}</b><span>${pedidos.length === 1 ? 'pedido' : 'pedidos'}</span></a>
-      <a href="#orcamentos"><b>${orcamentos.length}</b><span>${orcamentos.length === 1 ? 'orçamento' : 'orçamentos'}</span></a>
-      <a href="#favoritos"><b>${favoritos.length}</b><span>${favoritos.length === 1 ? 'favorito' : 'favoritos'}</span></a>
-    </div>
-    <div class="chamada-arte">
-      <div><span class="risco">Crie sua arte</span><h2>Monte sua arte no site</h2>
-        <p>Use o editor da Mania e pague só o material e a taxa da plataforma, sem custo de criação.</p></div>
-      <a class="btn" href="${BASE}criar-arte/">${icone('pen-tool')}Abrir o editor</a>
-    </div>
+    <section class="atalhos-conta" aria-label="Atalhos">
+      <a class="atalho-arte" href="${BASE}criar-arte/">
+        <img src="${urlPublica('img/trabalhos/crie-sua-arte.webp')}" alt="" width="900" height="675" loading="lazy">
+        <span><span class="risco">Crie sua arte</span><b>Monte sua arte no editor</b>
+          <small>Sem custo de criação: você paga o material e a taxa da plataforma.</small></span>
+      </a>
+      <a class="atalho" href="${BASE}#catalogo">${icone('shopping-cart')}<b>Fazer um pedido</b><small>Adesivos, placas, banners e mais</small></a>
+      <a class="atalho" href="${BASE}#servicos">${icone('clipboard-list')}<b>Pedir orçamento</b><small>Fachadas, plotagem e projetos</small></a>
+      <a class="atalho" target="_blank" rel="noopener" href="${linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vim pela minha conta no site.')}">${icone('whatsapp')}<b>Falar no WhatsApp</b><small>Atendimento da Mania</small></a>
+    </section>
+    ${andamento ? `
+    <section class="cartao-andamento">
+      <div class="cartao-andamento-topo">
+        <div><span class="risco">Acompanhe seu pedido</span><h2>Pedido nº ${andamento.numero}</h2>
+          <p>${escaparHtml(andamento.pedido_itens.map((i) => `${i.quantidade}x ${i.produto_nome}`).join(', '))} · ${dinheiro(andamento.subtotal)}</p></div>
+        <a class="btn btn-claro" href="#pedidos">Ver detalhes</a>
+      </div>
+      ${progresso(andamento)}
+    </section>` : ''}
+    <div class="numeros">${numeros.map(([secao, total, um, varios]) => `<a href="#${secao}"><b>${total}</b><span>${total === 1 ? um : varios}</span></a>`).join('')}</div>
     <h2 class="subtitulo-conta">Últimos pedidos</h2>
     ${pedidos.length ? listaPedidos(pedidos.slice(0, 3)) : vazio('Você ainda não fez pedidos.', `<a class="btn" href="${BASE}#catalogo">Ver produtos</a>`)}`
 }
@@ -82,6 +107,7 @@ function listaPedidos(pedidos) {
         <b class="linha-valor">${dinheiro(p.subtotal)}</b>
         ${icone('chevron-down', 'icone icone-p seta')}
       </summary>
+      ${progresso(p)}
       <ul class="itens-pedido">${p.pedido_itens.map((i) => `
         <li><span><b>${escaparHtml(i.produto_nome)}</b> — ${i.quantidade}x<small>${escaparHtml(i.tamanho)} • ${escaparHtml(i.acabamento)} • ${escaparHtml(i.arte)}${Number(i.taxa_arte) ? ` • taxa da plataforma ${dinheiro(i.taxa_arte)}` : ''}</small></span>
           <b>${dinheiro(i.preco_unitario * i.quantidade + Number(i.taxa_arte || 0))}</b></li>`).join('')}
@@ -278,9 +304,6 @@ function secaoDados() {
         aceita_novidades: f.novidades.checked,
       }))
       desenharQuemSou()
-  if (ehEquipe(perfil)) {
-    porId('sairConta').insertAdjacentHTML('beforebegin', `<a class="link-equipe" href="${BASE}admin/">${icone('layers')}Painel da equipe</a>`)
-  }
       mostrarAviso('Dados salvos')
     } catch (erro) {
       erroGeral(dados, erro.message)
@@ -311,7 +334,7 @@ async function mostrarSecao() {
   const secao = location.hash.slice(1) in PAGINAS ? location.hash.slice(1) : 'inicio'
   document.title = `${SECOES[secao]} | Minha conta | Mania Adesivos`
   document.querySelectorAll('[data-secao]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.secao === secao))
-  abrirMenu(false)
+  document.querySelector(`[data-secao="${secao}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' })
   conteudo.innerHTML = '<p class="estado-carregando">Carregando…</p>'
   try {
     await PAGINAS[secao]()
@@ -323,12 +346,7 @@ async function mostrarSecao() {
 
 function desenharQuemSou() {
   porId('quemSou').innerHTML = `<span class="avatar">${escaparHtml((perfil.nome || perfil.email).trim()[0]?.toUpperCase() ?? '?')}</span>
-    <span><b>${escaparHtml(perfil.nome || 'Cliente')}</b><small>${escaparHtml(perfil.email)}</small></span>`
-}
-
-function abrirMenu(abrir) {
-  porId('menuConta').classList.toggle('aberto', abrir)
-  porId('botaoMenuConta').setAttribute('aria-expanded', String(abrir))
+    <span><small>Minha conta</small><b>Olá, ${escaparHtml(primeiroNome(perfil.nome) || 'cliente')}!</b><span>${escaparHtml(perfil.email)}</span></span>`
 }
 
 const irParaLogin = () => location.replace(`${BASE}entrar/?voltar=${encodeURIComponent(location.pathname + location.hash)}`)
@@ -346,7 +364,7 @@ async function iniciar() {
   }
   if (!perfil) return irParaLogin()
   desenharQuemSou()
-  porId('botaoMenuConta').addEventListener('click', () => abrirMenu(!porId('menuConta').classList.contains('aberto')))
+  porId('linkEquipe').classList.toggle('oculto', !ehEquipe(perfil))
   porId('sairConta').addEventListener('click', async () => { await sair(); location.replace(BASE) })
   aoMudarSessao((sessao, evento) => { if (evento === 'SIGNED_OUT') location.replace(BASE) })
   window.addEventListener('hashchange', mostrarSecao)

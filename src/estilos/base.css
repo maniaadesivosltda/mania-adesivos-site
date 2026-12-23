@@ -98,3 +98,10 @@ main.pagina-texto { padding-block: var(--espaco-6) var(--espaco-8); }
 .pagina-texto h2 { margin: var(--espaco-6) 0 var(--espaco-3); font-size: 22px; }
 .pagina-texto p, .pagina-texto li { color: #3c3e43; }
 .pagina-texto ul { list-style: disc; padding-left: 20px; display: grid; gap: 6px; }
+
+/* Etiquetas de status (pedidos e orçamentos), usadas pela conta e pelo painel da equipe */
+.etiqueta { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--cor-fundo); font-size: 12px; font-weight: 700; }
+.etiqueta-novo, .etiqueta-em_atendimento, .etiqueta-respondido { background: #e8f0fe; color: #1a56b8; }
+.etiqueta-em_producao { background: #fff6e0; color: #7a5600; }
+.etiqueta-pronto, .etiqueta-entregue, .etiqueta-aprovado { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); }
+.etiqueta-cancelado, .etiqueta-recusado { background: #fdecea; color: var(--cor-erro); }

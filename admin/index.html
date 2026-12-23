@@ -5,37 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Painel da equipe | Mania Adesivos</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#292a2d">
+  <meta name="theme-color" content="#1d1e21">
   <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
   <script type="module" src="/src/paginas/admin.js"></script>
 </head>
-<body class="pagina-conta pagina-admin">
-  <a class="pular-conteudo" href="#conteudoConta">Pular para o conteúdo</a>
-  <header class="topo-conta">
-    <div class="conteiner">
-      <a class="marca" href="../" aria-label="Mania Adesivos — voltar para a loja"><img class="logo" src="/img/marca/logo-transparente.webp" alt="Mania Adesivos" width="645" height="406"></a>
-      <button type="button" class="btn btn-escuro botao-menu-conta" id="botaoMenuConta" aria-expanded="false" aria-controls="menuConta">
-        <svg class="icone" aria-hidden="true"><use href="#i-menu"></use></svg>Menu
-      </button>
-      <a class="btn btn-contorno" href="../"><svg class="icone icone-p" aria-hidden="true"><use href="#i-store"></use></svg>Voltar à loja</a>
-    </div>
-  </header>
+<body class="pagina-admin">
+  <a class="pular-conteudo" href="#conteudoAdmin">Pular para o conteúdo</a>
+  <div class="admin">
+    <aside class="admin-lateral" id="menuAdmin" aria-label="Menu do painel">
+      <a class="admin-marca" href="../" aria-label="Mania Adesivos — ver a loja">
+        <img class="logo" src="/img/marca/logo-transparente.webp" alt="Mania Adesivos" width="645" height="406">
+      </a>
+      <span class="admin-rotulo">Painel da equipe</span>
+      <nav class="admin-nav" aria-label="Seções do painel">
+        <a href="#inicio" data-secao="inicio"><svg class="icone" aria-hidden="true"><use href="#i-house"></use></svg>Visão geral</a>
+        <a href="#pedidos" data-secao="pedidos"><svg class="icone" aria-hidden="true"><use href="#i-package"></use></svg>Pedidos<span class="contador oculto" id="contadorPedidos"></span></a>
+        <a href="#orcamentos" data-secao="orcamentos"><svg class="icone" aria-hidden="true"><use href="#i-clipboard-list"></use></svg>Orçamentos<span class="contador oculto" id="contadorOrcamentos"></span></a>
+        <a href="#clientes" data-secao="clientes"><svg class="icone" aria-hidden="true"><use href="#i-users"></use></svg>Clientes</a>
+      </nav>
+      <div class="admin-atalhos">
+        <a href="../"><svg class="icone" aria-hidden="true"><use href="#i-store"></use></svg>Ver a loja</a>
+        <a href="../conta/"><svg class="icone" aria-hidden="true"><use href="#i-id-card"></use></svg>Minha conta</a>
+      </div>
+      <div class="admin-usuario">
+        <div class="admin-quem" id="quemSou"></div>
+        <button type="button" class="admin-sair" id="sairConta" aria-label="Sair"><svg class="icone" aria-hidden="true"><use href="#i-log-out"></use></svg></button>
+      </div>
+    </aside>
+    <div class="admin-fundo-menu" id="fundoMenuAdmin" hidden></div>
 
-  <div class="conteiner layout-conta">
-    <nav class="menu-conta" id="menuConta" aria-label="Painel da equipe">
-      <div class="quem" id="quemSou"></div>
-      <a href="#inicio" data-secao="inicio"><svg class="icone" aria-hidden="true"><use href="#i-house"></use></svg>Visão geral</a>
-      <a href="#pedidos" data-secao="pedidos"><svg class="icone" aria-hidden="true"><use href="#i-package"></use></svg>Pedidos</a>
-      <a href="#orcamentos" data-secao="orcamentos"><svg class="icone" aria-hidden="true"><use href="#i-file-text"></use></svg>Orçamentos</a>
-      <a href="#clientes" data-secao="clientes"><svg class="icone" aria-hidden="true"><use href="#i-user"></use></svg>Clientes</a>
-      <a href="../conta/"><svg class="icone" aria-hidden="true"><use href="#i-id-card"></use></svg>Minha conta</a>
-      <button type="button" id="sairConta"><svg class="icone" aria-hidden="true"><use href="#i-log-out"></use></svg>Sair</button>
-    </nav>
-    <main id="conteudoConta" class="conteudo-conta" aria-live="polite">
-      <p class="estado-carregando">Carregando o painel…</p>
-    </main>
+    <div class="admin-principal">
+      <header class="admin-topo">
+        <button type="button" class="admin-botao-menu" id="botaoMenuAdmin" aria-expanded="false" aria-controls="menuAdmin" aria-label="Abrir menu">
+          <svg class="icone" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="admin-titulo">
+          <small id="dataHoje"></small>
+          <h1 id="tituloAdmin">Visão geral</h1>
+        </div>
+        <label class="admin-busca oculto" id="caixaBusca">
+          <span class="so-leitor">Buscar</span>
+          <svg class="icone icone-p" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input type="search" id="buscaAdmin" placeholder="Buscar por nome, nº ou telefone" autocomplete="off">
+        </label>
+        <span class="admin-selo oculto" id="seloDemo">Demonstração</span>
+      </header>
+      <main id="conteudoAdmin" class="admin-conteudo" aria-live="polite">
+        <p class="estado-carregando">Carregando o painel…</p>
+      </main>
+    </div>
   </div>
 
+  <dialog id="dialogoAdmin" class="dialogo-admin" aria-labelledby="tituloDialogoAdmin"></dialog>
   <div class="aviso-flutuante oculto" id="aviso" role="status" aria-live="polite"></div>
 </body>
 </html>
