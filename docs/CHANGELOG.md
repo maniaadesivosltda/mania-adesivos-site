@@ -1,6 +1,6 @@
 # Histórico de alterações
 
-## 0.8.0 — 23/12/2026 (local, não publicado)
+## 0.8.0 — 23/12/2026 (publicado)
 
 - Chat do pedido: cliente e equipe conversam em cada pedido e orçamento (Minha conta → "Mensagens"; painel → detalhes). Enter envia, mostra quem escreveu e "lida". Só o dono e a equipe veem; autor definido pelo banco.
 - Cartão do pedido refeito: aberto e destacado quando pede atenção (mensagem nova da equipe, pronto para retirar), quem cuida do pedido (foto, nome, cargo e serviço), itens com foto do produto, tamanho, material, quantidade, arte e preços, observação, total, endereço da loja com mapa.
