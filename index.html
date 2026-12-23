@@ -4,17 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mania Adesivos | Gráfica, adesivos e comunicação visual em Contagem – MG</title>
-  <meta name="description" content="Adesivos personalizados, rótulos, banners, placas, plotagem de veículos e toldos em Contagem – MG. Personalize, compre pelo site ou peça seu orçamento no WhatsApp.">
-  <meta name="theme-color" content="#292a2b">
+  <meta name="description" content="Adesivos personalizados, rótulos, banners, placas, plotagem de veículos e toldos em Contagem – MG. Personalize, faça seu pedido pelo site ou peça orçamento no WhatsApp.">
+  <meta name="theme-color" content="#292a2d">
   <link rel="canonical" href="https://maniaadesivosltda.github.io/mania-adesivos-site/">
-  <link rel="icon" type="image/webp" href="/img/marca/logo.webp">
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <link rel="apple-touch-icon" href="/img/marca/icone-192.png">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Mania Adesivos">
   <meta property="og:title" content="Mania Adesivos | Gráfica e comunicação visual">
   <meta property="og:description" content="Adesivos, impressos e comunicação visual personalizados em Contagem – MG.">
   <meta property="og:url" content="https://maniaadesivosltda.github.io/mania-adesivos-site/">
-  <meta property="og:image" content="https://maniaadesivosltda.github.io/mania-adesivos-site/img/marca/logo.webp">
+  <meta property="og:image" content="https://maniaadesivosltda.github.io/mania-adesivos-site/img/marca/compartilhar.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -22,7 +26,8 @@
     "name": "Mania Adesivos",
     "description": "Gráfica, adesivos e comunicação visual.",
     "url": "https://maniaadesivosltda.github.io/mania-adesivos-site/",
-    "image": "https://maniaadesivosltda.github.io/mania-adesivos-site/img/marca/logo.webp",
+    "image": "https://maniaadesivosltda.github.io/mania-adesivos-site/img/marca/compartilhar.jpg",
+    "logo": "https://maniaadesivosltda.github.io/mania-adesivos-site/img/marca/icone-512.png",
     "telephone": "+55-31-98905-4856",
     "address": {
       "@type": "PostalAddress",
@@ -47,11 +52,11 @@
 
   <div class="barra-topo">
     <div class="conteiner">
-      <span>Mania Adesivos • Contagem e região</span>
+      <span><svg class="icone icone-p" aria-hidden="true"><use href="#i-map-pin"></use></svg>Contagem e região</span>
       <nav aria-label="Links rápidos">
         <a href="#sobre">Sobre a Mania</a>
-        <a href="#contato">Localização e atendimento</a>
-        <span>Seg. a sex. — 9h às 18h</span>
+        <a href="#contato">Localização</a>
+        <span><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</span>
       </nav>
     </div>
   </div>
@@ -59,49 +64,40 @@
   <header class="cabecalho">
     <div class="conteiner cabecalho-principal">
       <a class="marca" href="#conteudo" aria-label="Mania Adesivos — início">
-        <img class="logo" src="/img/marca/logo.webp" alt="Mania Adesivos" width="159" height="83">
+        <img class="logo" src="/img/marca/logo.webp" alt="Mania Adesivos" width="640" height="396">
       </a>
       <form class="busca" id="formBusca" role="search">
-        <input id="campoBusca" type="search" placeholder="O que você quer personalizar?" aria-label="Buscar produtos">
-        <button type="submit" aria-label="Buscar">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-        </button>
+        <input id="campoBusca" type="search" placeholder="O que você quer personalizar?" aria-label="Buscar produtos" maxlength="60">
+        <button type="submit" aria-label="Buscar"><svg class="icone" aria-hidden="true"><use href="#i-search"></use></svg></button>
       </form>
       <div class="acoes-cabecalho">
-        <button type="button" class="acao-cabecalho" data-orcamento="">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>
+        <button type="button" class="acao-cabecalho acao-atendimento" data-orcamento="">
+          <svg class="icone icone-g" aria-hidden="true"><use href="#i-message-circle"></use></svg>
           <span><small>Precisa de ajuda?</small><b>Atendimento</b></span>
         </button>
-        <button type="button" class="acao-cabecalho" id="botaoCarrinho" aria-label="Abrir carrinho">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
-          <span><small>Meu carrinho</small><b id="totalCabecalho">R$ 0,00</b></span>
+        <button type="button" class="acao-cabecalho acao-carrinho" id="botaoCarrinho" aria-label="Abrir carrinho">
+          <svg class="icone icone-g" aria-hidden="true"><use href="#i-shopping-cart"></use></svg>
           <span class="contador-carrinho" id="contadorCarrinho">0</span>
+          <span><small>Meu carrinho</small><b id="totalCabecalho">R$ 0,00</b></span>
         </button>
       </div>
     </div>
     <div class="menu-categorias">
       <div class="conteiner">
-        <button type="button" class="btn-todas" id="botaoTodas" aria-expanded="false" aria-controls="megamenu">☰ Todas as categorias</button>
+        <button type="button" class="btn-todas" id="botaoTodas" aria-expanded="false" aria-controls="megamenu">
+          <svg class="icone" aria-hidden="true"><use href="#i-menu"></use></svg>Categorias
+        </button>
         <nav class="links-categorias" aria-label="Categorias">
           <button type="button" data-categoria="adesivos">Adesivos</button>
           <button type="button" data-categoria="rotulos">Rótulos e etiquetas</button>
           <button type="button" data-categoria="banners">Banners e faixas</button>
-          <button type="button" data-categoria="placas">Placas e sinalização</button>
+          <button type="button" data-categoria="placas">Placas</button>
           <button type="button" data-categoria="impressao">Impressão digital</button>
           <a href="#servicos">Serviços</a>
           <a href="#portfolio">Portfólio</a>
-          <button type="button" class="link-orcamento" data-orcamento="">Orçamento personalizado ↗</button>
+          <button type="button" class="link-orcamento" data-orcamento="">Orçamento personalizado<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></button>
         </nav>
-        <div class="megamenu oculto" id="megamenu">
-          <button type="button" data-categoria="todos">Todos os produtos</button>
-          <button type="button" data-categoria="adesivos">Adesivos personalizados</button>
-          <button type="button" data-categoria="rotulos">Rótulos e etiquetas</button>
-          <button type="button" data-categoria="banners">Banners e faixas</button>
-          <button type="button" data-categoria="placas">Placas e sinalização</button>
-          <button type="button" data-categoria="impressao">Impressão digital</button>
-          <button type="button" data-categoria="automotivo">Personalização automotiva</button>
-          <button type="button" data-categoria="toldos">Toldos</button>
-        </div>
+        <div class="megamenu oculto" id="megamenu"></div>
       </div>
     </div>
   </header>
@@ -109,52 +105,51 @@
   <main id="conteudo">
     <div class="conteiner area-destaques">
       <div class="grade-destaques">
-        <div class="destaque" aria-roledescription="carrossel">
-          <img class="destaque-imagem" id="destaqueImagem" src="/img/trabalhos/aplicacao-vinil.webp" alt="" width="600" height="346">
-          <div class="destaque-conteudo">
-            <div class="chamada" id="destaqueChamada">Gráfica &amp; comunicação visual</div>
+        <div class="destaque" aria-roledescription="carrossel" aria-label="Destaques">
+          <img class="destaque-imagem" id="destaqueImagem" src="/img/trabalhos/aplicacao-vinil.webp" alt="" width="800" height="380" fetchpriority="high">
+          <div class="destaque-conteudo" aria-live="polite">
+            <div class="risco" id="destaqueChamada">Gráfica &amp; comunicação visual</div>
             <h1 id="destaqueTitulo">Sua marca.<span>Em todo lugar.</span></h1>
             <p id="destaqueTexto">Adesivos, impressos e comunicação visual personalizados para sua empresa, seu veículo ou seu próximo projeto.</p>
-            <button type="button" class="btn" id="destaqueBotao">Comprar produtos <span aria-hidden="true">›</span></button>
+            <button type="button" class="btn" id="destaqueBotao"><span>Comprar produtos</span><svg class="icone" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
           </div>
           <div class="pontos" id="destaquePontos"></div>
         </div>
         <aside class="destaque-lateral">
           <div>
-            <div class="texto-pequeno" style="font-weight:bold;letter-spacing:.1em">PROJETOS SOB MEDIDA</div>
+            <div class="risco">Projetos sob medida</div>
             <h2>Precisa de algo especial?</h2>
-            <p>Plotagem, fachadas e instalações. Conte sua ideia para nossa equipe.</p>
+            <p>Plotagem, fachadas e instalações. Conte sua ideia para a nossa equipe.</p>
           </div>
-          <button type="button" class="btn" data-orcamento="">Solicitar orçamento ↗</button>
-          <img src="/img/trabalhos/fachada.webp" alt="" width="200" height="160">
+          <button type="button" class="btn" data-orcamento="">Solicitar orçamento<svg class="icone" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></button>
         </aside>
       </div>
     </div>
 
     <div class="conteiner">
       <ul class="beneficios">
-        <li class="beneficio"><span class="beneficio-icone" aria-hidden="true">✦</span><div><b>Personalize seu produto</b><small>Escolha formato e acabamento</small></div></li>
-        <li class="beneficio"><span class="beneficio-icone" aria-hidden="true">✓</span><div><b>Produção sob encomenda</b><small>Feito para sua necessidade</small></div></li>
-        <li class="beneficio"><span class="beneficio-icone" aria-hidden="true">⌂</span><div><b>Retirada na gráfica</b><small>Consulte opções de entrega</small></div></li>
-        <li class="beneficio"><span class="beneficio-icone" aria-hidden="true">✆</span><div><b>Atendimento especializado</b><small>Fale com nossa equipe</small></div></li>
+        <li class="beneficio"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-palette"></use></svg></span><div><b>Personalize seu produto</b><small>Formato, material e acabamento</small></div></li>
+        <li class="beneficio"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-file-text"></use></svg></span><div><b>Envie sua arte</b><small>PDF vetorial é o nosso padrão</small></div></li>
+        <li class="beneficio"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-store"></use></svg></span><div><b>Retire na gráfica</b><small>Ou combine a entrega</small></div></li>
+        <li class="beneficio"><span class="beneficio-icone"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg></span><div><b>Atendimento no WhatsApp</b><small>Fale direto com a equipe</small></div></li>
       </ul>
     </div>
 
-    <section id="categorias" style="padding-top:0">
+    <section id="categorias" class="secao">
       <div class="conteiner">
         <div class="titulo-secao">
-          <div><h2>Compre por categoria</h2><p>Encontre o produto ideal para seu projeto.</p></div>
-          <button type="button" class="btn-texto" data-categoria="todos">Ver tudo →</button>
+          <div><div class="risco">Catálogo</div><h2>Compre por categoria</h2><p>Encontre o produto ideal para o seu projeto.</p></div>
+          <button type="button" class="btn-texto" data-categoria="todos">Ver todos<svg class="icone icone-p" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
         </div>
         <div class="categorias" id="gradeCategorias"></div>
       </div>
     </section>
 
-    <section id="catalogo" class="catalogo">
+    <section id="catalogo" class="secao secao-branca">
       <div class="conteiner">
         <div class="titulo-secao">
-          <div><h2 id="tituloCatalogo">Produtos em destaque</h2><p>Escolha, personalize e adicione ao carrinho.</p></div>
-          <span class="texto-pequeno texto-suave">Preços demonstrativos</span>
+          <div><div class="risco">Loja</div><h2 id="tituloCatalogo">Produtos em destaque</h2><p>Escolha, personalize e adicione ao carrinho.</p></div>
+          <span class="selo-demonstrativo" id="seloPrecos">Preços demonstrativos</span>
         </div>
         <div class="barra-catalogo">
           <div class="filtros" id="filtros"></div>
@@ -168,74 +163,82 @@
             </select>
           </div>
         </div>
-        <div class="produtos" id="gradeProdutos"></div>
+        <div class="produtos" id="gradeProdutos"><div class="estado-carregando">Carregando produtos…</div></div>
       </div>
     </section>
 
-    <section id="servicos">
+    <section id="servicos" class="secao">
       <div class="conteiner">
         <div class="titulo-secao">
-          <div><h2>Soluções sob medida</h2><p>Projetos que precisam de análise técnica, medidas ou instalação.</p></div>
-          <button type="button" class="btn-texto" data-orcamento="">Pedir orçamento ↗</button>
+          <div><div class="risco">Serviços</div><h2>Soluções sob medida</h2><p>Projetos que precisam de análise técnica, medidas ou instalação.</p></div>
+          <button type="button" class="btn-texto" data-orcamento="">Pedir orçamento<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></button>
         </div>
         <div class="servicos" id="gradeServicos"></div>
       </div>
     </section>
 
-    <section id="portfolio" style="padding-top:0">
+    <section id="portfolio" class="secao" style="padding-top:0">
       <div class="conteiner">
         <div class="titulo-secao">
-          <div><h2>Inspiração para seu projeto</h2><p>Possibilidades de comunicação visual para diferentes necessidades.</p></div>
-          <button type="button" class="btn-texto" data-orcamento="">Quero um projeto assim ↗</button>
+          <div><div class="risco">Portfólio</div><h2>Inspiração para seu projeto</h2><p>Possibilidades de comunicação visual para cada necessidade.</p></div>
+          <button type="button" class="btn-texto" data-orcamento="">Quero um projeto assim<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></button>
         </div>
         <div class="portfolio" id="gradePortfolio"></div>
-        <p class="texto-pequeno texto-suave" style="margin-top:9px">Imagens ilustrativas. Em breve, trabalhos reais da Mania.</p>
+        <p class="texto-pequeno texto-suave" style="margin-top:12px">Imagens ilustrativas. Em breve, trabalhos reais da Mania.</p>
       </div>
     </section>
 
-    <section id="sobre" style="padding-top:0">
+    <section id="sobre" class="secao" style="padding-top:0">
       <div class="conteiner">
         <div class="sobre">
-          <img src="/img/trabalhos/aplicacao-vinil.webp" alt="Imagem ilustrativa de aplicação de vinil" loading="lazy" width="600" height="290">
+          <img src="/img/trabalhos/aplicacao-vinil.webp" alt="Aplicação de vinil em um carro (imagem ilustrativa)" loading="lazy" width="640" height="400">
           <div class="sobre-texto">
-            <div class="chamada">Mania Adesivos</div>
+            <div class="risco">Mania Adesivos</div>
             <h2>Da impressão à aplicação.</h2>
-            <p>Somos uma gráfica de comunicação visual, com soluções de personalização para negócios, eventos e veículos. Escolha os produtos do catálogo ou converse com a equipe para planejar um projeto especial.</p>
+            <p>Somos uma gráfica de comunicação visual em Contagem, com soluções de personalização para negócios, eventos e veículos. Compre pelo catálogo ou converse com a equipe para planejar um projeto especial.</p>
             <div class="sobre-acoes">
-              <a class="btn btn-contorno" href="#contato">Conheça nossa gráfica ↗</a>
-              <a class="btn btn-contorno" href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener">Siga no Instagram ↗</a>
+              <a class="btn btn-contorno" href="#contato">Conheça a gráfica</a>
+              <a class="btn btn-instagram" href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-instagram"></use></svg>Siga no Instagram</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="contato" style="padding-top:0">
+    <section id="contato" class="secao secao-branca">
       <div class="conteiner">
         <div class="titulo-secao">
-          <div><h2>Fale com a Mania</h2><p>Atendimento e retirada em Contagem.</p></div>
+          <div><div class="risco">Contato</div><h2>Fale com a Mania</h2><p>Atendimento e retirada em Contagem.</p></div>
         </div>
         <div class="contato">
           <div class="cartao-contato">
-            <h3>Visite nossa gráfica</h3>
-            <address style="font-style:normal">
-              <p>Av. Coronel Benjamim Guimarães, 967<br>Industrial, Contagem – MG</p>
-              <p>Segunda a sexta-feira, das 9h às 18h</p>
-              <p>Telefone: <a href="tel:+5531989054856">(31) 98905-4856</a></p>
-              <p>Instagram: <a href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener">@maniaadesivos</a></p>
+            <h3>Visite a gráfica</h3>
+            <address style="font-style:normal;display:grid;gap:10px">
+              <div class="linha-info"><svg class="icone" aria-hidden="true"><use href="#i-map-pin"></use></svg><span>Av. Coronel Benjamim Guimarães, 967<br>Industrial, Contagem – MG</span></div>
+              <div class="linha-info"><svg class="icone" aria-hidden="true"><use href="#i-clock"></use></svg><span>Segunda a sexta, das 9h às 18h</span></div>
+              <div class="linha-info"><svg class="icone" aria-hidden="true"><use href="#i-phone"></use></svg><a href="tel:+5531989054856">(31) 98905-4856</a></div>
             </address>
-            <a class="btn btn-escuro" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Mania+Adesivos+Contagem&amp;query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4">Como chegar ↗</a>
+            <a class="btn btn-escuro" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Mania+Adesivos+Contagem&amp;query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4"><svg class="icone" aria-hidden="true"><use href="#i-googlemaps"></use></svg>Como chegar</a>
           </div>
           <div class="cartao-contato">
-            <h3>Avaliações no Google</h3>
+            <h3><span class="so-leitor">Avaliações no </span><svg class="icone icone-g marca-google" aria-hidden="true" style="display:inline;vertical-align:-4px"><use href="#i-google"></use></svg> Avaliações</h3>
             <div class="nota-google">
               <b>4,3</b>
-              <span class="estrelas" role="img" aria-label="4,3 de 5 estrelas">★★★★☆</span>
-              <span class="texto-suave">12 avaliações</span>
+              <div>
+                <div class="estrelas" role="img" aria-label="4,3 de 5 estrelas">
+                  <svg class="icone" aria-hidden="true"><use href="#i-star"></use></svg><svg class="icone" aria-hidden="true"><use href="#i-star"></use></svg><svg class="icone" aria-hidden="true"><use href="#i-star"></use></svg><svg class="icone" aria-hidden="true"><use href="#i-star"></use></svg><svg class="icone vazia" aria-hidden="true"><use href="#i-star"></use></svg>
+                </div>
+                <span class="texto-suave texto-pequeno">12 avaliações no Google</span>
+              </div>
             </div>
-            <p>Confira a experiência de outros clientes.</p>
-            <a class="btn btn-claro" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Mania+Adesivos+Contagem&amp;query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4">Ver no Google ↗</a>
-            <p class="texto-pequeno">Dados públicos de referência, não atualizados automaticamente.</p>
+            <p class="texto-suave">Veja o que os clientes dizem sobre a Mania.</p>
+            <a class="btn btn-claro" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Mania+Adesivos+Contagem&amp;query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4">Ver avaliações<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          </div>
+          <div class="cartao-contato">
+            <h3>Redes e WhatsApp</h3>
+            <div class="linha-info"><span class="marca-instagram"><svg class="icone icone-g" aria-hidden="true"><use href="#i-instagram"></use></svg></span><span>Acompanhe nossos trabalhos no <a href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener">@maniaadesivos</a></span></div>
+            <p class="texto-suave">Prefere conversar? Chame a equipe no WhatsApp e envie sua arte por lá.</p>
+            <a class="btn btn-whatsapp" id="botaoWhatsappContato" href="#contato" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Chamar no WhatsApp</a>
           </div>
         </div>
       </div>
@@ -246,8 +249,13 @@
     <div class="conteiner">
       <div class="rodape-principal">
         <div>
-          <img class="logo" src="/img/marca/logo.webp" alt="Mania Adesivos" width="150" height="83" loading="lazy">
-          <p>Gráfica, adesivos e comunicação visual.</p>
+          <img class="logo" src="/img/marca/logo.webp" alt="Mania Adesivos" width="640" height="396" loading="lazy">
+          <p class="rodape-descricao">Gráfica, adesivos e comunicação visual em Contagem – MG.</p>
+          <div class="redes">
+            <a href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener" aria-label="Instagram da Mania Adesivos"><svg class="icone" aria-hidden="true"><use href="#i-instagram"></use></svg></a>
+            <a id="botaoWhatsappRodape" href="#contato" target="_blank" rel="noopener" aria-label="WhatsApp da Mania Adesivos"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg></a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Mania+Adesivos+Contagem&amp;query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4" target="_blank" rel="noopener" aria-label="Mania Adesivos no Google Maps"><svg class="icone" aria-hidden="true"><use href="#i-googlemaps"></use></svg></a>
+          </div>
         </div>
         <div>
           <h2>Produtos</h2>
@@ -265,36 +273,35 @@
         </div>
         <div>
           <h2>Atendimento</h2>
-          <a href="tel:+5531989054856">(31) 98905-4856</a>
-          <a href="https://www.instagram.com/maniaadesivos/" target="_blank" rel="noopener">Instagram</a>
-          <button type="button" data-orcamento="">Solicite seu orçamento</button>
-          <p>Seg. a sex. — 9h às 18h</p>
+          <a href="tel:+5531989054856"><svg class="icone icone-p" aria-hidden="true"><use href="#i-phone"></use></svg>(31) 98905-4856</a>
+          <p><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</p>
+          <button type="button" data-orcamento=""><svg class="icone icone-p" aria-hidden="true"><use href="#i-message-circle"></use></svg>Solicitar orçamento</button>
         </div>
       </div>
       <div class="rodape-nota">
-        <span>© <span id="anoAtual">2026</span> Mania Adesivos.</span>
+        <span>© <span id="anoAtual">2026</span> Mania Adesivos. Todos os direitos reservados.</span>
         <span>Preços demonstrativos, sujeitos a confirmação.</span>
       </div>
     </div>
   </footer>
 
   <a class="botao-whatsapp" id="botaoWhatsapp" href="#contato" target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg>
+    <svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>
   </a>
 
   <dialog id="dialogoProduto" aria-labelledby="tituloDialogoProduto">
     <div class="dialogo-topo">
-      <div><h2 id="tituloDialogoProduto">Personalizar produto</h2><p>Escolha as características e a quantidade.</p></div>
-      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar">×</button>
+      <div><h2 id="tituloDialogoProduto">Personalizar</h2><p>Escolha as características e a quantidade.</p></div>
+      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar"><svg class="icone" aria-hidden="true"><use href="#i-x"></use></svg></button>
     </div>
     <div class="dialogo-corpo">
       <div class="produto-detalhe">
-        <img id="imagemProduto" alt="" width="290" height="290">
+        <img id="imagemProduto" alt="" width="220" height="220">
         <div>
           <span class="produto-categoria" id="categoriaProduto"></span>
           <h3 id="nomeProduto"></h3>
           <p id="descricaoProduto"></p>
-          <p id="unidadeProduto"></p>
+          <ul class="lista-detalhes" id="detalhesProduto"></ul>
         </div>
       </div>
       <form id="formProduto">
@@ -303,99 +310,102 @@
           <label class="campo">Material / acabamento<select name="acabamento"></select></label>
         </div>
         <div class="linha-2">
-          <label class="campo">Quantidade de kits / unidades<input type="number" name="quantidade" min="1" max="100" value="1" required></label>
+          <label class="campo"><span id="rotuloQuantidade">Quantidade</span><input type="number" name="quantidade" min="1" max="100" value="1" required inputmode="numeric"></label>
           <label class="campo">Arte para impressão<select name="arte" id="arteProduto"></select></label>
         </div>
         <label class="campo campo-arquivo">Arquivo da arte ou referência (opcional)
           <input type="file" name="arquivo" id="arquivoProduto">
           <small id="dicaArquivoProduto"></small>
+          <details class="orientacoes"><summary>Como preparar o arquivo</summary><ul id="orientacoesArte"></ul></details>
           <span class="erro-campo" id="erroArquivoProduto" role="alert"></span>
         </label>
         <div class="barra-total">
           <div><div class="texto-pequeno texto-suave">Total estimado</div><b id="totalProduto"></b></div>
-          <button class="btn" type="submit">Adicionar ao carrinho +</button>
+          <button class="btn" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-shopping-cart"></use></svg>Adicionar ao carrinho</button>
         </div>
-        <p class="aviso">Valores, tamanhos e acabamentos demonstrativos, sujeitos à confirmação da Mania Adesivos.</p>
+        <p class="aviso">Valores demonstrativos, confirmados pela equipe da Mania antes da produção.</p>
       </form>
     </div>
   </dialog>
 
   <dialog id="dialogoCarrinho" aria-labelledby="tituloDialogoCarrinho">
     <div class="dialogo-topo">
-      <div><h2 id="tituloDialogoCarrinho">Meu carrinho</h2><p>Revise os produtos antes de continuar.</p></div>
-      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar">×</button>
+      <div><h2 id="tituloDialogoCarrinho">Meu carrinho</h2><p>Revise os produtos antes de finalizar.</p></div>
+      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar"><svg class="icone" aria-hidden="true"><use href="#i-x"></use></svg></button>
     </div>
     <div class="dialogo-corpo">
       <div id="itensCarrinho"></div>
       <div id="rodapeCarrinho">
         <div class="resumo">
-          <div><span>Subtotal dos produtos</span><b id="subtotalCarrinho"></b></div>
-          <div><span>Entrega</span><span class="texto-suave">Definir no checkout</span></div>
+          <div><span>Subtotal</span><b id="subtotalCarrinho"></b></div>
+          <div><span>Entrega</span><span class="texto-suave">Retirada grátis ou a combinar</span></div>
         </div>
-        <button type="button" class="btn btn-largo" id="botaoFinalizar">Continuar para finalizar →</button>
-        <button type="button" class="btn btn-claro btn-largo" data-fechar style="margin-top:9px">Continuar comprando</button>
+        <button type="button" class="btn btn-largo" id="botaoFinalizar">Finalizar pedido<svg class="icone" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+        <button type="button" class="btn btn-claro btn-largo" data-fechar style="margin-top:8px">Continuar comprando</button>
       </div>
     </div>
   </dialog>
 
   <dialog id="dialogoCheckout" aria-labelledby="tituloDialogoCheckout">
     <div class="dialogo-topo">
-      <div><h2 id="tituloDialogoCheckout">Finalizar pedido</h2><p>O pedido é enviado para a equipe pelo WhatsApp, que confirma valores, prazo e pagamento.</p></div>
-      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar">×</button>
+      <div><h2 id="tituloDialogoCheckout">Finalizar pedido</h2><p>A equipe confirma valores, prazo e pagamento pelo WhatsApp.</p></div>
+      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar"><svg class="icone" aria-hidden="true"><use href="#i-x"></use></svg></button>
     </div>
     <div class="dialogo-corpo">
       <form id="formCheckout">
+        <div class="estado-erro" id="erroCheckout" role="alert"></div>
         <h3>1. Seus dados</h3>
         <div class="linha-2">
-          <label class="campo">Nome<input name="nome" autocomplete="name" placeholder="Nome completo" required maxlength="80"></label>
-          <label class="campo">Telefone / WhatsApp<input name="telefone" type="tel" autocomplete="tel" placeholder="(31) 99999-9999" required pattern="[0-9\s\(\)\+\-]{10,20}" title="Informe um telefone com DDD"></label>
+          <label class="campo">Nome<input name="nome" autocomplete="name" placeholder="Nome completo" required minlength="2" maxlength="80"></label>
+          <label class="campo">WhatsApp<input name="telefone" type="tel" autocomplete="tel" placeholder="(31) 99999-9999" required pattern="[0-9\s\(\)\+\-]{10,20}" title="Informe um telefone com DDD"></label>
         </div>
         <h3>2. Recebimento</h3>
         <label class="opcao"><input type="radio" name="entrega" value="retirada" checked><span><b>Retirar na Mania Adesivos</b><small>Contagem – MG • sem custo</small></span></label>
         <label class="opcao"><input type="radio" name="entrega" value="entrega"><span><b>Entrega</b><small>Taxa combinada com a equipe</small></span></label>
         <label class="campo oculto" id="campoEndereco">Endereço de entrega<input name="endereco" autocomplete="street-address" placeholder="Rua, número, bairro e cidade" maxlength="160"></label>
-        <label class="campo">Observações (opcional)<textarea name="observacoes" maxlength="500" placeholder="Prazo desejado, detalhes da arte..."></textarea></label>
-        <div class="resumo">
-          <div class="total"><span>Subtotal</span><span id="subtotalCheckout"></span></div>
-        </div>
-        <button class="btn btn-largo" type="submit">Enviar pedido pelo WhatsApp ↗</button>
-        <button type="button" class="btn btn-claro btn-largo" id="voltarCarrinho" style="margin-top:9px">Voltar</button>
-        <p class="aviso">Pagamento combinado com a equipe. Se tiver arquivos de arte, anexe na conversa do WhatsApp.</p>
+        <label class="campo">Observações (opcional)<textarea name="observacoes" maxlength="500" placeholder="Prazo desejado, detalhes da arte…"></textarea></label>
+        <div class="resumo"><div class="total"><span>Subtotal</span><span id="subtotalCheckout"></span></div></div>
+        <button class="btn btn-largo" type="submit" id="botaoConfirmarPedido">Confirmar pedido<svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></button>
+        <button type="button" class="btn btn-claro btn-largo" id="voltarCarrinho" style="margin-top:8px">Voltar ao carrinho</button>
       </form>
       <div id="sucessoCheckout" class="estado-sucesso oculto" role="status">
-        <div class="icone-sucesso" aria-hidden="true">✓</div>
-        <h2>Pedido enviado para o WhatsApp!</h2>
-        <p>Confira a mensagem na conversa e envie. A equipe da Mania responde com valores finais, prazo e pagamento.</p>
-        <button type="button" class="btn btn-largo" data-fechar>Voltar à loja</button>
+        <div class="icone-sucesso"><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></div>
+        <h2>Pedido pronto!</h2>
+        <span class="numero-registro oculto" id="numeroPedido"></span>
+        <p id="textoSucessoCheckout">Envie a mensagem no WhatsApp para a equipe confirmar valores, prazo e pagamento.</p>
+        <a class="btn btn-whatsapp btn-largo" id="linkWhatsappPedido" href="#" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Enviar pelo WhatsApp</a>
+        <button type="button" class="btn btn-claro btn-largo" data-fechar style="margin-top:8px">Voltar à loja</button>
       </div>
     </div>
   </dialog>
 
   <dialog id="dialogoOrcamento" aria-labelledby="tituloDialogoOrcamento">
     <div class="dialogo-topo">
-      <div><h2 id="tituloDialogoOrcamento">Orçamento personalizado</h2><p>Para serviços de aplicação, instalação ou projetos especiais.</p></div>
-      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar">×</button>
+      <div><h2 id="tituloDialogoOrcamento">Orçamento</h2><p>Para aplicação, instalação ou projetos especiais.</p></div>
+      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar"><svg class="icone" aria-hidden="true"><use href="#i-x"></use></svg></button>
     </div>
     <div class="dialogo-corpo">
       <form id="formOrcamento">
+        <div class="estado-erro" id="erroOrcamento" role="alert"></div>
         <label class="campo">Serviço<select name="servico"></select></label>
         <div class="linha-2">
-          <label class="campo">Nome<input name="nome" required maxlength="80" placeholder="Seu nome" autocomplete="name"></label>
+          <label class="campo">Nome<input name="nome" required minlength="2" maxlength="80" placeholder="Seu nome" autocomplete="name"></label>
           <label class="campo">Medidas / veículo<input name="medidas" maxlength="80" placeholder="Ex.: 100 × 50 cm"></label>
         </div>
-        <label class="campo">Detalhes<textarea name="detalhes" required maxlength="800" placeholder="Conte o que você precisa..."></textarea></label>
+        <label class="campo">Detalhes<textarea name="detalhes" required minlength="3" maxlength="800" placeholder="Conte o que você precisa…"></textarea></label>
         <label class="campo campo-arquivo">Referência (opcional)
           <input name="referencia" type="file">
-          <small>O arquivo não é enviado pelo site: anexe na conversa do WhatsApp.</small>
+          <small id="dicaArquivoOrcamento"></small>
           <span class="erro-campo" id="erroArquivoOrcamento" role="alert"></span>
         </label>
-        <button class="btn btn-largo" type="submit">Preparar mensagem para WhatsApp ↗</button>
+        <button class="btn btn-largo" type="submit" id="botaoPrepararOrcamento">Continuar<svg class="icone" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
       </form>
       <div class="oculto" id="previaOrcamento">
         <h3>Revise sua mensagem</h3>
+        <span class="numero-registro oculto" id="numeroOrcamento"></span>
         <div class="previa-mensagem" id="mensagemOrcamento"></div>
-        <button type="button" class="btn btn-largo" id="enviarOrcamento">Abrir WhatsApp ↗</button>
-        <button type="button" class="btn btn-claro btn-largo" id="editarOrcamento" style="margin-top:9px">Editar</button>
+        <a class="btn btn-whatsapp btn-largo" id="enviarOrcamento" href="#" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Enviar pelo WhatsApp</a>
+        <button type="button" class="btn btn-claro btn-largo" id="editarOrcamento" style="margin-top:8px">Editar</button>
       </div>
     </div>
   </dialog>

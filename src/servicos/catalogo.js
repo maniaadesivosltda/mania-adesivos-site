@@ -1,16 +1,53 @@
-// Acesso ao catálogo. Hoje lê os dados locais; quando o banco existir,
-// só este arquivo muda (as telas continuam chamando as mesmas funções).
-import { categorias, produtos, servicos, portfolio, destaques } from '../dados/catalogo.js'
+// Acesso ao catálogo. Com banco configurado, lê do Supabase; sem banco, usa src/dados/catalogo.js.
+// As telas recebem sempre o mesmo formato, venha de onde vier.
+import * as local from '../dados/catalogo.js'
 import { normalizarTexto } from '../utils/formato.js'
+import { supabase, bancoConfigurado } from './supabase.js'
 
-export const listarCategorias = async () => categorias
-export const listarProdutos = async () => produtos
-export const listarServicos = async () => servicos
-export const listarPortfolio = async () => portfolio
-export const listarDestaques = async () => destaques
+function deBanco({ categorias, produtos, opcoes, servicos, portfolio, destaques }) {
+  const opcoesDe = (id, tipo) => opcoes
+    .filter((o) => o.produto_id === id && o.tipo === tipo)
+    .map((o) => ({ nome: o.nome, fator: Number(o.fator) }))
+  return {
+    categorias: categorias.map((c) => ({ id: c.id, nome: c.nome, nomeLongo: c.nome_longo, imagem: c.imagem })),
+    produtos: produtos.map((p) => ({
+      id: p.id, categoria: p.categoria_id, nome: p.nome, descricao: p.descricao, detalhes: p.detalhes ?? [],
+      precoBase: Number(p.preco_base), unidade: p.unidade, imagem: p.imagem, prazo: p.prazo,
+      tamanhos: opcoesDe(p.id, 'tamanho'), acabamentos: opcoesDe(p.id, 'acabamento'),
+    })),
+    servicos,
+    portfolio,
+    destaques: destaques.map((d) => ({ ...d, tituloDestaque: d.titulo_destaque })),
+  }
+}
 
-export const buscarProdutoLocal = (id) => produtos.find((p) => p.id === id)
-export const buscarCategoriaLocal = (id) => categorias.find((c) => c.id === id)
+async function lerBanco() {
+  const consulta = (tabela, colunas = '*') => supabase.from(tabela).select(colunas).order('ordem')
+  const respostas = await Promise.all([
+    consulta('categorias'), consulta('produtos'), consulta('produto_opcoes'),
+    consulta('servicos'), consulta('portfolio'), consulta('destaques'),
+  ])
+  const erro = respostas.find((r) => r.error)?.error
+  if (erro) throw erro
+  const [categorias, produtos, opcoes, servicos, portfolio, destaques] = respostas.map((r) => r.data)
+  return deBanco({ categorias, produtos, opcoes, servicos, portfolio, destaques })
+}
+
+const catalogoLocal = () => ({
+  categorias: local.categorias, produtos: local.produtos, servicos: local.servicos,
+  portfolio: local.portfolio, destaques: local.destaques,
+})
+
+/** Carrega o catálogo completo. Se o banco falhar, cai no catálogo local e avisa no console. */
+export async function carregarCatalogo() {
+  if (!bancoConfigurado) return { ...catalogoLocal(), origem: 'local' }
+  try {
+    return { ...(await lerBanco()), origem: 'banco' }
+  } catch (erro) {
+    console.warn('Banco indisponível; usando catálogo local.', erro?.message)
+    return { ...catalogoLocal(), origem: 'local' }
+  }
+}
 
 const ordenacoes = {
   relevancia: () => 0,

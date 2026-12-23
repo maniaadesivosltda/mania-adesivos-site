@@ -1,4 +1,7 @@
-// Ponto de entrada: carrega os dados e liga os componentes da página.
+// Ponto de entrada: carrega o catálogo (banco ou local) e liga os componentes da página.
+import '@fontsource-variable/inter'
+import '@fontsource-variable/saira/wght-italic.css'
+import '@fontsource-variable/saira'
 import './estilos/tokens.css'
 import './estilos/base.css'
 import './estilos/cabecalho.css'
@@ -9,12 +12,10 @@ import './estilos/rodape.css'
 
 import { porId } from './utils/html.js'
 import { loja, chavesArmazenamento } from './config/loja.js'
-import {
-  listarCategorias, listarProdutos, listarServicos, listarPortfolio, listarDestaques,
-  buscarProdutoLocal, buscarCategoriaLocal,
-} from './servicos/catalogo.js'
+import { carregarCatalogo } from './servicos/catalogo.js'
 import { criarCarrinho } from './servicos/carrinho.js'
 import { linkWhatsApp } from './servicos/whatsapp.js'
+import { inserirIcones } from './componentes/icones.js'
 import { configurarDialogos } from './componentes/dialogos.js'
 import { mostrarAviso } from './componentes/aviso.js'
 import { iniciarDestaques } from './componentes/destaques.js'
@@ -42,34 +43,42 @@ function configurarMenuCategorias() {
   return fechar
 }
 
+function configurarLinksWhatsapp() {
+  const link = linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vim pelo site.')
+  ;['botaoWhatsapp', 'botaoWhatsappContato', 'botaoWhatsappRodape'].forEach((id) => { porId(id).href = link })
+}
+
 async function iniciar() {
-  const [categorias, produtos, servicos, portfolio, destaques] = await Promise.all([
-    listarCategorias(), listarProdutos(), listarServicos(), listarPortfolio(), listarDestaques(),
-  ])
-
-  const nomeCategoria = (id) => buscarCategoriaLocal(id)?.nome ?? ''
-  const carrinho = criarCarrinho({
-    buscarProduto: buscarProdutoLocal,
-    armazenamento: obterArmazenamento(),
-    chave: chavesArmazenamento.carrinho,
-  })
-
+  inserirIcones()
   configurarDialogos()
+  configurarLinksWhatsapp()
   const fecharMenu = configurarMenuCategorias()
+  porId('anoAtual').textContent = new Date().getFullYear()
+  porId('seloPrecos').classList.toggle('oculto', !loja.precosDemonstrativos)
+
+  const { categorias, produtos, servicos, portfolio, destaques } = await carregarCatalogo()
+  const buscarProduto = (id) => produtos.find((p) => p.id === id)
+  const nomeCategoria = (id) => categorias.find((c) => c.id === id)?.nome ?? ''
+
+  // Arquivos escolhidos nesta visita (o navegador não guarda arquivos entre recarregamentos).
+  const arquivos = new Map()
+
+  const carrinho = criarCarrinho({ buscarProduto, armazenamento: obterArmazenamento(), chave: chavesArmazenamento.carrinho })
   const vitrine = criarVitrine({ categorias, produtos })
   desenharServicos(servicos)
   desenharPortfolio(portfolio)
 
   const orcamento = criarDialogoOrcamento({ servicos })
-  const checkout = criarDialogoCheckout({ carrinho, buscarProduto: buscarProdutoLocal })
-  const dialogoCarrinho = criarDialogoCarrinho({ carrinho, buscarProduto: buscarProdutoLocal, aoFinalizar: () => checkout.abrir() })
+  const checkout = criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo: (nome) => arquivos.get(nome) })
+  const dialogoCarrinho = criarDialogoCarrinho({ carrinho, buscarProduto, aoFinalizar: () => checkout.abrir() })
   const dialogoProduto = criarDialogoProduto({
-    buscarProduto: buscarProdutoLocal,
+    buscarProduto,
     nomeCategoria,
-    aoAdicionar(item) {
+    aoAdicionar(item, arquivo) {
+      if (arquivo) arquivos.set(arquivo.name, arquivo)
       carrinho.adicionar(item)
       dialogoCarrinho.abrir()
-      mostrarAviso('Produto adicionado ao carrinho!')
+      mostrarAviso('Produto adicionado ao carrinho')
     },
   })
 
@@ -83,7 +92,6 @@ async function iniciar() {
     vitrine.buscar(porId('campoBusca').value)
   })
   porId('botaoCarrinho').addEventListener('click', () => dialogoCarrinho.abrir())
-  porId('botaoWhatsapp').href = linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vim pelo site.')
 
   // Ações declaradas no HTML: data-categoria, data-produto, data-orcamento.
   document.addEventListener('click', (e) => {
@@ -94,8 +102,6 @@ async function iniciar() {
     else if (alvo.dataset.produto) dialogoProduto.abrir(alvo.dataset.produto)
     else orcamento.abrir(alvo.dataset.orcamento)
   })
-
-  porId('anoAtual').textContent = new Date().getFullYear()
 }
 
 iniciar()

@@ -1,37 +1,58 @@
-/* Identidade visual: alterar cores, fontes e medidas só aqui. */
+/* Identidade visual da Mania Adesivos. Alterar cores, fontes e medidas só aqui. */
 :root {
-  --cor-vermelho: #ed101b;
-  --cor-vermelho-escuro: #c20b14;
-  --cor-vermelho-claro: #ff3039;
-  --cor-vermelho-fundo: #fff0f0;
-  --cor-grafite: #27282a;
-  --cor-grafite-cabecalho: #292a2b;
-  --cor-grafite-escuro: #191a1c;
-  --cor-grafite-rodape: #252628;
-  --cor-texto: #27282a;
-  --cor-texto-suave: #70747b;
-  --cor-fundo: #f4f5f6;
-  --cor-linha: #e1e3e7;
-  --cor-branco: #fff;
-  --cor-sucesso: #168a4b;
-  --cor-sucesso-fundo: #e7f7ed;
-  --cor-erro: #b3261e;
-  --cor-estrela: #e69a17;
-  --cor-foco: #ff9196;
+  /* Cores da logo */
+  --cor-vermelho: #e3111b;          /* botões e destaques (contraste AA com branco) */
+  --cor-vermelho-vivo: #f90101;     /* vermelho exato da logo, só para detalhes */
+  --cor-vermelho-escuro: #b80c14;
+  --cor-vermelho-suave: #fff0f0;
+  --cor-grafite: #292a2d;           /* fundo da logo */
+  --cor-grafite-escuro: #1d1e20;
+  --cor-grafite-medio: #3a3b3f;
 
-  --fonte: Arial, Helvetica, sans-serif;
-  --raio: 12px;
-  --raio-pequeno: 7px;
-  --largura-max: 1320px;
-  --margem-lateral: 28px;
-  --sombra-cartao: 0 8px 25px #0000000c;
-  --sombra-flutuante: 0 12px 35px #0002;
-  --altura-cabecalho: 120px;
+  /* Neutros */
+  --cor-texto: #1f2023;
+  --cor-texto-suave: #63666d;
+  --cor-fundo: #f5f5f6;
+  --cor-superficie: #ffffff;
+  --cor-linha: #e4e5e8;
+  --cor-foco: #ff8a8f;
+
+  /* Estados e marcas */
+  --cor-sucesso: #127a43;
+  --cor-sucesso-suave: #e6f6ec;
+  --cor-erro: #b3261e;
+  --cor-whatsapp: #25d366;
+  --cor-whatsapp-escuro: #128c4b;
+  --cor-google: #4285f4;
+  --cor-estrela: #f4b400;
+  --gradiente-instagram: linear-gradient(45deg, #f9ce34, #ee2a7b 50%, #6228d7);
+
+  /* Tipografia */
+  --fonte-titulo: 'Saira Variable', 'Arial Narrow', Arial, sans-serif;
+  --fonte-texto: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+
+  /* Espaços, raios e sombras */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+  --espaco-8: 64px;
+  --raio-pequeno: 8px;
+  --raio: 14px;
+  --raio-grande: 20px;
+  --sombra-1: 0 1px 2px #1f20230f, 0 1px 3px #1f20231a;
+  --sombra-2: 0 10px 30px #1f20231f;
+  --sombra-3: 0 24px 60px #0000004d;
+
+  --largura-max: 1280px;
+  --margem-lateral: 24px;
+  --altura-cabecalho: 132px;
+  --transicao: .18s ease;
 }
 
 @media (max-width: 800px) {
-  :root { --margem-lateral: 18px; --altura-cabecalho: 150px; }
-}
-@media (max-width: 480px) {
-  :root { --margem-lateral: 13px; }
+  :root { --margem-lateral: 16px; --altura-cabecalho: 150px; }
 }

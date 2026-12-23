@@ -5,17 +5,18 @@ import { dinheiro } from '../utils/formato.js'
 import { precoUnitario, quantidadeValida } from '../servicos/precos.js'
 import { validarArquivoArte } from '../servicos/arquivos.js'
 import { arquivoArte } from '../config/loja.js'
-import { opcoesArte } from '../dados/catalogo.js'
+import { opcoesArte, orientacoesArte } from '../dados/catalogo.js'
 import { abrirDialogo } from './dialogos.js'
+import { icone } from './icones.js'
 
 export function criarDialogoProduto({ buscarProduto, nomeCategoria, aoAdicionar }) {
   const form = porId('formProduto')
   let produto = null
 
-  porId('arteProduto').innerHTML = opcoesArte.map((o) => `<option>${escaparHtml(o)}</option>`).join('')
-  porId('arquivoProduto').accept = arquivoArte.extensoes
-  porId('dicaArquivoProduto').textContent =
-    `PDF vetorial é o padrão da gráfica. Até ${arquivoArte.tamanhoMaximoMB} MB. O arquivo será anexado na conversa do WhatsApp ao finalizar.`
+  form.arte.innerHTML = opcoesArte.map((o) => `<option>${escaparHtml(o)}</option>`).join('')
+  form.arquivo.accept = arquivoArte.extensoes
+  porId('orientacoesArte').innerHTML = orientacoesArte.map((o) => `<li>${escaparHtml(o)}</li>`).join('')
+  porId('dicaArquivoProduto').textContent = `PDF vetorial é o padrão da gráfica. Até ${arquivoArte.tamanhoMaximoMB} MB.`
 
   const total = () => precoUnitario(produto, Number(form.tamanho.value), Number(form.acabamento.value)) * quantidadeValida(form.quantidade.value)
   const atualizarTotal = () => { if (produto) porId('totalProduto').textContent = dinheiro(total()) }
@@ -29,14 +30,15 @@ export function criarDialogoProduto({ buscarProduto, nomeCategoria, aoAdicionar 
 
   form.addEventListener('submit', (e) => {
     e.preventDefault()
+    const arquivo = form.arquivo.files[0] ?? null
     aoAdicionar({
       produtoId: produto.id,
       tamanho: produto.tamanhos[Number(form.tamanho.value)].nome,
       acabamento: produto.acabamentos[Number(form.acabamento.value)].nome,
       arte: form.arte.value,
-      arquivo: form.arquivo.files[0]?.name ?? '',
+      arquivo: arquivo?.name ?? '',
       quantidade: quantidadeValida(form.quantidade.value),
-    })
+    }, arquivo)
   })
 
   const opcoes = (lista) => lista.map((o, i) => `<option value="${i}">${escaparHtml(o.nome)}</option>`).join('')
@@ -51,8 +53,10 @@ export function criarDialogoProduto({ buscarProduto, nomeCategoria, aoAdicionar 
       porId('imagemProduto').alt = produto.nome
       porId('categoriaProduto').textContent = nomeCategoria(produto.categoria)
       porId('nomeProduto').textContent = produto.nome
-      porId('descricaoProduto').textContent = produto.descricao
-      porId('unidadeProduto').textContent = `Venda por ${produto.unidade}`
+      porId('descricaoProduto').textContent = `${produto.descricao} Vendido por ${produto.unidade}.`
+      porId('detalhesProduto').innerHTML = (produto.detalhes ?? [])
+        .map((d) => `<li>${icone('check')}${escaparHtml(d)}</li>`).join('')
+      porId('rotuloQuantidade').textContent = produto.unidade.startsWith('kit') ? 'Quantidade de kits' : 'Quantidade'
       form.tamanho.innerHTML = opcoes(produto.tamanhos)
       form.acabamento.innerHTML = opcoes(produto.acabamentos)
       form.quantidade.value = 1

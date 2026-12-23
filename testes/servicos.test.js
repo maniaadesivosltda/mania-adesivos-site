@@ -6,6 +6,8 @@ import { criarCarrinho } from '../src/servicos/carrinho.js'
 import { mensagemOrcamento, mensagemPedido, linkWhatsApp } from '../src/servicos/whatsapp.js'
 import { validarArquivoArte } from '../src/servicos/arquivos.js'
 import { produtos } from '../src/dados/catalogo.js'
+import { nomeArquivoSeguro } from '../src/servicos/pedidos.js'
+import { mensagemDeErro } from '../src/utils/erros.js'
 
 const produtoTeste = {
   id: 'teste', nome: 'Produto teste', categoria: 'adesivos', descricao: 'vinil', precoBase: 10,
@@ -88,6 +90,30 @@ test('mensagens do WhatsApp', () => {
   assert.match(ped, /entrega em Rua A/)
   assert.match(ped, /anexar os arquivos/)
   assert.equal(linkWhatsApp('5531', 'a b&c'), 'https://wa.me/5531?text=a%20b%26c')
+})
+
+test('mensagens com número do pedido e arquivos enviados pelo site', () => {
+  const ped = mensagemPedido({
+    itens: [{ nome: 'Placa', tamanho: 'P', acabamento: 'PVC', arte: 'pronta', arquivo: 'a.pdf', quantidade: 1, precoUnitario: 5 }],
+    cliente: { nome: 'Ana', telefone: '31 9999', entrega: 'retirada' },
+    subtotal: 5, numero: 42, arquivosRecebidos: true,
+  })
+  assert.match(ped, /pedido nº 42/)
+  assert.match(ped, /enviados pelo site/)
+  assert.match(mensagemOrcamento({ nome: 'A', servico: 'B', detalhes: 'C', numero: 7 }), /orçamento nº 7/)
+})
+
+test('nome de arquivo seguro para o armazenamento', () => {
+  assert.equal(nomeArquivoSeguro('Minha Arte Final (1).PDF'), 'Minha-Arte-Final-1-.PDF')
+  assert.equal(nomeArquivoSeguro('../../etc/passwd'), 'etc-passwd')
+  assert.equal(nomeArquivoSeguro('ção.pdf'), 'cao.pdf')
+  assert.equal(nomeArquivoSeguro('///'), 'arquivo')
+})
+
+test('erros do banco: só repassa mensagens de validação conhecidas', () => {
+  assert.equal(mensagemDeErro({ message: 'Telefone inválido' }, 'x'), 'Telefone inválido.')
+  assert.equal(mensagemDeErro({ message: 'violates check constraint "pedidos_check" Failing row contains...' }, 'genérica'), 'genérica')
+  assert.equal(mensagemDeErro(null, 'genérica'), 'genérica')
 })
 
 test('validação do arquivo de arte', () => {

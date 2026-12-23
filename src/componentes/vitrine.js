@@ -1,8 +1,9 @@
-// Categorias, filtros, busca e grade de produtos.
+// Categorias, menu de categorias, filtros, busca e grade de produtos.
 import { porId, escaparHtml } from '../utils/html.js'
 import { urlPublica } from '../utils/caminhos.js'
 import { dinheiro, plural } from '../utils/formato.js'
 import { filtrarProdutos } from '../servicos/catalogo.js'
+import { icone } from './icones.js'
 
 export function criarVitrine({ categorias, produtos }) {
   const estado = { categoria: 'todos', busca: '' }
@@ -10,9 +11,13 @@ export function criarVitrine({ categorias, produtos }) {
 
   porId('gradeCategorias').innerHTML = categorias.map((c) => `
     <button type="button" class="cartao-categoria" data-categoria="${escaparHtml(c.id)}" aria-pressed="false">
-      <img src="${urlPublica(c.imagem)}" alt="" loading="lazy" width="200" height="102">
-      <b>${escaparHtml(c.nomeLongo)}</b>
+      <img src="${urlPublica(c.imagem)}" alt="" loading="lazy" width="200" height="150">
+      ${escaparHtml(c.nomeLongo)}
     </button>`).join('')
+
+  porId('megamenu').innerHTML = [{ id: 'todos', nomeLongo: 'Todos os produtos', imagem: 'img/marca/icone-192.png' }, ...categorias]
+    .map((c) => `<button type="button" data-categoria="${escaparHtml(c.id)}">
+      <img src="${urlPublica(c.imagem)}" alt="" loading="lazy" width="44" height="44">${escaparHtml(c.nomeLongo)}</button>`).join('')
 
   porId('filtros').innerHTML = [{ id: 'todos', nome: 'Todos' }, ...categorias].map((c) => `
     <button type="button" class="filtro" data-categoria="${escaparHtml(c.id)}" aria-pressed="false">${escaparHtml(c.nome)}</button>`).join('')
@@ -22,7 +27,7 @@ export function criarVitrine({ categorias, produtos }) {
   function cartaoProduto(p) {
     return `
       <article class="produto">
-        <img class="produto-imagem" src="${urlPublica(p.imagem)}" alt="${escaparHtml(p.nome)}" loading="lazy" width="300" height="205">
+        <img class="produto-imagem" src="${urlPublica(p.imagem)}" alt="${escaparHtml(p.nome)}" loading="lazy" width="320" height="240">
         <div class="produto-info">
           <span class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}</span>
           <h3>${escaparHtml(p.nome)}</h3>
@@ -30,7 +35,7 @@ export function criarVitrine({ categorias, produtos }) {
           <span class="preco-rotulo">A partir de</span>
           <div class="preco">${dinheiro(p.precoBase)}</div>
           <div class="unidade">${escaparHtml(p.unidade)}</div>
-          <button type="button" class="btn" data-produto="${escaparHtml(p.id)}">Personalizar e comprar <span aria-hidden="true">›</span></button>
+          <button type="button" class="btn" data-produto="${escaparHtml(p.id)}">Personalizar ${icone('chevron-right', 'icone icone-p')}</button>
         </div>
       </article>`
   }
@@ -43,11 +48,10 @@ export function criarVitrine({ categorias, produtos }) {
     porId('totalResultados').textContent = plural(lista.length, 'produto')
     porId('gradeProdutos').innerHTML = lista.length
       ? lista.map(cartaoProduto).join('')
-      : `<div class="estado-vazio">Nenhum produto encontrado. Tente outra busca ou outra categoria.<br>
-           <a href="#servicos" class="btn-texto">Veja também os serviços sob medida ↗</a></div>`
-    document.querySelectorAll('[data-categoria]').forEach((b) => {
-      if (b.matches('.filtro, .cartao-categoria')) b.setAttribute('aria-pressed', String(b.dataset.categoria === estado.categoria))
-    })
+      : `<div class="estado-vazio">Nenhum produto encontrado para essa busca.<br><br>
+           <a href="#servicos" class="btn-texto">Veja os serviços sob medida ${icone('arrow-up-right', 'icone icone-p')}</a></div>`
+    document.querySelectorAll('.filtro, .cartao-categoria').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.categoria === estado.categoria)))
   }
 
   const irParaCatalogo = () => porId('catalogo').scrollIntoView({ behavior: 'smooth' })

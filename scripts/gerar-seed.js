@@ -1,0 +1,33 @@
+// Gera supabase/seed.sql a partir de src/dados/catalogo.js (fonte única do catálogo).
+// Uso: npm run db:seed  (gera o arquivo e recria o banco local)
+import { writeFileSync } from 'node:fs'
+import { categorias, produtos, servicos, portfolio, destaques } from '../src/dados/catalogo.js'
+
+const texto = (v) => (v == null ? 'null' : `'${String(v).replaceAll("'", "''")}'`)
+const lista = (arr) => `array[${arr.map(texto).join(', ')}]::text[]`
+const insert = (tabela, colunas, linhas) =>
+  linhas.length ? `insert into public.${tabela} (${colunas.join(', ')}) values\n${linhas.map((l) => `  (${l.join(', ')})`).join(',\n')};\n` : ''
+
+const opcoes = produtos.flatMap((p) => [
+  ...p.tamanhos.map((o, i) => [texto(p.id), texto('tamanho'), texto(o.nome), o.fator, i]),
+  ...p.acabamentos.map((o, i) => [texto(p.id), texto('acabamento'), texto(o.nome), o.fator, i]),
+])
+
+const sql = [
+  '-- GERADO por scripts/gerar-seed.js a partir de src/dados/catalogo.js. Não editar à mão.\n',
+  insert('categorias', ['id', 'nome', 'nome_longo', 'imagem', 'ordem'],
+    categorias.map((c, i) => [texto(c.id), texto(c.nome), texto(c.nomeLongo), texto(c.imagem), i])),
+  insert('produtos', ['id', 'categoria_id', 'nome', 'descricao', 'detalhes', 'preco_base', 'unidade', 'imagem', 'prazo', 'ordem'],
+    produtos.map((p, i) => [texto(p.id), texto(p.categoria), texto(p.nome), texto(p.descricao), lista(p.detalhes),
+      p.precoBase, texto(p.unidade), texto(p.imagem), texto(p.prazo), i])),
+  insert('produto_opcoes', ['produto_id', 'tipo', 'nome', 'fator', 'ordem'], opcoes),
+  insert('servicos', ['id', 'titulo', 'descricao', 'imagem', 'ordem'],
+    servicos.map((s, i) => [texto(s.id), texto(s.titulo), texto(s.descricao), texto(s.imagem), i])),
+  insert('portfolio', ['titulo', 'servico', 'imagem', 'ordem'],
+    portfolio.map((t, i) => [texto(t.titulo), texto(t.servico), texto(t.imagem), i])),
+  insert('destaques', ['chamada', 'titulo', 'titulo_destaque', 'texto', 'imagem', 'botao', 'destino', 'ordem'],
+    destaques.map((d, i) => [texto(d.chamada), texto(d.titulo), texto(d.tituloDestaque), texto(d.texto), texto(d.imagem), texto(d.botao), texto(d.destino), i])),
+].join('\n')
+
+writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql)
+console.log('supabase/seed.sql gerado')
