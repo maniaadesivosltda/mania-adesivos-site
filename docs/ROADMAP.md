@@ -69,6 +69,7 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 ## Etapa 5 — Equipe, encaminhamento e depoimentos (versão 0.5.0)
 - [x] Fichas da Neia e do Guilherme, com foto, na página inicial e no painel
 - [x] Responsável por serviço e encaminhamento automático de pedidos e orçamentos
+- [x] Formulário de orçamento editável no painel: serviços, categorias, partes com tamanhos prontos e quantidade (mín./máx.), com ícones próprios
 - [x] Minha fila de cada funcionário, funil por responsável e repasse entre colegas
 - [x] Depoimentos com aprovação do administrador
 - [x] Aviso de fora do horário com o dia e a hora de volta

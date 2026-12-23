@@ -32,8 +32,9 @@ const sql = [
     destaques.map((d, i) => [texto(d.chamada), texto(d.titulo), texto(d.tituloDestaque), texto(d.texto), texto(d.imagem), texto(d.botao), texto(d.destino), i])),
   insert('funcionarios', ['id', 'nome', 'cargo', 'foto', 'apresentacao', 'ordem'],
     funcionarios.map((f, i) => [texto(f.id), texto(f.nome), texto(f.cargo), texto(f.foto), texto(f.apresentacao), i])),
-  insert('areas', ['id', 'nome', 'grupo', 'categoria_id', 'responsavel', 'ordem'],
-    areas.map((a, i) => [texto(a.id), texto(a.nome), texto(a.grupo), texto(a.categoria), texto(a.responsavel), i])),
+  insert('areas', ['id', 'nome', 'grupo', 'categoria_id', 'responsavel', 'ordem', 'icone', 'orcamento'],
+    areas.map((a, i) => [texto(a.id), texto(a.nome), texto(a.grupo), texto(a.categoria), texto(a.responsavel), i,
+      texto(a.icone ?? 'outro'), `${texto(JSON.stringify(a.orcamento ?? {}))}::jsonb`])),
 ].join('\n')
 
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql)

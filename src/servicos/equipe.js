@@ -10,7 +10,10 @@ export const STATUS_DEPOIMENTO = { pendente: 'Em análise', aprovado: 'Aprovado'
 
 const deBanco = ({ funcionarios, areas }) => ({
   funcionarios,
-  areas: areas.map((a) => ({ id: a.id, nome: a.nome, grupo: a.grupo, categoria: a.categoria_id, responsavel: a.responsavel })),
+  areas: areas.map((a) => ({
+    id: a.id, nome: a.nome, grupo: a.grupo, categoria: a.categoria_id, responsavel: a.responsavel,
+    icone: a.icone, ativo: a.ativo, orcamento: a.orcamento,
+  })),
 })
 const equipeLocal = () => ({ funcionarios: local.funcionarios, areas: local.areas })
 
@@ -21,7 +24,7 @@ export async function carregarEquipe() {
   try {
     const [funcionarios, areas] = await Promise.all([
       supabase.from('funcionarios').select('id, nome, cargo, foto, apresentacao').order('ordem'),
-      supabase.from('areas').select('id, nome, grupo, categoria_id, responsavel').order('ordem'),
+      supabase.from('areas').select('id, nome, grupo, categoria_id, responsavel, icone, ativo, orcamento').order('ordem'),
     ])
     if (funcionarios.error || areas.error) throw funcionarios.error ?? areas.error
     return deBanco({ funcionarios: funcionarios.data, areas: areas.data })

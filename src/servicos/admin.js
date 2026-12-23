@@ -86,3 +86,14 @@ export async function moderarDepoimento(id, status) {
   const { error } = await supabase.rpc('moderar_depoimento', { depoimento: id, novo_status: status })
   if (error) throw new Error(error.code === '42501' ? 'Só o administrador aprova depoimentos.' : 'Não foi possível salvar.')
 }
+
+/** Só o administrador: cria (sem id) ou altera um serviço do orçamento. Devolve o id. */
+export async function salvarServicoOrcamento(servico) {
+  if (modoDemo) return demo.salvarServicoOrcamento(servico)
+  const { data, error } = await supabase.rpc('salvar_servico_orcamento', { dados: servico })
+  if (error) {
+    const conhecida = /^(Nome do serviço inválido|Ícone inválido|Configuração inválida|Já existe um serviço com esse nome)$/.test(error.message)
+    throw new Error(error.code === '42501' ? 'Só o administrador edita o orçamento.' : conhecida ? `${error.message}.` : 'Não foi possível salvar.')
+  }
+  return data
+}

@@ -16,6 +16,7 @@ import { inserirIcones, icone } from '../componentes/icones.js'
 import { mostrarAviso } from '../componentes/aviso.js'
 import { linkWhatsApp } from '../servicos/whatsapp.js'
 import { lerConfiguracoes, definirConfiguracao } from '../servicos/configuracoes.js'
+import { htmlSecaoOrcamento, htmlEditorServico, ligarEditorServico } from './admin-orcamento.js'
 import { urlPublica } from '../utils/caminhos.js'
 import { estaAberto } from '../servicos/horario.js'
 import { carregarEquipe, STATUS_DEPOIMENTO } from '../servicos/equipe.js'
@@ -23,7 +24,7 @@ import { sessaoAtual, aoMudarSessao, sair, loginDisponivel, modoDemo } from '../
 import { meuPerfil, STATUS_PEDIDO, STATUS_ORCAMENTO } from '../servicos/conta.js'
 import {
   todosPedidos, todosOrcamentos, todosClientes, alterarStatus, ehEquipe, ehAdmin, NOME_PAPEL,
-  meuFuncionario, encaminhar, definirResponsavelArea, todosDepoimentos, moderarDepoimento,
+  meuFuncionario, encaminhar, definirResponsavelArea, todosDepoimentos, moderarDepoimento, salvarServicoOrcamento,
 } from '../servicos/admin.js'
 import { telefoneParaBanco, formatarTelefone, formatarCpf, apenasDigitos } from '../servicos/validacao.js'
 
@@ -32,7 +33,7 @@ const conteudo = porId('conteudoAdmin')
 const dialogo = porId('dialogoAdmin')
 const SECOES = {
   inicio: 'Visão geral', fila: 'Minha fila', pedidos: 'Pedidos', orcamentos: 'Orçamentos',
-  encaminhamento: 'Encaminhamento', equipe: 'Equipe', depoimentos: 'Depoimentos', clientes: 'Clientes',
+  encaminhamento: 'Encaminhamento', equipe: 'Equipe', depoimentos: 'Depoimentos', orcamento: 'Formulário de orçamento', clientes: 'Clientes',
 }
 const ABERTOS = ['novo', 'em_atendimento', 'em_producao', 'pronto']
 const FILTROS_PEDIDO = { abertos: 'Em aberto', novo: 'Recebidos', em_producao: 'Em produção', pronto: 'Prontos', entregue: 'Entregues', cancelado: 'Cancelados', todos: 'Todos' }
@@ -369,7 +370,7 @@ function detalheOrcamento(o) {
       <div class="admin-detalhe-grade">
         <div><small>Cliente</small><b>${escaparHtml(o.nome)}</b>
           <span>${cliente ? `${escaparHtml(formatarTelefone(cliente.telefone))} · ${escaparHtml(cliente.email)}` : 'Enviado sem conta: o contato chegou pelo WhatsApp.'}</span></div>
-        <div><small>Serviço</small><b>${escaparHtml(o.servico)}</b><span>${o.medidas ? `Medidas: ${escaparHtml(o.medidas)}` : 'Medidas não informadas'}</span></div>
+        <div><small>Serviço</small><b>${escaparHtml(o.servico)}</b><span>${o.medidas ? o.medidas.split('; ').map(escaparHtml).join('<br>') : 'Medidas não informadas'}</span></div>
       </div>
       ${estaAberto(new Date(o.criado_em)) ? '' : `<p class="admin-nota-fora">${icone('moon', 'icone icone-p')}Chegou com a gráfica fechada.</p>`}
       <h3>O que o cliente precisa</h3>
@@ -501,12 +502,32 @@ function secaoDepoimentos() {
     }).join('')}</div>` : vazio(estado.filtroDepoimentos === 'pendente' ? 'Nenhum depoimento esperando aprovação.' : 'Nenhum depoimento aqui.'))
 }
 
+// ---------- Formulário de orçamento (só admin; editor em admin-orcamento.js) ----------
+function secaoOrcamento() {
+  conteudo.innerHTML = htmlSecaoOrcamento(estado.areas)
+}
+
+function editarServico(id) {
+  const servico = estado.areas.find((a) => a.id === id && a.grupo === 'sob-medida') ?? null
+  estado.aberto = null
+  dialogo.innerHTML = htmlEditorServico(servico)
+  ligarEditorServico(dialogo.querySelector('#formServicoOrcamento'), async (dados) => {
+    await salvarServicoOrcamento(dados)
+    dialogo.close()
+    await carregar()
+    desenhar()
+    mostrarAviso(dados.id ? 'Serviço salvo: o formulário do site já mudou' : 'Serviço criado')
+  })
+  dialogo.showModal()
+}
+
 // ---------- Navegação ----------
 const PAGINAS = {
   inicio: secaoInicio, fila: secaoFila, pedidos: secaoPedidos, orcamentos: secaoOrcamentos,
-  encaminhamento: secaoEncaminhamento, equipe: secaoEquipe, depoimentos: secaoDepoimentos, clientes: secaoClientes,
+  encaminhamento: secaoEncaminhamento, equipe: secaoEquipe, depoimentos: secaoDepoimentos, orcamento: secaoOrcamento, clientes: secaoClientes,
 }
-const permitida = (secao) => secao in PAGINAS && (secao !== 'fila' || estado.eu) && (secao !== 'depoimentos' || estado.admin)
+const SO_ADMIN = ['depoimentos', 'orcamento']
+const permitida = (secao) => secao in PAGINAS && (secao !== 'fila' || estado.eu) && (!SO_ADMIN.includes(secao) || estado.admin)
 const secaoAtual = () => {
   const pedida = location.hash.slice(1)
   return permitida(pedida) ? pedida : estado.eu ? 'fila' : 'inicio'
@@ -561,9 +582,10 @@ function ligarEventos() {
   // A página e a janela de detalhes usam os mesmos botões e seletores.
   for (const area of [conteudo, dialogo]) {
     area.addEventListener('click', (e) => {
-      const alvo = e.target.closest('[data-abrir-pedido], [data-abrir-orcamento], [data-filtro-pedido], [data-filtro-orcamento], [data-filtro-depoimento], [data-ver-pessoa], [data-moderar], [data-fechar]')
+      const alvo = e.target.closest('[data-abrir-pedido], [data-abrir-orcamento], [data-filtro-pedido], [data-filtro-orcamento], [data-filtro-depoimento], [data-ver-pessoa], [data-moderar], [data-editar-servico], [data-fechar]')
       if (!alvo) return
-      if (alvo.dataset.abrirPedido) abrirRegistro('pedido', alvo.dataset.abrirPedido)
+      if (alvo.dataset.editarServico !== undefined) editarServico(alvo.dataset.editarServico)
+      else if (alvo.dataset.abrirPedido) abrirRegistro('pedido', alvo.dataset.abrirPedido)
       else if (alvo.dataset.abrirOrcamento) abrirRegistro('orcamento', alvo.dataset.abrirOrcamento)
       else if (alvo.dataset.filtroPedido) { estado.filtroPedidos = alvo.dataset.filtroPedido; desenhar() }
       else if (alvo.dataset.filtroOrcamento) { estado.filtroOrcamentos = alvo.dataset.filtroOrcamento; desenhar() }
@@ -623,6 +645,7 @@ async function iniciar() {
       <span><b>${escaparHtml(eu?.nome ?? perfil.nome)}</b><small>${escaparHtml(eu?.cargo ?? NOME_PAPEL[perfil.papel])}</small></span>`
     document.querySelector('[data-secao="fila"]').classList.toggle('oculto', !estado.eu)
     document.querySelector('[data-secao="depoimentos"]').classList.toggle('oculto', !estado.admin)
+    document.querySelector('[data-secao="orcamento"]').classList.toggle('oculto', !estado.admin)
     mostrarSecao()
   } catch {
     conteudo.innerHTML = '<div class="estado-erro">Não foi possível carregar o painel agora. Atualize a página para tentar de novo.</div>'

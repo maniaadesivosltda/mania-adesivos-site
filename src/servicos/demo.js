@@ -380,7 +380,9 @@ export async function alterarStatus(tipo, id, status) {
 const funcionarioValido = (id) => !id || funcionarios.some((f) => f.id === id)
 
 export async function equipe() {
-  return { funcionarios, areas: ler().areas }
+  // Demonstrações salvas antes do orçamento editável não têm ícone nem formulário: completa com o padrão.
+  const areas = ler().areas.map((a) => ({ ...areasPadrao.find((p) => p.id === a.id), ...a }))
+  return { funcionarios, areas }
 }
 export async function meuFuncionario() {
   return exigirEquipe().funcionario ?? null
@@ -441,4 +443,24 @@ export async function definirConfiguracao(chave, valor) {
   exigirAdmin('Só o administrador muda as configurações.')
   if (!(chave in CONFIGURACOES_DEMO) || typeof valor !== typeof CONFIGURACOES_DEMO[chave]) throw new Error('Configuração inválida.')
   alterar((dados) => { dados.configuracoes = { ...dados.configuracoes, [chave]: valor } })
+}
+
+// ---------- Serviços do orçamento ----------
+export async function salvarServicoOrcamento({ id, nome, icone, ativo, orcamento }) {
+  exigirAdmin('Só o administrador edita o orçamento.')
+  nome = String(nome ?? '').trim()
+  if (nome.length < 2 || nome.length > 80) throw new Error('Nome do serviço inválido.')
+  if (!/^[a-z0-9-]{1,40}$/.test(String(icone))) throw new Error('Ícone inválido.')
+  return alterar((dados) => {
+    if (dados.areas.some((a) => a.nome === nome && a.id !== id)) throw new Error('Já existe um serviço com esse nome.')
+    if (id) {
+      const area = dados.areas.find((a) => a.id === id && a.grupo === 'sob-medida')
+      if (!area) throw new Error('Serviço não encontrado.')
+      Object.assign(area, { nome, icone, ativo: ativo !== false, orcamento })
+      return id
+    }
+    const novo = `${nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 34)}-${novoId().slice(0, 4)}`
+    dados.areas.push({ id: novo, nome, grupo: 'sob-medida', responsavel: null, icone, ativo: ativo !== false, orcamento })
+    return novo
+  })
 }

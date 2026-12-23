@@ -75,8 +75,10 @@ async function iniciarEquipe() {
     const dialogo = criarDialogoDepoimento()
     porId('botaoDepoimento').addEventListener('click', () => dialogo.abrir())
     desenharDepoimentos(await depoimentosAprovados().catch(() => []), equipe.funcionarios)
+    return equipe
   } catch (erro) {
     console.warn('Equipe indisponível.', erro?.message)
+    return null
   }
 }
 
@@ -150,9 +152,9 @@ async function iniciar() {
   desenharPortfolio(portfolio)
 
   // O formulário de orçamento lista os serviços com responsável, para o pedido já cair com a pessoa certa.
-  const servicosOrcamento = areasLocais.filter((a) => a.grupo === 'sob-medida').map((a) => ({ id: a.id, titulo: a.nome }))
-  const orcamento = criarDialogoOrcamento({ servicos: servicosOrcamento })
-  iniciarEquipe()
+  // Começa com os dados locais e troca pelos do banco (editados no painel) quando chegarem.
+  const orcamento = criarDialogoOrcamento({ areas: areasLocais })
+  iniciarEquipe().then((equipe) => { if (equipe) orcamento.definirServicos(equipe.areas) })
   const checkout = criarDialogoCheckout({
     carrinho, buscarProduto, obterArquivo: (nome) => arquivos.get(nome), obterCliente: () => (logado ? clienteDoCheckout() : null),
   })

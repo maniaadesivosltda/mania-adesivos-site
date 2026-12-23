@@ -4,7 +4,8 @@ import { precoUnitario, quantidadeValida } from '../src/servicos/precos.js'
 import { filtrarProdutos } from '../src/servicos/catalogo.js'
 import { criarCarrinho } from '../src/servicos/carrinho.js'
 import { mensagemOrcamento, mensagemPedido, mensagemCarrinho, linkWhatsApp } from '../src/servicos/whatsapp.js'
-import { textoDasMedidas } from '../src/servicos/orcamento.js'
+import { textoDasMedidas, textoTamanho, quantidadeValida as quantidadeDoServico, limparConfigOrcamento } from '../src/servicos/orcamento.js'
+import { orcamentoPadrao } from '../src/dados/orcamento.js'
 import { validarArquivoArte } from '../src/servicos/arquivos.js'
 import { produtos } from '../src/dados/catalogo.js'
 import { nomeArquivoSeguro } from '../src/servicos/pedidos.js'
@@ -127,16 +128,48 @@ test('validação do arquivo de arte', () => {
 
 test('medidas do orçamento viram texto por parte', () => {
   const texto = textoDasMedidas({
-    extra: { rotulo: 'Veículo', valor: ' Fiorino 2020 ' },
+    categoria: { rotulo: 'Tipo de veículo', valor: 'SUV' },
+    extra: { rotulo: 'Modelo e ano', valor: ' Fiorino 2020 ' },
     partes: [
-      { nome: 'Frente / capô', marcada: true, largura: '180', altura: '90cm' },
-      { nome: 'Traseira', marcada: true, largura: '', altura: '' },
-      { nome: 'Teto', marcada: false, largura: '100', altura: '100' },
+      { nome: 'Portas', tamanho: { nome: 'Porta inteira', largura: 110, altura: 60 } },
+      { nome: 'Lateral', largura: '180', altura: '90cm' },
+      { nome: 'Teto' },
     ],
+    quantidade: { rotulo: 'Quantos veículos', valor: 3 },
   })
-  assert.equal(texto, 'Veículo: Fiorino 2020; Frente / capô: 180 × 90 cm; Traseira: a medir')
-  assert.equal(textoDasMedidas({ quantidade: 'outra' }), 'Quantidade: a combinar')
+  assert.equal(texto, 'Tipo de veículo: SUV; Modelo e ano: Fiorino 2020; Portas: Porta inteira (110 × 60 cm); Lateral: 180 × 90 cm; Teto: a medir; Quantos veículos: 3')
   assert.equal(textoDasMedidas({}), '')
+  assert.equal(textoTamanho({ largura: 10.5, altura: 14.8 }), '10,5 × 14,8 cm')
+})
+
+test('quantidade respeita mínimo e máximo do serviço', () => {
+  const q = { minimo: 50, maximo: 1000 }
+  assert.equal(quantidadeDoServico(50, q), true)
+  assert.equal(quantidadeDoServico(1001, q), false)
+  assert.equal(quantidadeDoServico(10.5, q), false)
+  assert.equal(quantidadeDoServico('qualquer', null), true)
+})
+
+test('configuração do painel é limpa antes de salvar', () => {
+  const c = limparConfigOrcamento({
+    categorias: { rotulo: '', opcoes: [{ nome: 'SUV', icone: '<x>' }, { nome: '  ', icone: 'outro' }] },
+    partes: [{ nome: 'Portas', icone: 'carro-porta', tamanhos: [{ nome: 'Grande', largura: '120,5', altura: 60 }, { nome: '', largura: 1, altura: 1 }] }],
+    quantidade: { rotulo: '', opcoes: [500, 5, 20, 20], minimo: 10, maximo: 100 },
+    extra: { rotulo: '', exemplo: 'x' },
+  })
+  assert.deepEqual(c.categorias, { rotulo: 'Tipo', opcoes: [{ nome: 'SUV', icone: 'outro' }] })
+  assert.deepEqual(c.partes[0].tamanhos, [{ nome: 'Grande', largura: 120.5, altura: 60 }])
+  assert.deepEqual(c.quantidade, { rotulo: 'Quantidade', opcoes: [20], minimo: 10, maximo: 100 })
+  assert.equal(c.extra, undefined)
+  assert.deepEqual(limparConfigOrcamento({}), { medidaLivre: true })
+})
+
+test('serviços padrão do orçamento passam na limpeza sem perder nada', () => {
+  for (const [id, s] of Object.entries(orcamentoPadrao)) {
+    const { medidaLivre, ...resto } = limparConfigOrcamento(s.orcamento)
+    const { medidaLivre: _, ...original } = s.orcamento
+    assert.deepEqual(resto, original, id)
+  }
 })
 
 test('carrinho pelo WhatsApp lista os itens sem pedir dados do cliente', () => {

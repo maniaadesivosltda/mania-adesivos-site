@@ -2,6 +2,7 @@
 // É a fonte do seed do banco (npm run db:seed) e dos dados usados sem banco (modo demonstração).
 // Quem cuida de cada serviço pode ser trocado no painel do administrador (Encaminhamento).
 // Fotos: caminhos relativos a public/.
+import { orcamentoPadrao } from './orcamento.js'
 
 export const funcionarios = [
   {
@@ -19,8 +20,9 @@ export const funcionarios = [
  * grupo "loja": produtos vendidos no site (ligados a uma categoria do catálogo).
  * grupo "sob-medida": serviços por orçamento (o nome aparece no formulário de orçamento).
  * responsavel: id de um funcionário, ou null para o administrador encaminhar à mão.
+ * Os serviços sob medida recebem ícone e formulário de orçamento de src/dados/orcamento.js.
  */
-export const areas = [
+const lista = [
   { id: 'adesivos', nome: 'Adesivos personalizados', grupo: 'loja', categoria: 'adesivos', responsavel: 'neia' },
   { id: 'rotulos', nome: 'Rótulos e etiquetas', grupo: 'loja', categoria: 'rotulos', responsavel: 'neia' },
   { id: 'banners', nome: 'Banners e faixas', grupo: 'loja', categoria: 'banners', responsavel: 'neia' },
@@ -41,6 +43,9 @@ export const areas = [
   { id: 'criacao-arte', nome: 'Criação de arte e identidade visual', grupo: 'sob-medida', responsavel: 'neia' },
   { id: 'projeto-personalizado', nome: 'Projeto personalizado', grupo: 'sob-medida', responsavel: null },
 ]
+export const areas = lista.map((a) => (a.grupo === 'sob-medida'
+  ? { ...a, ativo: true, icone: 'outro', orcamento: {}, ...orcamentoPadrao[a.id] }
+  : a))
 
 /** Responsável por um orçamento (pelo nome do serviço) ou por um pedido (pela categoria do 1º produto). */
 export function responsavelPorServico(listaAreas, servico) {

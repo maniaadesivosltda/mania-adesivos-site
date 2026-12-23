@@ -44,4 +44,5 @@ Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão em
 - `public/img/parceiros/quartzo/`: logo e foto da Quartzo Studio, parceira de impressão 3D, vindas do projeto da própria Quartzo (mesmo desenvolvedor), usadas para divulgá-la.
 - `public/img/parceiros/mercado-livre.webp` e `shopee.webp`: marcas do Mercado Livre e da Shopee, usadas só para indicar a loja da Quartzo nesses sites (uso de identificação, sem relação de patrocínio).
 - Ícone `i-info` (Lucide, ISC), como os demais do sprite.
+- Ícones do orçamento (`src/config/icones-orcamento.js`: serviços, partes e tipos de veículo): desenhados para o site, sem licença de terceiros.
 - `public/img/marca/`: logo da Mania Adesivos e variações (`logo-claro.webp`, ícones, imagem de compartilhamento), propriedade do cliente.

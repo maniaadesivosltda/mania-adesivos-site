@@ -292,3 +292,50 @@ html[data-tema="escuro"] .seletor-responsavel.sem-responsavel { background-color
 html[data-tema="escuro"] :is(.admin-fora, .admin-nota-fora) { background: #35373c; }
 .admin-topo .botao-tema { margin-left: auto; }
 .admin-busca:not(.oculto) ~ .botao-tema { margin-left: 0; }
+
+/* Formulário de orçamento (editor dos serviços) */
+.admin-orc-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); margin-bottom: var(--espaco-4); }
+.admin-orc-topo .admin-resumo { flex: 1 1 320px; margin: 0; }
+.admin-orc-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--espaco-3); }
+.admin-orc-cartao { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-4); border: 1px solid transparent; border-radius: var(--raio); background: var(--cor-superficie); box-shadow: 0 1px 2px #0000000d; color: var(--cor-texto); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, transform .2s; }
+.admin-orc-cartao:hover { border-color: var(--cor-vermelho); transform: translateY(-1px); }
+.admin-orc-cartao > span:nth-child(2) { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.admin-orc-cartao small { color: var(--cor-texto-suave); font-size: 12px; }
+.admin-orc-cartao.inativo { opacity: .65; }
+.admin-orc-icone { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho); }
+.admin-orc-icone .icone { width: 30px; height: 30px; }
+.orc-editor { display: grid; gap: var(--espaco-4); }
+.orc-grupo { display: grid; gap: var(--espaco-3); margin: 0; padding: var(--espaco-4); border: 1px solid var(--cor-linha); border-radius: var(--raio); }
+.orc-grupo legend { padding: 0 6px; font-weight: 700; }
+.orc-grupo legend small, .orc-grupo .campo small { color: var(--cor-texto-suave); font-weight: 400; }
+.orc-grupo > .btn-texto, .orc-parte > .btn-texto { justify-self: start; display: inline-flex; align-items: center; gap: 4px; }
+.orc-grupo > .btn { justify-self: start; }
+.orc-linha { display: flex; align-items: center; gap: 8px; }
+.orc-linha + .orc-linha { margin-top: 8px; }
+.orc-linha > input, .orc-tamanho input { min-height: 38px; padding: 0 10px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); font: inherit; font-size: 14px; }
+.orc-linha > input[data-campo="nome"] { flex: 1; min-width: 0; }
+.orc-tamanho input[data-campo="largura"], .orc-tamanho input[data-campo="altura"] { width: 64px; }
+.orc-tamanho small { color: var(--cor-texto-suave); }
+.orc-cabeca .campo { flex: 1; margin: 0; }
+.orc-icone { display: flex; align-items: center; gap: 6px; }
+.orc-icone-previa { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho); }
+.orc-icone-previa .icone { width: 24px; height: 24px; }
+.orc-icone select { width: 150px; min-height: 38px; padding: 0 6px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); font: inherit; font-size: 13px; }
+.orc-parte { display: grid; gap: 8px; padding: var(--espaco-3); border-radius: var(--raio-pequeno); background: var(--admin-fundo, var(--cor-fundo)); }
+.orc-parte + .orc-parte { margin-top: 8px; }
+.orc-tamanhos { display: grid; gap: 6px; padding-left: 44px; }
+.orc-tamanhos .orc-linha + .orc-linha { margin-top: 0; }
+.btn-icone-admin { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--cor-texto-suave); cursor: pointer; }
+.btn-icone-admin:hover { background: var(--cor-vermelho-suave); color: var(--cor-vermelho); }
+.orc-quantidade { display: grid; gap: var(--espaco-3); }
+.orc-editor .admin-opcao { margin: 0; padding: var(--espaco-3) var(--espaco-4); box-shadow: none; border: 1px solid var(--cor-linha); }
+.orc-previa { padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio); background: var(--cor-vermelho-suave); font-size: 13px; }
+.orc-previa small { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-vermelho-texto); }
+.orc-previa ul { margin: 6px 0 0; padding-left: 18px; }
+@media (max-width: 640px) {
+  .orc-linha { flex-wrap: wrap; }
+  .orc-icone select { width: 120px; }
+  .orc-tamanhos { padding-left: 0; }
+  .orc-tamanho input[data-campo="nome"] { flex-basis: 100%; }
+}
+.orc-editor .admin-opcao > span:first-child { flex: 1; display: grid; gap: 2px; }

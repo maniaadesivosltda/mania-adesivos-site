@@ -6,13 +6,20 @@ export const linkWhatsApp = (numero, texto) => `https://wa.me/${numero}?text=${e
 
 const limpar = (v) => String(v ?? '').trim()
 
+/** Medidas do orçamento ("Portas: …; Teto: …") uma por linha na mensagem. */
+function linhasDasMedidas(medidas) {
+  const partes = limpar(medidas).split('; ').filter(Boolean)
+  if (!partes.length) return ['Medidas: A definir']
+  return partes.length === 1 ? [`Medidas: ${partes[0]}`] : ['Medidas:', ...partes.map((p) => `• ${p}`)]
+}
+
 export function mensagemOrcamento({ nome, servico, medidas, detalhes, arquivo, numero, arquivoRecebido }) {
   const linhas = [
     numero ? `Olá, Mania Adesivos! Fiz o orçamento nº ${numero} pelo site.` : 'Olá, Mania Adesivos! Gostaria de solicitar um orçamento.',
     '',
     `Nome: ${limpar(nome)}`,
     `Serviço: ${limpar(servico)}`,
-    `Medidas: ${limpar(medidas) || 'A definir'}`,
+    ...linhasDasMedidas(medidas),
     `Detalhes: ${limpar(detalhes)}`,
   ]
   if (limpar(arquivo)) {

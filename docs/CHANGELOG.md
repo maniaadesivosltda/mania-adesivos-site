@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.6.1 — 23/12/2026
+
+- "Conheça a gráfica" virou "Faça seu orçamento aqui" (abre a escolha site ou WhatsApp).
+- Orçamento com ícones próprios: serviços em cartões, tipo de veículo (hatch, sedã, SUV, picape, van, caminhão, moto), partes (veículo inteiro, portas, lateral, capô, frente, traseira, vidro perfurado, teto) e superfícies.
+- Cada parte tem tamanhos prontos (medidas comuns do mercado), "Outra medida" ou "A medir"; quantidade com opções prontas ou outra, entre o mínimo e o máximo do serviço.
+- Painel (admin) → "Formulário de orçamento": editar nome, ícone, se aparece, categorias, partes, tamanhos, quantidade (prontas, mínima e máxima) e campo extra; criar serviços novos. Validação também no banco.
+- Mensagem do WhatsApp e detalhe do orçamento no painel com uma medida por linha.
+
 ## 0.6.0 — 23/12/2026
 
 - WhatsApp da loja: (31) 97314-3425 (pedidos, orçamentos e botões). O (31) 98905-4856 aparece como da Neia. Os números abrem o WhatsApp, não a ligação.
