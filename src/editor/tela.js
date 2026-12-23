@@ -186,6 +186,17 @@ export function criarTela(elemento, moldura, aoMudar) {
     return objeto
   }
 
+  /** Modelo pronto: troca o conteúdo da arte (fica o fundo) por estes objetos, num passo só do histórico. */
+  function aplicarModelo(objetos, corFundo) {
+    canvas.discardActiveObject()
+    canvas.getObjects().filter((o) => !['fundo', 'guia'].includes(o.papel)).forEach((o) => canvas.remove(o))
+    if (corFundo) fundo()?.set({ fill: corFundo })
+    objetos.forEach((o) => { canvas.add(o); o.setCoords() })
+    manterGuiasNaFrente()
+    canvas.requestRenderAll()
+    registrar()
+  }
+
   const adicionarTexto = (texto = 'Seu texto') => inserir(new IText(texto, {
     fontFamily: FONTE_PADRAO, fontWeight: 'bold', fontSize: tamanhoBase() * 0.12, fill: '#292a2d', originX: 'center', originY: 'center',
   }))
@@ -520,7 +531,7 @@ export function criarTela(elemento, moldura, aoMudar) {
     temConteudo: () => objetos().some((o) => o.visible !== false),
     objetos,
     // inserir
-    inserir, adicionarTexto, adicionarForma, adicionarImagem, adicionarImagemUrl, adicionarSvg, tamanhoBase,
+    aplicarModelo, inserir, adicionarTexto, adicionarForma, adicionarImagem, adicionarImagemUrl, adicionarSvg, tamanhoBase,
     // seleção e camadas
     selecionado, selecionados, selecionarObjetos, selecionarElemento, selecionarTudo, elementos,
     alternarVisivel, alternarBloqueio, renomear, moverCamada, manterGuiasNaFrente,

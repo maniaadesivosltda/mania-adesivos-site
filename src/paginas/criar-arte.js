@@ -41,6 +41,7 @@ import { criarPainelCor } from '../editor/painel-cor.js'
 import { criarPainelEfeitos } from '../editor/efeitos.js'
 import { criarPainelImagem } from '../editor/imagem.js'
 import { criarConferencia } from '../editor/conferencia.js'
+import { criarBiblioteca } from '../editor/biblioteca.js'
 import { criarBarraPropriedades } from '../editor/propriedades.js'
 import { criarReguas } from '../editor/reguas.js'
 import { criarGuias } from '../editor/guias.js'
@@ -469,6 +470,7 @@ async function iniciar() {
   criarReguas({ tela, reguaH: porId('reguaH'), reguaV: porId('reguaV'), status: porId('statusCursor') })
   const caneta = criarCaneta({ tela, corAtual: () => painelCor.corAtual() })
   criarCorte({ tela, elemento: porId('painelCorte'), aviso: mostrarAviso })
+  criarBiblioteca({ tela, elemento: porId('painelBiblioteca'), formato, corAtual: () => painelCor.corAtual(), aviso: mostrarAviso, escapar: escaparHtml })
   ligarSaidaDosNos(tela.canvas)
   const ferramentas = criarFerramentas({
     caneta,

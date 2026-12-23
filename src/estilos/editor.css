@@ -266,3 +266,21 @@ button.status-conferencia { cursor: pointer; text-decoration: underline; }
 .lista-conferencia button { display: flex; gap: 6px; align-items: flex-start; width: 100%; padding: 6px 8px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .lista-conferencia .aviso .icone { color: var(--cor-aviso); }
 .lista-conferencia .erro .icone { color: var(--cor-erro); }
+
+/* Elementos e modelos */
+.grade-modelos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.cartao-modelo { display: grid; gap: 4px; padding: 0 0 6px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); font: inherit; cursor: pointer; overflow: hidden; }
+.cartao-modelo:hover, .cartao-modelo:focus-visible { border-color: var(--cor-vermelho); }
+.previa-modelo { display: grid; place-items: center; height: 52px; background: var(--fundo-modelo); color: var(--cor-modelo); font-size: 26px; }
+.cartao-modelo small { font-size: 11px; }
+.grade-icones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.botao-icone-elemento { display: grid; place-items: center; aspect-ratio: 1; padding: 6px; border: 1px solid transparent; border-radius: var(--raio-pequeno); background: none; color: var(--cor-texto); cursor: pointer; }
+.botao-icone-elemento:hover, .botao-icone-elemento:focus-visible { border-color: var(--cor-linha); background: var(--cor-fundo); }
+.botao-icone-elemento svg { width: 100%; height: 100%; }
+.dialogo-mockup { width: min(720px, calc(100vw - 32px)); padding: var(--espaco-4); border: 0; border-radius: var(--raio); background: var(--cor-superficie); color: var(--cor-texto); }
+.dialogo-mockup::backdrop { background: rgb(0 0 0 / .6); }
+.topo-mockup { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: var(--espaco-3); }
+.topo-mockup h2 { margin: 0; font-size: 18px; }
+.cena-mockup { position: relative; display: grid; place-items: center; margin: 0 0 var(--espaco-3); min-height: 240px; border-radius: var(--raio-pequeno); background: var(--cor-fundo); overflow: hidden; }
+.foto-mockup { width: 100%; max-height: 60vh; object-fit: cover; filter: saturate(.7) brightness(.9); }
+.arte-mockup { position: absolute; max-width: 52%; max-height: 62%; border-radius: 3px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); transform: perspective(900px) rotateY(-8deg) rotateX(3deg); }
