@@ -1,0 +1,32 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { estaAberto, proximaAbertura, textoVolta } from '../src/servicos/horario.js'
+
+const horario = { fuso: 'America/Sao_Paulo', dias: { 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18] } }
+// Horários de Brasília (UTC−3). 23/12/2026 é quarta-feira.
+const em = (texto) => new Date(`${texto}-03:00`)
+
+test('aberto em dia útil dentro do horário', () => {
+  assert.equal(estaAberto(em('2026-12-23T10:00:00'), horario), true)
+  assert.equal(estaAberto(em('2026-12-23T17:59:00'), horario), true)
+})
+
+test('fechado antes, depois e no fim de semana', () => {
+  assert.equal(estaAberto(em('2026-12-23T08:59:00'), horario), false)
+  assert.equal(estaAberto(em('2026-12-23T18:00:00'), horario), false)
+  assert.equal(estaAberto(em('2026-12-26T11:00:00'), horario), false) // sábado
+})
+
+test('volta hoje, amanhã ou na segunda', () => {
+  assert.equal(textoVolta(em('2026-12-23T07:00:00'), horario), 'hoje às 9h')
+  assert.equal(textoVolta(em('2026-12-21T20:00:00'), horario), 'amanhã (terça-feira) às 9h') // segunda à noite
+  assert.equal(textoVolta(em('2026-12-25T19:00:00'), horario), 'segunda-feira às 9h') // sexta à noite
+  assert.equal(textoVolta(em('2026-12-27T10:00:00'), horario), 'amanhã (segunda-feira) às 9h') // domingo
+  assert.equal(textoVolta(em('2026-12-26T10:00:00'), horario), 'segunda-feira às 9h') // sábado
+})
+
+test('usa o fuso da loja, não o do aparelho', () => {
+  // 13h UTC = 10h em Brasília: aberto
+  assert.equal(estaAberto(new Date('2026-12-23T13:00:00Z'), horario), true)
+  assert.deepEqual(proximaAbertura(new Date('2026-12-23T22:00:00Z'), horario), { emDias: 1, dia: 4, hora: 9 })
+})

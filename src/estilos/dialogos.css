@@ -79,3 +79,32 @@ dialog[open] { animation: surgir .2s ease; }
 
 .link-criar-arte { display: flex; align-items: center; gap: 8px; margin-top: var(--espaco-2); color: var(--cor-vermelho); font-size: 13px; font-weight: 700; }
 .link-criar-arte:hover { text-decoration: underline; }
+
+/* Depoimento: nota com estrelas (5 → 1 no HTML; a ordem visual é invertida para pintar as anteriores) */
+.campo-nota { margin: 0 0 var(--espaco-4); padding: 0; border: 0; }
+.campo-nota legend { margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+.nota-estrelas { display: inline-flex; flex-direction: row-reverse; gap: 4px; }
+.nota-estrelas input { position: absolute; opacity: 0; pointer-events: none; }
+.nota-estrelas label { font-size: 36px; line-height: 1; color: #d9dbe0; cursor: pointer; transition: transform .15s, color .15s; }
+.nota-estrelas label:hover, .nota-estrelas label:hover ~ label, .nota-estrelas input:checked ~ label { color: #f5a524; }
+.nota-estrelas label:hover { transform: scale(1.2); }
+.nota-estrelas input:focus-visible + label { outline: 2px solid var(--cor-vermelho); outline-offset: 2px; border-radius: 4px; }
+.contador-texto { display: block; margin-top: 4px; text-align: right; font-size: 12px; color: var(--cor-texto-suave); }
+
+/* Fora do horário */
+.dialogo-horario { width: min(460px, calc(100% - 24px)); overflow: hidden; }
+.horario-arte { position: relative; height: 120px; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #3a3b40, var(--cor-grafite-escuro)); color: #ffd27a; overflow: hidden; }
+.horario-arte::before, .horario-arte::after { content: ""; position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 40px 20px #fff, 120px 60px #fff9, 300px 30px #fff, 360px 80px #fff8, 220px 90px #fff, 80px 85px #fff7; left: 20px; top: 10px; animation: piscar 2.4s ease-in-out infinite; }
+.horario-arte::after { left: 60px; top: 30px; animation-delay: 1.2s; }
+.horario-arte .icone { width: 54px; height: 54px; animation: balancar 3s ease-in-out infinite; }
+@keyframes piscar { 50% { opacity: .3; } }
+@keyframes balancar { 50% { transform: rotate(-12deg) translateY(-3px); } }
+.dialogo-horario .dialogo-corpo { display: grid; gap: var(--espaco-3); text-align: center; }
+.horario-selo { justify-self: center; padding: 4px 12px; border-radius: 999px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-escuro); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.dialogo-horario h2 { font-size: 24px; line-height: 1.15; }
+.dialogo-horario p { color: var(--cor-texto-suave); }
+.horario-volta { display: flex; align-items: center; justify-content: center; gap: 8px; padding: var(--espaco-3); border-radius: var(--raio-pequeno); background: var(--cor-fundo); font-size: 15px; }
+.horario-volta .icone { color: var(--cor-vermelho); }
+.horario-acoes { display: grid; gap: var(--espaco-2); margin-top: var(--espaco-2); }
+.nota-horario:empty { display: none; }
+.nota-horario { margin: var(--espaco-3) 0 0; padding: var(--espaco-3); border-radius: var(--raio-pequeno); background: #2b2d33; color: #e6e7ea !important; font-size: 14px; }

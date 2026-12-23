@@ -17,6 +17,12 @@ export const loja = {
   },
   horario: 'Segunda a sexta-feira, das 9h às 18h',
   horarioCurto: 'Seg. a sex. — 9h às 18h',
+  // Horário usado pelo aviso de "fora do horário" (fuso de Brasília). Dias: 0 = domingo … 6 = sábado.
+  // Feriados ainda não entram na conta. Mudar aqui junto com os textos acima.
+  horarioAtendimento: {
+    fuso: 'America/Sao_Paulo',
+    dias: { 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18] },
+  },
 
   instagram: 'https://www.instagram.com/maniaadesivos/',
   instagramUsuario: '@maniaadesivos',
@@ -30,6 +36,9 @@ export const loja = {
 
   // Sem banco configurado, liga contas de teste guardadas no navegador (src/servicos/demo.js) para apresentar o site.
   modoDemonstracao: true,
+
+  // Crédito de quem desenvolveu o site, no rodapé. Trocar a URL pela página própria quando ela existir.
+  credito: { chamada: 'Gostou do site e quer um parecido?', nome: 'Fale com SrTob', url: 'https://github.com/SrTob' },
 
   // Enquanto os preços não forem definidos pela Mania, o site avisa que são demonstrativos.
   precosDemonstrativos: true,

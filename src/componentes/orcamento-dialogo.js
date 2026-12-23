@@ -6,6 +6,7 @@ import { validarArquivoArte } from '../servicos/arquivos.js'
 import { registrarOrcamento, enviarArquivo } from '../servicos/pedidos.js'
 import { mensagemDeErro } from '../utils/erros.js'
 import { abrirDialogo } from './dialogos.js'
+import { fraseForaDoHorario } from './aviso-horario.js'
 
 const SERVICO_PADRAO = 'Projeto personalizado'
 
@@ -13,7 +14,7 @@ export function criarDialogoOrcamento({ servicos }) {
   const form = porId('formOrcamento')
   const botao = porId('botaoPrepararOrcamento')
 
-  form.servico.innerHTML = [SERVICO_PADRAO, ...servicos.map((s) => s.titulo)]
+  form.servico.innerHTML = [...new Set([SERVICO_PADRAO, ...servicos.map((s) => s.titulo)])]
     .map((s) => `<option>${escaparHtml(s)}</option>`).join('')
   form.referencia.accept = arquivoArte.extensoes
   porId('dicaArquivoOrcamento').textContent = `Foto, PDF ou desenho de referência. Até ${arquivoArte.tamanhoMaximoMB} MB.`
@@ -55,6 +56,7 @@ export function criarDialogoOrcamento({ servicos }) {
     porId('numeroOrcamento').classList.toggle('oculto', !numero)
     porId('numeroOrcamento').textContent = numero ? `Orçamento nº ${numero} registrado` : ''
     porId('enviarOrcamento').href = linkWhatsApp(loja.whatsapp, texto)
+    porId('foraHorarioOrcamento').textContent = fraseForaDoHorario()
     mostrarPrevia(true)
   })
   porId('editarOrcamento').addEventListener('click', () => mostrarPrevia(false))

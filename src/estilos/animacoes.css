@@ -1,0 +1,83 @@
+/* Animações da página inicial. As classes são colocadas por componentes/animacoes.js
+   (montagem só na primeira visita; revelar ao rolar sempre). Nada aqui roda com "reduzir movimento". */
+
+@keyframes surgir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes cair { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+@keyframes saltar { 0% { opacity: 0; transform: scale(.6) rotate(-6deg); } 60% { opacity: 1; transform: scale(1.06) rotate(1deg); } 100% { transform: none; } }
+@keyframes da-direita { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes cortina { from { clip-path: inset(0 100% 0 0 round var(--raio-grande)); } to { clip-path: inset(0 0 0 0 round var(--raio-grande)); } }
+@keyframes risco-passa { from { transform: translateX(-60vw) skewX(-18deg); } to { transform: skewX(-18deg); } }
+@keyframes abrir-largura { from { opacity: 0; transform: scaleX(.3); } to { opacity: 1; transform: none; } }
+@keyframes zoom-suave { from { transform: scale(1.08); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes progresso { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- Abertura (primeira visita ou recarregar) — rápida: some em 0,5 s ---------- */
+.abertura { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--cor-grafite-escuro); pointer-events: none; animation: abertura-sai .4s cubic-bezier(.7, 0, .3, 1) .2s both; }
+.abertura img { width: min(220px, 55vw); height: auto; animation: saltar .35s cubic-bezier(.2, .8, .3, 1.2) both; }
+.abertura span { position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: var(--cor-vermelho-vivo); transform-origin: left; animation: progresso .35s ease-out both; }
+@keyframes abertura-sai { to { transform: translateY(-100%); } }
+
+/* ---------- Página se montando (tudo pronto em ~1,2 s) ---------- */
+.montando .barra-topo { animation: cair .3s ease-out .3s both; }
+.montando .cabecalho .marca { animation: saltar .4s cubic-bezier(.2, .8, .3, 1.2) .35s both; }
+.montando .cabecalho .busca { transform-origin: left; animation: abrir-largura .35s ease-out .4s both; }
+.montando .acao-cabecalho { animation: surgir .3s ease-out .45s both; }
+.montando .acao-cabecalho:nth-of-type(2) { animation-delay: .5s; }
+.montando .acao-cabecalho:nth-of-type(3) { animation-delay: .55s; }
+.montando .menu-categorias { animation: surgir .3s ease-out .45s both; }
+.montando .links-categorias > * { animation: surgir .25s ease-out .5s both; }
+.montando .links-categorias > :nth-child(2n) { animation-delay: .55s; }
+.montando .links-categorias > :nth-child(3n) { animation-delay: .6s; }
+.montando .destaque { animation: cortina .5s cubic-bezier(.7, 0, .2, 1) .4s both; }
+.montando .destaque::after { animation: risco-passa .5s cubic-bezier(.7, 0, .2, 1) .4s both; }
+.montando .destaque-conteudo > * { animation: surgir .3s ease-out .7s both; }
+.montando .destaque-conteudo > :nth-child(2) { animation-delay: .75s; }
+.montando .destaque-conteudo > :nth-child(3) { animation-delay: .8s; }
+.montando .destaque-conteudo > :nth-child(4) { animation-delay: .85s; }
+.montando .destaque-lateral { animation: da-direita .4s cubic-bezier(.2, .8, .3, 1) .55s both; }
+.montando .beneficio { animation: saltar .35s cubic-bezier(.2, .8, .3, 1.2) .75s both; }
+.montando .beneficio:nth-child(2) { animation-delay: .8s; }
+.montando .beneficio:nth-child(3) { animation-delay: .85s; }
+.montando .beneficio:nth-child(4) { animation-delay: .9s; }
+.montando .botao-whatsapp { animation: saltar .35s cubic-bezier(.2, .8, .3, 1.2) .95s both; }
+
+/* ---------- Revelar ao rolar ---------- */
+.revelar:not(.visivel), .revelar-grade:not(.visivel) > * { opacity: 0; }
+.revelar.visivel { animation: surgir .7s cubic-bezier(.2, .8, .3, 1) both; }
+.revelar-grade.visivel > * { animation: surgir .6s cubic-bezier(.2, .8, .3, 1) both; }
+.revelar-grade.visivel > :nth-child(2) { animation-delay: .07s; }
+.revelar-grade.visivel > :nth-child(3) { animation-delay: .14s; }
+.revelar-grade.visivel > :nth-child(4) { animation-delay: .21s; }
+.revelar-grade.visivel > :nth-child(5) { animation-delay: .28s; }
+.revelar-grade.visivel > :nth-child(6) { animation-delay: .35s; }
+.revelar-grade.visivel > :nth-child(7) { animation-delay: .42s; }
+.revelar-grade.visivel > :nth-child(n+8) { animation-delay: .49s; }
+
+/* ---------- Banner rotativo ---------- */
+.destaque.trocando .destaque-imagem { animation: zoom-suave .9s cubic-bezier(.2, .8, .3, 1) both; }
+.destaque.trocando .destaque-conteudo > * { animation: da-direita .55s cubic-bezier(.2, .8, .3, 1) both; }
+.destaque.trocando .destaque-conteudo > :nth-child(2) { animation-delay: .06s; }
+.destaque.trocando .destaque-conteudo > :nth-child(3) { animation-delay: .12s; }
+.destaque.trocando .destaque-conteudo > :nth-child(4) { animation-delay: .18s; }
+.pontos button { position: relative; overflow: hidden; }
+.pontos button[aria-current="true"] { background: #ffffff59; }
+.pontos button[aria-current="true"]::after { content: ""; position: absolute; inset: 0; background: var(--cor-vermelho-vivo); transform-origin: left; animation: progresso var(--intervalo-destaque, 7s) linear both; }
+.destaque.pausado .pontos button::after { animation-play-state: paused; }
+
+/* ---------- Movimento nos elementos da home ---------- */
+.categorias > * { transition: transform .25s cubic-bezier(.2, .8, .3, 1.4); }
+.categorias > *:hover { transform: translateY(-6px); }
+.categorias > *:hover img { transform: scale(1.08) rotate(-2deg); }
+.categorias img { transition: transform .35s ease; }
+.beneficio-icone { transition: transform .3s cubic-bezier(.2, .8, .3, 1.4), background var(--transicao); }
+.beneficio:hover .beneficio-icone { transform: rotate(-8deg) scale(1.12); }
+.servico:hover { transform: translateY(-6px); box-shadow: var(--sombra-2); }
+.servico img { transition: transform .5s ease; }
+.servico:hover img { transform: scale(1.06); }
+.portfolio button:hover img { transform: scale(1.08); }
+.botao-whatsapp { animation: pulsar 2.8s ease-in-out 2s infinite; }
+@keyframes pulsar { 0%, 100% { box-shadow: 0 8px 24px #0000004d, 0 0 0 0 #25d36680; } 50% { box-shadow: 0 8px 24px #0000004d, 0 0 0 14px #25d36600; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-whatsapp, .pontos button::after { animation: none !important; }
+}

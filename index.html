@@ -56,7 +56,7 @@
       <nav aria-label="Links rápidos">
         <a href="#sobre">Sobre a Mania</a>
         <a href="#contato">Localização</a>
-        <span><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</span>
+        <span class="status-horario" id="statusHorario"><svg class="icone icone-p" aria-hidden="true"><use href="#i-clock"></use></svg>Seg. a sex. — 9h às 18h</span>
       </nav>
     </div>
   </div>
@@ -101,6 +101,7 @@
           <a href="criar-arte/" class="link-editor"><svg class="icone icone-p" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Crie sua arte</a>
           <a href="#servicos">Serviços</a>
           <a href="#portfolio">Portfólio</a>
+          <a href="#equipe">Equipe</a>
           <button type="button" class="link-orcamento" data-orcamento="">Orçamento<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></button>
         </nav>
         <div class="megamenu oculto" id="megamenu"></div>
@@ -237,6 +238,26 @@
       </div>
     </section>
 
+    <section id="equipe" class="secao secao-branca">
+      <div class="conteiner">
+        <div class="titulo-secao">
+          <div><div class="risco">Nossa equipe</div><h2>Quem cuida do seu projeto</h2><p>Cada serviço tem uma pessoa responsável, do primeiro contato à entrega.</p></div>
+          <button type="button" class="btn-texto" data-orcamento="">Falar com a equipe<svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></button>
+        </div>
+        <div class="equipe" id="gradeEquipe"></div>
+      </div>
+    </section>
+
+    <section id="depoimentos" class="secao">
+      <div class="conteiner">
+        <div class="titulo-secao">
+          <div><div class="risco">Depoimentos</div><h2>Quem já fez com a Mania</h2><p>Opiniões de clientes, publicadas depois de revisadas pela equipe.</p></div>
+          <button type="button" class="btn" id="botaoDepoimento"><svg class="icone" aria-hidden="true"><use href="#i-message-square-quote"></use></svg>Deixar meu depoimento</button>
+        </div>
+        <div class="depoimentos" id="gradeDepoimentos"></div>
+      </div>
+    </section>
+
     <section id="contato" class="secao secao-branca">
       <div class="conteiner">
         <div class="titulo-secao">
@@ -313,6 +334,10 @@
       <div class="rodape-nota">
         <span>© <span id="anoAtual">2026</span> Mania Adesivos. Todos os direitos reservados.</span>
         <span>Preços demonstrativos, sujeitos a confirmação.</span>
+        <a class="credito" id="linkCredito" href="#" target="_blank" rel="noopener">
+          <span>Gostou do site e quer um parecido?</span>
+          <b><span id="nomeCredito"></span><svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></b>
+        </a>
       </div>
     </div>
   </footer>
@@ -405,6 +430,7 @@
         <div class="icone-sucesso"><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></div>
         <h2>Pedido pronto!</h2>
         <span class="numero-registro oculto" id="numeroPedido"></span>
+        <p class="nota-horario" id="foraHorarioPedido"></p>
         <p id="textoSucessoCheckout">Envie a mensagem no WhatsApp para a equipe confirmar valores, prazo e pagamento.</p>
         <a class="btn btn-whatsapp btn-largo" id="linkWhatsappPedido" href="#" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Enviar pelo WhatsApp</a>
         <button type="button" class="btn btn-claro btn-largo" data-fechar style="margin-top:8px">Voltar à loja</button>
@@ -436,9 +462,55 @@
       <div class="oculto" id="previaOrcamento">
         <h3>Revise sua mensagem</h3>
         <span class="numero-registro oculto" id="numeroOrcamento"></span>
+        <p class="nota-horario" id="foraHorarioOrcamento"></p>
         <div class="previa-mensagem" id="mensagemOrcamento"></div>
         <a class="btn btn-whatsapp btn-largo" id="enviarOrcamento" href="#" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>Enviar pelo WhatsApp</a>
         <button type="button" class="btn btn-claro btn-largo" id="editarOrcamento" style="margin-top:8px">Editar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dialogoDepoimento" aria-labelledby="tituloDialogoDepoimento">
+    <div class="dialogo-topo">
+      <div><h2 id="tituloDialogoDepoimento">Seu depoimento</h2><p>Conte como foi. Ele aparece no site depois que a equipe revisar.</p></div>
+      <button type="button" class="btn-fechar" data-fechar aria-label="Fechar"><svg class="icone" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="dialogo-corpo">
+      <form id="formDepoimento" novalidate>
+        <fieldset class="campo-nota">
+          <legend>Sua nota</legend>
+          <div class="nota-estrelas" id="notaEstrelas"></div>
+          <span class="erro-campo" id="erroNota" role="alert"></span>
+        </fieldset>
+        <div class="linha-2">
+          <label class="campo">Seu nome<input name="nome" required minlength="2" maxlength="60" placeholder="Como quer aparecer" autocomplete="name"></label>
+          <label class="campo">Quem te atendeu<select name="funcionario" id="funcionarioDepoimento"></select></label>
+        </div>
+        <label class="campo">Depoimento<textarea name="texto" required minlength="10" maxlength="500" rows="4" placeholder="O que você achou do atendimento e do resultado?"></textarea>
+          <small class="contador-texto" id="contadorDepoimento">0 / 500</small></label>
+        <div class="estado-erro oculto" id="erroDepoimento" role="alert"></div>
+        <button class="btn btn-largo" type="submit">Enviar para análise<svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></button>
+      </form>
+      <div class="estado-sucesso oculto" id="sucessoDepoimento" role="status">
+        <div class="icone-sucesso"><svg class="icone" aria-hidden="true"><use href="#i-check"></use></svg></div>
+        <h2>Obrigado pelo depoimento!</h2>
+        <p>Ele foi para análise e aparece aqui no site assim que a equipe aprovar.</p>
+        <button type="button" class="btn btn-claro btn-largo" data-fechar>Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dialogoHorario" class="dialogo-horario" aria-labelledby="tituloDialogoHorario">
+    <div class="horario-arte" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-moon"></use></svg></div>
+    <div class="dialogo-corpo">
+      <span class="horario-selo">Fora do horário</span>
+      <h2 id="tituloDialogoHorario">Já passou do horário de atendimento e produção</h2>
+      <p>Mas pode ficar à vontade: faça sua compra ou peça um orçamento sem compromisso. A gente te atende assim que voltar.</p>
+      <div class="horario-volta"><svg class="icone" aria-hidden="true"><use href="#i-clock"></use></svg><span>Voltamos <b id="voltaHorario">no próximo dia útil</b></span></div>
+      <p class="texto-pequeno texto-suave" id="horarioTexto"></p>
+      <div class="horario-acoes">
+        <button type="button" class="btn btn-largo" id="continuarHorario">Continuar<svg class="icone" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+        <button type="button" class="btn btn-claro btn-largo" data-fechar>Agora não</button>
       </div>
     </div>
   </dialog>

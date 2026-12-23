@@ -7,6 +7,7 @@ import { linkWhatsApp, mensagemPedido } from '../servicos/whatsapp.js'
 import { registrarPedido, enviarArquivo, registroDisponivel } from '../servicos/pedidos.js'
 import { mensagemDeErro } from '../utils/erros.js'
 import { abrirDialogo } from './dialogos.js'
+import { fraseForaDoHorario } from './aviso-horario.js'
 
 /** obterCliente: devolve { nome, telefone, endereco } de quem está logado (ou null), para preencher o formulário. */
 export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, obterCliente = async () => null }) {
@@ -43,6 +44,7 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, ob
     porId('numeroPedido').classList.toggle('oculto', !numero)
     porId('numeroPedido').textContent = numero ? `Pedido nº ${numero}` : ''
     porId('linkWhatsappPedido').href = linkWhatsApp(loja.whatsapp, texto)
+    porId('foraHorarioPedido').textContent = fraseForaDoHorario()
   }
 
   form.addEventListener('submit', async (e) => {

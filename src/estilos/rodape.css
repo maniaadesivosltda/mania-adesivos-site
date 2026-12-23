@@ -15,3 +15,14 @@
   .rodape-principal > div:first-child { grid-column: span 2; }
   .rodape-nota { flex-direction: column; }
 }
+
+/* Crédito de quem fez o site */
+.rodape .credito { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 12px; border-radius: 999px; background: #ffffff0d; color: #8f9196; font-size: 12px; transition: background var(--transicao), color var(--transicao); }
+.rodape .credito b { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: #ffffff14; color: #fff; transition: background var(--transicao); }
+.rodape .credito:hover { color: #fff; background: #ffffff17; }
+.rodape .credito:hover b { background: var(--cor-vermelho); }
+.rodape .credito .icone { transition: transform var(--transicao); }
+.rodape .credito:hover .icone { transform: translate(2px, -2px); }
+.rodape-nota { align-items: center; flex-wrap: wrap; }
+.rodape-nota { padding-right: 76px; }
+@media (max-width: 800px) { .rodape-nota { padding: var(--espaco-4) 0 64px; align-items: start; } }

@@ -9,6 +9,7 @@ import './estilos/inicio.css'
 import './estilos/catalogo.css'
 import './estilos/dialogos.css'
 import './estilos/rodape.css'
+import './estilos/animacoes.css'
 
 import { porId } from './utils/html.js'
 import { loja, chavesArmazenamento } from './config/loja.js'
@@ -28,6 +29,11 @@ import { criarDialogoProduto } from './componentes/produto-dialogo.js'
 import { criarDialogoCarrinho } from './componentes/carrinho-dialogo.js'
 import { criarDialogoCheckout } from './componentes/checkout-dialogo.js'
 import { criarDialogoOrcamento } from './componentes/orcamento-dialogo.js'
+import { carregarEquipe, depoimentosAprovados } from './servicos/equipe.js'
+import { desenharEquipe, desenharDepoimentos, criarDialogoDepoimento } from './componentes/equipe-secao.js'
+import { iniciarStatusHorario, configurarAvisoHorario, comAvisoHorario } from './componentes/aviso-horario.js'
+import { iniciarAnimacoes } from './componentes/animacoes.js'
+import { areas as areasLocais } from './dados/equipe.js'
 
 function obterArmazenamento() {
   try { return window.localStorage } catch { return undefined }
@@ -50,6 +56,25 @@ function configurarLinksWhatsapp() {
   const link = linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vim pelo site.')
   ;['botaoWhatsapp', 'botaoWhatsappContato', 'botaoWhatsappRodape'].forEach((id) => { porId(id).href = link })
   document.querySelectorAll('[data-impressao-3d]').forEach((a) => { a.href = loja.impressao3d.url })
+}
+
+function configurarCredito() {
+  porId('linkCredito').href = loja.credito.url
+  porId('linkCredito').querySelector('span').textContent = loja.credito.chamada
+  porId('nomeCredito').textContent = loja.credito.nome
+}
+
+/** Equipe e depoimentos (não travam o resto da página se falharem). */
+async function iniciarEquipe() {
+  try {
+    const equipe = await carregarEquipe()
+    desenharEquipe(equipe)
+    const dialogo = criarDialogoDepoimento(equipe)
+    porId('botaoDepoimento').addEventListener('click', () => dialogo.abrir())
+    desenharDepoimentos(await depoimentosAprovados().catch(() => []), equipe.funcionarios)
+  } catch (erro) {
+    console.warn('Equipe indisponível.', erro?.message)
+  }
 }
 
 const BASE = import.meta.env.BASE_URL
@@ -81,8 +106,12 @@ async function clienteDoCheckout() {
 
 async function iniciar() {
   inserirIcones()
+  iniciarAnimacoes()
   configurarDialogos()
   configurarLinksWhatsapp()
+  configurarCredito()
+  iniciarStatusHorario()
+  configurarAvisoHorario()
   const fecharMenu = configurarMenuCategorias()
   porId('anoAtual').textContent = new Date().getFullYear()
   porId('seloPrecos').classList.toggle('oculto', !loja.precosDemonstrativos)
@@ -114,11 +143,14 @@ async function iniciar() {
   desenharServicos(servicos)
   desenharPortfolio(portfolio)
 
-  const orcamento = criarDialogoOrcamento({ servicos })
+  // O formulário de orçamento lista os serviços com responsável, para o pedido já cair com a pessoa certa.
+  const servicosOrcamento = areasLocais.filter((a) => a.grupo === 'sob-medida').map((a) => ({ titulo: a.nome }))
+  const orcamento = criarDialogoOrcamento({ servicos: servicosOrcamento.length ? servicosOrcamento : servicos })
+  iniciarEquipe()
   const checkout = criarDialogoCheckout({
     carrinho, buscarProduto, obterArquivo: (nome) => arquivos.get(nome), obterCliente: () => (logado ? clienteDoCheckout() : null),
   })
-  const dialogoCarrinho = criarDialogoCarrinho({ carrinho, buscarProduto, aoFinalizar: () => checkout.abrir() })
+  const dialogoCarrinho = criarDialogoCarrinho({ carrinho, buscarProduto, aoFinalizar: () => comAvisoHorario(() => checkout.abrir()) })
   const dialogoProduto = criarDialogoProduto({
     buscarProduto,
     nomeCategoria,
@@ -148,7 +180,7 @@ async function iniciar() {
     e.preventDefault()
     if (alvo.dataset.categoria) { fecharMenu(); vitrine.filtrar(alvo.dataset.categoria) }
     else if (alvo.dataset.produto) dialogoProduto.abrir(alvo.dataset.produto)
-    else orcamento.abrir(alvo.dataset.orcamento)
+    else comAvisoHorario(() => orcamento.abrir(alvo.dataset.orcamento))
   })
 
   // Links de outras páginas: ?produto=<id> abre a personalização; ?carrinho=1 abre o carrinho.
