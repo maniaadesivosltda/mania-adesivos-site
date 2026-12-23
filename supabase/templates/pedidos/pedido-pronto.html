@@ -19,17 +19,57 @@
           <p style="margin:0 0 8px;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#e3111b">Pronto para retirar</p>
           <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;font-style:italic;font-weight:900;color:#1d1e21">Seu pedido nº {{ numero }} está pronto!</h1>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#5f6168;">Oi, {{ nome }}! Seu pedido está pronto e esperando por você na loja.</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">
-            <tr><td style="padding:8px 0;border-bottom:1px solid #e6e6e8;font-size:14px;color:#5f6168">Endereço</td>
-                <td align="right" style="padding:8px 0;border-bottom:1px solid #e6e6e8;font-size:14px;font-weight:bold;color:#1d1e21">Av. Coronel Benjamim Guimarães, 967</td></tr>
-            <tr><td style="padding:8px 0;border-bottom:1px solid #e6e6e8;font-size:14px;color:#5f6168">Horário</td>
-                <td align="right" style="padding:8px 0;border-bottom:1px solid #e6e6e8;font-size:14px;font-weight:bold;color:#1d1e21">Seg. a sex. — 9h às 18h</td></tr>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #e6e6e8;border-radius:14px;overflow:hidden">
+            <tr><td style="padding:14px 18px;font-size:13px;font-weight:bold;color:#16a34a"><span style="font-size:16px;line-height:0">●</span>&nbsp; Pronto para retirar</td></tr>
+            <tr><td style="padding:0 18px"><img src="{{ foto }}" width="460" alt="{{ itens }}" style="display:block;width:100%;max-width:460px;height:auto;border:0;border-radius:10px;background:#f2f2f3"></td></tr>
+            <tr><td style="padding:14px 18px 18px">
+              <p style="margin:0 0 4px;font-size:16px;font-weight:bold;line-height:1.4;color:#1d1e21">{{ itens }}</p>
+              <p style="margin:0;font-size:14px;line-height:1.5;color:#5f6168">Pedido nº {{ numero }} · pode vir buscar</p>
+            </td></tr>
+          </table>
+          <a href="https://www.google.com/maps/search/?api=1&query=Mania+Adesivos+Contagem&query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4" style="display:block;margin:0 0 18px"><img src="https://maniaadesivosltda.github.io/mania-adesivos-site/img/email/mapa-loja.jpg" width="496" alt="Mapa: Mania Adesivos, Av. Coronel Benjamim Guimarães, 967" style="display:block;width:100%;max-width:496px;height:auto;border:0;border-radius:14px"></a>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px">
+            
+            <tr><td width="44" valign="top" style="padding:0 0 14px"><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border:1px solid #e6e6e8;border-radius:50%;font-size:15px;color:#e3111b">📍</span></td>
+                <td style="padding:6px 0 14px 8px;font-size:14px;line-height:1.5;color:#1d1e21"><a href="https://www.google.com/maps/search/?api=1&query=Mania+Adesivos+Contagem&query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4" style="color:#e3111b;font-weight:bold;text-decoration:none">Av. Coronel Benjamim Guimarães, 967</a><br><span style="color:#5f6168">Industrial, Contagem – MG</span></td></tr>
+            
+            <tr><td width="44" valign="top" style="padding:0 0 14px"><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border:1px solid #e6e6e8;border-radius:50%;font-size:15px;color:#e3111b">🕒</span></td>
+                <td style="padding:6px 0 14px 8px;font-size:14px;line-height:1.5;color:#1d1e21">Retirada: <b>Seg. a sex. — 9h às 18h</b></td></tr>
           </table>
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 24px">
             <tr><td align="center" style="border-radius:10px;background:#e3111b">
               <a href="https://www.google.com/maps/search/?api=1&query=Mania+Adesivos+Contagem&query_place_id=ChIJ06e8rxO-pgARlBBqektf1j4" style="display:inline-block;padding:15px 34px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">Como chegar</a>
             </td></tr>
           </table><p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#5f6168;text-align:center;font-size:13px">Se preferir combinar o horário, é só chamar no WhatsApp.</p>
+          <p style="margin:8px 0 10px;font-size:18px;font-weight:bold;color:#1d1e21">Confira mais produtos para você</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 -6px 16px"><tr><td width="50%" valign="top" style="padding:6px">
+              <a href="https://maniaadesivosltda.github.io/mania-adesivos-site/?produto=adesivos-personalizados#catalogo" style="display:block;padding:12px;border:1px solid #e6e6e8;border-radius:12px;text-decoration:none">
+                <img src="https://maniaadesivosltda.github.io/mania-adesivos-site/img/email/produtos/adesivos.jpg" width="200" alt="Adesivos personalizados" style="display:block;width:100%;height:auto;border:0;border-radius:8px">
+                <p style="margin:10px 0 2px;font-size:14px;line-height:1.3;color:#1d1e21">Adesivos personalizados</p>
+                <p style="margin:0;font-size:12px;color:#5f6168">a partir de</p>
+                <p style="margin:0;font-size:18px;font-weight:bold;color:#1d1e21">R$ 29,90</p>
+              </a></td><td width="50%" valign="top" style="padding:6px">
+              <a href="https://maniaadesivosltda.github.io/mania-adesivos-site/?produto=rotulos-etiquetas#catalogo" style="display:block;padding:12px;border:1px solid #e6e6e8;border-radius:12px;text-decoration:none">
+                <img src="https://maniaadesivosltda.github.io/mania-adesivos-site/img/email/produtos/rotulos.jpg" width="200" alt="Rótulos e etiquetas" style="display:block;width:100%;height:auto;border:0;border-radius:8px">
+                <p style="margin:10px 0 2px;font-size:14px;line-height:1.3;color:#1d1e21">Rótulos e etiquetas</p>
+                <p style="margin:0;font-size:12px;color:#5f6168">a partir de</p>
+                <p style="margin:0;font-size:18px;font-weight:bold;color:#1d1e21">R$ 39,90</p>
+              </a></td></tr><tr><td width="50%" valign="top" style="padding:6px">
+              <a href="https://maniaadesivosltda.github.io/mania-adesivos-site/?produto=banner-personalizado#catalogo" style="display:block;padding:12px;border:1px solid #e6e6e8;border-radius:12px;text-decoration:none">
+                <img src="https://maniaadesivosltda.github.io/mania-adesivos-site/img/email/produtos/banner.jpg" width="200" alt="Banner personalizado" style="display:block;width:100%;height:auto;border:0;border-radius:8px">
+                <p style="margin:10px 0 2px;font-size:14px;line-height:1.3;color:#1d1e21">Banner personalizado</p>
+                <p style="margin:0;font-size:12px;color:#5f6168">a partir de</p>
+                <p style="margin:0;font-size:18px;font-weight:bold;color:#1d1e21">R$ 49,90</p>
+              </a></td><td width="50%" valign="top" style="padding:6px">
+              <a href="https://maniaadesivosltda.github.io/mania-adesivos-site/?produto=placa-personalizada#catalogo" style="display:block;padding:12px;border:1px solid #e6e6e8;border-radius:12px;text-decoration:none">
+                <img src="https://maniaadesivosltda.github.io/mania-adesivos-site/img/email/produtos/placa.jpg" width="200" alt="Placa personalizada" style="display:block;width:100%;height:auto;border:0;border-radius:8px">
+                <p style="margin:10px 0 2px;font-size:14px;line-height:1.3;color:#1d1e21">Placa personalizada</p>
+                <p style="margin:0;font-size:12px;color:#5f6168">a partir de</p>
+                <p style="margin:0;font-size:18px;font-weight:bold;color:#1d1e21">R$ 34,90</p>
+              </a></td></tr></table>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px">
+            <tr><td style="border-radius:10px;border:2px solid #e3111b"><a href="https://maniaadesivosltda.github.io/mania-adesivos-site/#catalogo" style="display:inline-block;padding:12px 26px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;color:#e3111b;text-decoration:none">Conferir mais produtos</a></td></tr>
+          </table>
         </td></tr>
         <tr><td style="padding:22px 32px;background:#fafafa;border-top:1px solid #e6e6e8">
           <p style="margin:0 0 6px;font-size:14px;font-weight:bold;color:#1d1e21">Precisa de ajuda?</p>

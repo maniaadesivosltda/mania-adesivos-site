@@ -4,12 +4,20 @@
 // - E-mails da conta (Supabase Auth): usam as variáveis do Supabase ({{ .ConfirmationURL }}, {{ .Token }}…)
 //   e estão ligados em supabase/config.jsonc. Em produção, copiar no painel do Supabase (Authentication → Emails).
 // - E-mails de pedido (pasta pedidos/): modelos prontos para o envio automático, que ainda não existe
-//   (ver docs/ROADMAP.md). Variáveis no formato {{ nome }}, trocadas por quem enviar.
+//   (ver docs/ROADMAP.md). Variáveis no formato {{ nome }}, trocadas por quem enviar ({{ foto }} = URL da
+//   foto do item, como as de public/img/email/produtos/).
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { loja } from '../src/config/loja.js'
+import { produtos } from '../src/dados/catalogo.js'
 
 const SITE = 'https://maniaadesivosltda.github.io/mania-adesivos-site/'
 const LOGO = `${SITE}img/email/logo.png`
+const MAPA = `${SITE}img/email/mapa-loja.jpg` // arte em scripts/arte-mapa-email.html
+// Fotos dos produtos em JPG (public/img/email/produtos/): o WebP do site não abre no Outlook.
+const fotoEmail = (imagem) => `${SITE}img/email/produtos/${imagem.split('/').pop().replace('.webp', '.jpg')}`
+// "Confira mais produtos": os primeiros do catálogo, um por categoria.
+const SUGESTOES = produtos.filter((p, i, todos) => todos.findIndex((o) => o.categoria === p.categoria) === i).slice(0, 4)
+const dinheiro = (valor) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const VALIDADE = '1 hora' // supabase/config.jsonc → auth.email.otp_expiry (3600 s)
 const COR = { vermelho: '#e3111b', vermelhoSuave: '#fdecec', grafite: '#1d1d20', texto: '#1d1e21', suave: '#5f6168', linha: '#e6e6e8', fundo: '#f2f2f3' }
 const FONTE = "'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
@@ -50,6 +58,49 @@ const detalhe = (rotulo, valor) => `
 const tabela = (linhas) => `
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">${linhas.join('')}
           </table>`
+
+/** Prévia do pedido (como nos marketplaces): situação, foto grande do item e o resumo. */
+const previaPedido = ({ situacao, cor = COR.vermelho, texto }) => `
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid ${COR.linha};border-radius:14px;overflow:hidden">
+            <tr><td style="padding:14px 18px;font-size:13px;font-weight:bold;color:${cor}"><span style="font-size:16px;line-height:0">●</span>&nbsp; ${situacao}</td></tr>
+            <tr><td style="padding:0 18px"><img src="{{ foto }}" width="460" alt="{{ itens }}" style="display:block;width:100%;max-width:460px;height:auto;border:0;border-radius:10px;background:${COR.fundo}"></td></tr>
+            <tr><td style="padding:14px 18px 18px">
+              <p style="margin:0 0 4px;font-size:16px;font-weight:bold;line-height:1.4;color:${COR.texto}">{{ itens }}</p>
+              <p style="margin:0;font-size:14px;line-height:1.5;color:${COR.suave}">${texto}</p>
+            </td></tr>
+          </table>`
+
+/** Linha com ícone em círculo, à esquerda (endereço, horário). */
+const linhaIcone = (simbolo, html) => `
+            <tr><td width="44" valign="top" style="padding:0 0 14px"><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border:1px solid ${COR.linha};border-radius:50%;font-size:15px;color:${COR.vermelho}">${simbolo}</span></td>
+                <td style="padding:6px 0 14px 8px;font-size:14px;line-height:1.5;color:${COR.texto}">${html}</td></tr>`
+
+/** Mapa ilustrado da loja (toque abre o Google Maps) e o endereço com horário. */
+const mapaLoja = () => `
+          <a href="${loja.mapa}" style="display:block;margin:0 0 18px"><img src="${MAPA}" width="496" alt="Mapa: Mania Adesivos, ${loja.endereco.linha1}" style="display:block;width:100%;max-width:496px;height:auto;border:0;border-radius:14px"></a>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px">
+            ${linhaIcone('📍', `<a href="${loja.mapa}" style="color:${COR.vermelho};font-weight:bold;text-decoration:none">${loja.endereco.linha1}</a><br><span style="color:${COR.suave}">${loja.endereco.linha2}</span>`)}
+            ${linhaIcone('🕒', `Retirada: <b>${loja.horarioCurto}</b>`)}
+          </table>`
+
+/** Vitrine "Confira mais produtos": duas colunas (cabe no celular). */
+function maisProdutos() {
+  const cartao = (p) => `<td width="50%" valign="top" style="padding:6px">
+              <a href="${SITE}?produto=${p.id}#catalogo" style="display:block;padding:12px;border:1px solid ${COR.linha};border-radius:12px;text-decoration:none">
+                <img src="${fotoEmail(p.imagem)}" width="200" alt="${p.nome}" style="display:block;width:100%;height:auto;border:0;border-radius:8px">
+                <p style="margin:10px 0 2px;font-size:14px;line-height:1.3;color:${COR.texto}">${p.nome}</p>
+                <p style="margin:0;font-size:12px;color:${COR.suave}">a partir de</p>
+                <p style="margin:0;font-size:18px;font-weight:bold;color:${COR.texto}">${dinheiro(p.precoBase)}</p>
+              </a></td>`
+  const linhas = []
+  for (let i = 0; i < SUGESTOES.length; i += 2) linhas.push(`<tr>${SUGESTOES.slice(i, i + 2).map(cartao).join('')}</tr>`)
+  return `
+          <p style="margin:8px 0 10px;font-size:18px;font-weight:bold;color:${COR.texto}">Confira mais produtos para você</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 -6px 16px">${linhas.join('')}</table>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px">
+            <tr><td style="border-radius:10px;border:2px solid ${COR.vermelho}"><a href="${SITE}#catalogo" style="display:inline-block;padding:12px 26px;font-family:${FONTE};font-size:15px;font-weight:bold;color:${COR.vermelho};text-decoration:none">Conferir mais produtos</a></td></tr>
+          </table>`
+}
 
 function layout({ titulo, previa, rotulo, corpo, motivo = 'Você recebeu este e-mail porque tem uma conta na Mania Adesivos.' }) {
   return `<!doctype html>
@@ -103,9 +154,12 @@ const naoFoiVoce = (o) => aviso(`<b>Não foi você?</b> Pode ignorar este e-mail
 const LINK = '{{ .ConfirmationURL }}'
 const conta = {
   'confirmacao.html': {
-    titulo: 'Confirme seu e-mail', rotulo: 'Bem-vindo à Mania', previa: 'Falta só um toque para ativar sua conta.',
-    corpo: p('Que bom ter você por aqui! Para ativar sua conta e acompanhar seus pedidos, confirme que este e-mail é seu.')
-      + caixa('⏱', `Este link vale por <b>${VALIDADE}</b>.`) + botao(LINK, 'Confirmar meu e-mail') + linkReserva(LINK)
+    titulo: 'Confirme seu e-mail', rotulo: 'Bem-vindo à Mania', previa: 'Seu código de confirmação: {{ .Token }}',
+    corpo: p('Que bom ter você por aqui! Para ativar sua conta, digite este código na tela de cadastro do site:')
+      + codigo('{{ .Token }}')
+      + caixa('⏱', `O código vale por <b>${VALIDADE}</b>. Nunca passe este código para ninguém, nem para a equipe da Mania.`)
+      + p('Fechou a página? Também dá para confirmar pelo botão:', 'text-align:center;font-size:13px')
+      + botao(LINK, 'Confirmar meu e-mail')
       + naoFoiVoce('nenhuma conta será criada sem a confirmação'),
   },
   'nova-senha.html': {
@@ -128,10 +182,14 @@ const conta = {
       + naoFoiVoce('ninguém entra na conta sem este link'),
   },
   'convite.html': {
-    titulo: 'Você foi convidado', rotulo: 'Convite', previa: 'A Mania Adesivos criou um acesso para você.',
-    corpo: p('A equipe da Mania Adesivos criou um acesso para você no site. Aceite o convite e escolha sua senha.')
-      + botao(LINK, 'Aceitar convite') + linkReserva(LINK)
-      + aviso('Não esperava este convite? Pode ignorar este e-mail.'),
+    // Convites são só para a equipe: o administrador liga o e-mail à ficha do funcionário no painel.
+    titulo: 'Você entrou para a equipe da Mania', rotulo: 'Acesso da equipe', previa: 'Crie sua senha para usar o painel da equipe.',
+    motivo: 'Você recebeu este e-mail porque o administrador da Mania Adesivos ligou este endereço a uma conta da equipe.',
+    corpo: p('Oi! O administrador da Mania Adesivos ligou o e-mail <b>{{ .Email }}</b> à sua conta da equipe. Toque no botão para criar sua senha e entrar no painel.')
+      + tabela([detalhe('Painel', 'Minha fila, pedidos e orçamentos'), detalhe('Chat', 'Conversas com os clientes'), detalhe('Seu login', '{{ .Email }}')])
+      + caixa('⏱', `O link vale por <b>${VALIDADE}</b>. Se vencer, peça ao administrador para reenviar o convite.`)
+      + botao(LINK, 'Criar minha senha') + linkReserva(LINK)
+      + aviso('<b>Não trabalha na Mania?</b> Pode ignorar este e-mail: nenhum acesso é liberado sem criar a senha.'),
   },
   'codigo-confirmacao.html': {
     titulo: 'Seu código de confirmação', rotulo: 'Confirmação de segurança', previa: 'Use este código para continuar: {{ .Token }}',
@@ -160,20 +218,23 @@ const pedidos = {
   'pedidos/pedido-recebido.html': {
     titulo: 'Recebemos seu pedido nº {{ numero }}', rotulo: 'Pedido recebido', previa: 'Seu pedido chegou e já está com a equipe.', motivo: MOTIVO_PEDIDO,
     corpo: p('Oi, {{ nome }}! Seu pedido chegou e já está com a nossa equipe. Assim que alguém assumir, você recebe as novidades aqui e no site.')
-      + tabela([detalhe('Pedido', 'nº {{ numero }}'), detalhe('Itens', '{{ itens }}'), detalhe('Total', '{{ total }}'), detalhe('Recebimento', 'Retirada na loja')])
+      + previaPedido({ situacao: 'Pedido recebido', texto: 'Pedido nº {{ numero }} · {{ total }} · Retirada na loja' })
       + caixa('ℹ', 'Por enquanto, os pedidos são retirados na loja. Avisamos quando estiver pronto.')
-      + botao(`${SITE}conta/#pedidos`, 'Acompanhar meu pedido'),
+      + botao(`${SITE}conta/#pedidos`, 'Acompanhar meu pedido') + maisProdutos(),
   },
   'pedidos/pedido-andamento.html': {
     titulo: 'Pedido nº {{ numero }}: {{ situacao }}', rotulo: 'Andamento do pedido', previa: 'Seu pedido andou: {{ situacao }}.', motivo: MOTIVO_PEDIDO,
-    corpo: p('Oi, {{ nome }}! Seu pedido mudou de etapa:') + caixa('●', '<b>{{ situacao }}</b>. {{ detalhe }}')
-      + p('Quem está cuidando: <b>{{ responsavel }}</b>.') + botao(`${SITE}conta/#pedidos`, 'Ver meu pedido'),
+    corpo: p('Oi, {{ nome }}! Seu pedido mudou de etapa.')
+      + previaPedido({ situacao: '{{ situacao }}', cor: '#b45309', texto: '{{ detalhe }}<br>Quem está cuidando: <b style="color:#1d1e21">{{ responsavel }}</b>' })
+      + botao(`${SITE}conta/#pedidos`, 'Ver meu pedido') + maisProdutos(),
   },
   'pedidos/pedido-pronto.html': {
     titulo: 'Seu pedido nº {{ numero }} está pronto!', rotulo: 'Pronto para retirar', previa: 'Pode vir buscar na Mania Adesivos.', motivo: MOTIVO_PEDIDO,
     corpo: p('Oi, {{ nome }}! Seu pedido está pronto e esperando por você na loja.')
-      + tabela([detalhe('Endereço', loja.endereco.linha1), detalhe('Horário', loja.horarioCurto)])
-      + botao(loja.mapa, 'Como chegar') + p('Se preferir combinar o horário, é só chamar no WhatsApp.', 'text-align:center;font-size:13px'),
+      + previaPedido({ situacao: 'Pronto para retirar', cor: '#16a34a', texto: 'Pedido nº {{ numero }} · pode vir buscar' })
+      + mapaLoja()
+      + botao(loja.mapa, 'Como chegar') + p('Se preferir combinar o horário, é só chamar no WhatsApp.', 'text-align:center;font-size:13px')
+      + maisProdutos(),
   },
   'pedidos/nova-mensagem.html': {
     titulo: '{{ autor }} respondeu sobre o pedido nº {{ numero }}', rotulo: 'Nova mensagem', previa: '{{ trecho }}',
@@ -185,7 +246,7 @@ const pedidos = {
   'pedidos/promocao.html': {
     titulo: '{{ titulo }}', rotulo: 'Novidade da Mania', previa: '{{ resumo }}',
     motivo: `Você recebeu este e-mail porque aceitou receber promoções. <a href="${SITE}conta/#configuracoes" style="color:#8a8c92">Não quero mais receber</a>.`,
-    corpo: p('{{ texto }}') + botao('{{ link }}', '{{ chamada }}'),
+    corpo: p('{{ texto }}') + botao('{{ link }}', '{{ chamada }}') + maisProdutos(),
   },
 }
 

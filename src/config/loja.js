@@ -13,6 +13,8 @@ export const loja = {
     linha1: 'Av. Coronel Benjamim Guimarães, 967',
     linha2: 'Industrial, Contagem – MG',
   },
+  // Ponto da loja no mapa (o mesmo do Google Maps). Usado no mapa do e-mail (scripts/gerar-mapa-email.js).
+  coordenadas: { lat: -19.9740935, lng: -44.0340355 },
   // Entrega ainda não existe: os pedidos são retirados na loja. Ao começar as entregas, mudar para true
   // (libera a opção no checkout e tira o aviso de "em breve").
   entregaDisponivel: false,
