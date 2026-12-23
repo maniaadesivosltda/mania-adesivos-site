@@ -1,5 +1,7 @@
 // Artes do editor salvas na conta do cliente (tabela public.artes, protegida por RLS).
 import { supabase } from './supabase.js'
+import * as demo from './demo.js'
+import { modoDemo } from './demo.js'
 
 function cliente() {
   if (!supabase) throw new Error('Entre na sua conta para salvar artes.')
@@ -7,6 +9,7 @@ function cliente() {
 }
 
 export async function minhasArtes() {
+  if (modoDemo) return demo.minhasArtes(...arguments)
   const { data, error } = await cliente().from('artes')
     .select('id, nome, produto_id, tamanho, previa, atualizado_em').order('atualizado_em', { ascending: false })
   if (error) throw new Error('Não foi possível carregar suas artes.')
@@ -14,6 +17,7 @@ export async function minhasArtes() {
 }
 
 export async function abrirArte(id) {
+  if (modoDemo) return demo.abrirArte(...arguments)
   const { data, error } = await cliente().from('artes')
     .select('id, nome, produto_id, tamanho, largura_mm, altura_mm, conteudo').eq('id', id).maybeSingle()
   if (error || !data) throw new Error('Arte não encontrada.')
@@ -22,6 +26,7 @@ export async function abrirArte(id) {
 
 /** Cria (sem id) ou atualiza uma arte; devolve o id. */
 export async function salvarArte({ id, nome, produtoId, tamanho, larguraMm, alturaMm, conteudo, previa }) {
+  if (modoDemo) return demo.salvarArte(...arguments)
   const dados = { nome: nome.trim().slice(0, 60) || 'Minha arte', produto_id: produtoId, tamanho, largura_mm: larguraMm, altura_mm: alturaMm, conteudo, previa }
   const consulta = id
     ? cliente().from('artes').update(dados).eq('id', id).select('id').single()
@@ -35,6 +40,7 @@ export async function salvarArte({ id, nome, produtoId, tamanho, larguraMm, altu
 }
 
 export async function excluirArte(id) {
+  if (modoDemo) return demo.excluirArte(...arguments)
   const { error } = await cliente().from('artes').delete().eq('id', id)
   if (error) throw new Error('Não foi possível excluir a arte.')
 }

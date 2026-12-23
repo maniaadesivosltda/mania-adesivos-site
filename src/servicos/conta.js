@@ -1,6 +1,8 @@
 // Dados da conta do cliente: perfil, pedidos, orçamentos, endereços e favoritos.
 // O RLS do banco garante que cada cliente só lê e altera o que é dele.
 import { supabase } from './supabase.js'
+import * as demo from './demo.js'
+import { modoDemo } from './demo.js'
 import { sessaoAtual } from './autenticacao.js'
 
 const CAMPOS_PERFIL = 'id, email, nome, telefone, cpf, papel, ativo, termos_aceitos_em, aceita_novidades'
@@ -24,6 +26,7 @@ async function idUsuario() {
 
 /** Perfil de quem está logado, ou null. */
 export async function meuPerfil() {
+  if (modoDemo) return demo.meuPerfil(...arguments)
   const sessao = await sessaoAtual()
   if (!sessao) return null
   const { data, error } = await cliente().from('perfis').select(CAMPOS_PERFIL).eq('id', sessao.user.id).maybeSingle()
@@ -33,6 +36,7 @@ export async function meuPerfil() {
 
 /** Atualiza só os campos que o cliente pode mudar. */
 export async function atualizarPerfil(campos) {
+  if (modoDemo) return demo.atualizarPerfil(...arguments)
   const id = await idUsuario()
   const permitidos = ['nome', 'telefone', 'cpf', 'termos_aceitos_em', 'aceita_novidades']
   const mudancas = Object.fromEntries(Object.entries(campos).filter(([k]) => permitidos.includes(k)))
@@ -42,6 +46,7 @@ export async function atualizarPerfil(campos) {
 }
 
 export async function meusPedidos() {
+  if (modoDemo) return demo.meusPedidos(...arguments)
   const { data, error } = await cliente()
     .from('pedidos')
     .select('id, numero, subtotal, status, entrega, endereco, criado_em, pedido_itens (produto_nome, tamanho, acabamento, arte, quantidade, preco_unitario, taxa_arte)')
@@ -51,6 +56,7 @@ export async function meusPedidos() {
 }
 
 export async function meusOrcamentos() {
+  if (modoDemo) return demo.meusOrcamentos(...arguments)
   const { data, error } = await cliente()
     .from('orcamentos').select('id, numero, servico, medidas, detalhes, status, criado_em').order('criado_em', { ascending: false })
   if (error) throw falha(error)
@@ -61,6 +67,7 @@ export async function meusOrcamentos() {
 const CAMPOS_ENDERECO = 'id, apelido, cep, logradouro, numero, complemento, bairro, cidade, uf, principal'
 
 export async function meusEnderecos() {
+  if (modoDemo) return demo.meusEnderecos(...arguments)
   const { data, error } = await cliente().from('enderecos').select(CAMPOS_ENDERECO)
     .order('principal', { ascending: false }).order('criado_em')
   if (error) throw falha(error)
@@ -69,6 +76,7 @@ export async function meusEnderecos() {
 
 /** Cria ou altera um endereço. Ao marcar como principal, desmarca os outros antes. */
 export async function salvarEndereco(endereco) {
+  if (modoDemo) return demo.salvarEndereco(...arguments)
   const id = await idUsuario()
   const { id: enderecoId, ...dados } = endereco
   if (dados.principal) {
@@ -83,6 +91,7 @@ export async function salvarEndereco(endereco) {
 }
 
 export async function excluirEndereco(enderecoId) {
+  if (modoDemo) return demo.excluirEndereco(...arguments)
   const { error } = await cliente().from('enderecos').delete().eq('id', enderecoId)
   if (error) throw falha(error, 'Não foi possível excluir o endereço.')
 }
@@ -94,6 +103,7 @@ export const enderecoEmTexto = (e) =>
 
 // ---------- Favoritos ----------
 export async function meusFavoritos() {
+  if (modoDemo) return demo.meusFavoritos(...arguments)
   const { data, error } = await cliente().from('favoritos').select('produto_id').order('criado_em', { ascending: false })
   if (error) throw falha(error)
   return data.map((f) => f.produto_id)
@@ -101,6 +111,7 @@ export async function meusFavoritos() {
 
 /** Liga ou desliga o favorito; devolve o novo estado. */
 export async function alternarFavorito(produtoId, favoritar) {
+  if (modoDemo) return demo.alternarFavorito(...arguments)
   await idUsuario()
   const tabela = cliente().from('favoritos')
   const { error } = favoritar ? await tabela.insert({ produto_id: produtoId }) : await tabela.delete().eq('produto_id', produtoId)

@@ -1,10 +1,15 @@
 // Login, cadastro e sessão do cliente (Supabase Auth). Sem DOM.
 import { supabase, bancoConfigurado, provedoresAtivos } from './supabase.js'
+import * as demo from './demo.js'
+import { modoDemo } from './demo.js'
 
 export { manterConectado, sessaoMantida } from './supabase.js'
 import { apenasDigitos } from './validacao.js'
 
-export const loginDisponivel = bancoConfigurado
+/** Login funciona com banco ou no modo demonstração (contas guardadas no navegador). */
+export const loginDisponivel = bancoConfigurado || modoDemo
+export { modoDemo }
+export { CONTAS_DEMO } from './demo.js'
 
 function cliente() {
   if (!supabase) throw new Error('Login indisponível no momento.')
@@ -30,12 +35,14 @@ function traduzir(erro) {
 }
 
 export async function entrarComEmail(email, senha) {
+  if (modoDemo) return demo.entrarComEmail(...arguments)
   const { error } = await cliente().auth.signInWithPassword({ email: email.trim().toLowerCase(), password: senha })
   if (error) throw traduzir(error)
 }
 
 /** Login com CPF: a Edge Function login-cpf acha a conta e devolve a sessão. */
 export async function entrarComCpf(cpf, senha) {
+  if (modoDemo) return demo.entrarComCpf(...arguments)
   const { data, error } = await cliente().functions.invoke('login-cpf', { body: { cpf: apenasDigitos(cpf), senha } })
   if (error) {
     let mensagem = 'Não foi possível entrar com CPF agora.'
@@ -48,6 +55,7 @@ export async function entrarComCpf(cpf, senha) {
 
 /** Vai para o Google e volta para `retorno` (precisa estar nas URLs permitidas do Supabase). */
 export async function entrarComGoogle(retorno) {
+  if (modoDemo) return demo.entrarComGoogle(...arguments)
   // Sem o Google ligado no Supabase, o redirecionamento cairia numa página de erro crua: avisa antes.
   const provedores = await provedoresAtivos().catch(() => ({}))
   if (!provedores.google) throw new Error(MENSAGENS.provider_disabled)
@@ -60,6 +68,7 @@ export async function entrarComGoogle(retorno) {
 
 /** Cadastro por e-mail. Os dados extras viram o perfil (trigger criar_perfil). */
 export async function cadastrar({ nome, email, senha, telefone, cpf, aceitaNovidades }, retorno) {
+  if (modoDemo) return demo.cadastrar(...arguments)
   const { data, error } = await cliente().auth.signUp({
     email: email.trim().toLowerCase(),
     password: senha,
@@ -75,31 +84,37 @@ export async function cadastrar({ nome, email, senha, telefone, cpf, aceitaNovid
 }
 
 export async function cpfEmUso(cpf) {
+  if (modoDemo) return demo.cpfEmUso(...arguments)
   const { data, error } = await cliente().rpc('cpf_em_uso', { cpf: apenasDigitos(cpf) })
   if (error) return false // na dúvida, o banco recusa o CPF repetido depois
   return data
 }
 
 export async function reenviarConfirmacao(email, retorno) {
+  if (modoDemo) return demo.reenviarConfirmacao(...arguments)
   const { error } = await cliente().auth.resend({ type: 'signup', email: email.trim().toLowerCase(), options: { emailRedirectTo: retorno } })
   if (error) throw traduzir(error)
 }
 
 export async function pedirNovaSenha(email, retorno) {
+  if (modoDemo) return demo.pedirNovaSenha(...arguments)
   const { error } = await cliente().auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: retorno })
   if (error) throw traduzir(error)
 }
 
 export async function trocarSenha(senha) {
+  if (modoDemo) return demo.trocarSenha(...arguments)
   const { error } = await cliente().auth.updateUser({ password: senha })
   if (error) throw traduzir(error)
 }
 
 export async function sair() {
+  if (modoDemo) return demo.sair(...arguments)
   await cliente().auth.signOut()
 }
 
 export async function sessaoAtual() {
+  if (modoDemo) return demo.sessaoAtual(...arguments)
   if (!supabase) return null
   const { data } = await supabase.auth.getSession()
   return data.session
@@ -110,6 +125,7 @@ export async function sessaoAtual() {
  * evento = 'PASSWORD_RECOVERY' quando a pessoa chega pelo link de redefinir senha.
  */
 export function aoMudarSessao(callback) {
+  if (modoDemo) return demo.aoMudarSessao(...arguments)
   if (!supabase) return () => {}
   // setTimeout: chamar o Supabase dentro deste evento pode travar o cliente.
   const { data } = supabase.auth.onAuthStateChange((evento, sessao) => setTimeout(() => callback(sessao, evento), 0))

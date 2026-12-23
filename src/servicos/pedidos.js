@@ -1,6 +1,11 @@
 // Registro de pedidos, orçamentos e arquivos de arte no banco.
 // Sem banco configurado, as funções devolvem null e o site segue só com o WhatsApp.
 import { supabase, bancoConfigurado } from './supabase.js'
+import * as demo from './demo.js'
+import { modoDemo } from './demo.js'
+
+/** Há onde registrar pedidos e orçamentos (banco ou modo demonstração)? */
+export const registroDisponivel = bancoConfigurado || modoDemo
 
 /** Nome de arquivo seguro para o storage (sem acentos, espaços ou barras). */
 export function nomeArquivoSeguro(nome) {
@@ -20,6 +25,7 @@ export async function enviarArquivo(arquivo) {
 
 /** Registra o pedido. O banco recalcula os preços e devolve número e subtotal. */
 export async function registrarPedido(cliente, itens) {
+  if (modoDemo) return demo.registrarPedido(...arguments)
   if (!bancoConfigurado) return null
   const { data, error } = await supabase.rpc('criar_pedido', { cliente, itens })
   if (error) throw error
@@ -27,6 +33,7 @@ export async function registrarPedido(cliente, itens) {
 }
 
 export async function registrarOrcamento(dados) {
+  if (modoDemo) return demo.registrarOrcamento(...arguments)
   if (!bancoConfigurado) return null
   const { data, error } = await supabase.rpc('criar_orcamento', { dados })
   if (error) throw error

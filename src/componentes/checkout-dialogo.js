@@ -4,8 +4,7 @@ import { porId } from '../utils/html.js'
 import { dinheiro } from '../utils/formato.js'
 import { loja } from '../config/loja.js'
 import { linkWhatsApp, mensagemPedido } from '../servicos/whatsapp.js'
-import { registrarPedido, enviarArquivo } from '../servicos/pedidos.js'
-import { bancoConfigurado } from '../servicos/supabase.js'
+import { registrarPedido, enviarArquivo, registroDisponivel } from '../servicos/pedidos.js'
 import { mensagemDeErro } from '../utils/erros.js'
 import { abrirDialogo } from './dialogos.js'
 
@@ -57,7 +56,7 @@ export function criarDialogoCheckout({ carrinho, buscarProduto, obterArquivo, ob
     let subtotal = carrinho.subtotal()
     let arquivosRecebidos = false
     try {
-      if (bancoConfigurado) {
+      if (registroDisponivel) {
         const enviados = await enviarArquivos(itens)
         arquivosRecebidos = enviados.todosEnviados
         const registro = await registrarPedido(dados, enviados.itens.map((i) => ({

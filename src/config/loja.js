@@ -28,6 +28,9 @@ export const loja = {
   // Impressão 3D: a Mania não imprime em 3D; o site leva o cliente ao catálogo da Quartzo Studio.
   impressao3d: { nome: 'Quartzo Studio', url: 'https://quartzosite.github.io/#catalogo' },
 
+  // Sem banco configurado, liga contas de teste guardadas no navegador (src/servicos/demo.js) para apresentar o site.
+  modoDemonstracao: true,
+
   // Enquanto os preços não forem definidos pela Mania, o site avisa que são demonstrativos.
   precosDemonstrativos: true,
 }

@@ -90,3 +90,12 @@
 /* Janela dos termos (cadastro) */
 .janela-texto .dialogo-corpo { max-height: 60vh; overflow: auto; }
 .dialogo-rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-5); background: #fff; border-top: 1px solid var(--cor-linha); }
+
+/* Modo demonstração (site sem banco) */
+.caixa-demo { display: grid; gap: var(--espaco-2); margin-bottom: var(--espaco-5); padding: var(--espaco-4); border: 1px dashed var(--cor-vermelho); border-radius: var(--raio); background: var(--cor-vermelho-suave); }
+.caixa-demo b { display: flex; align-items: center; gap: 8px; color: var(--cor-vermelho-escuro); }
+.caixa-demo p { font-size: 13px; color: #3c3e43; }
+.botoes-demo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-2); }
+.botoes-demo .btn { justify-content: center; }
+.caixa-demo small { color: var(--cor-texto-suave); font-size: 12px; line-height: 1.5; }
+@media (max-width: 420px) { .botoes-demo { grid-template-columns: 1fr; } }
