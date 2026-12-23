@@ -25,6 +25,9 @@ export const loja = {
   // Referência pública copiada à mão; não atualiza sozinha.
   avaliacoesGoogle: { nota: 4.3, total: 12 },
 
+  // Impressão 3D: a Mania não imprime em 3D; o site leva o cliente ao catálogo da Quartzo Studio.
+  impressao3d: { nome: 'Quartzo Studio', url: 'https://quartzosite.github.io/#catalogo' },
+
   // Enquanto os preços não forem definidos pela Mania, o site avisa que são demonstrativos.
   precosDemonstrativos: true,
 }

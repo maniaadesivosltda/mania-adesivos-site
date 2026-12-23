@@ -49,6 +49,7 @@ function configurarMenuCategorias() {
 function configurarLinksWhatsapp() {
   const link = linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vim pelo site.')
   ;['botaoWhatsapp', 'botaoWhatsappContato', 'botaoWhatsappRodape'].forEach((id) => { porId(id).href = link })
+  document.querySelectorAll('[data-impressao-3d]').forEach((a) => { a.href = loja.impressao3d.url })
 }
 
 const BASE = import.meta.env.BASE_URL
