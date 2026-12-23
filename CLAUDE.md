@@ -12,7 +12,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Para fundo claro: `logo-claro.webp`. Original com fundo grafite: `logo.webp`.
 
-### Estado atual (23/12/2026) — versão 0.8.0 (publicada)
+### Estado atual (23/12/2026) — versão 0.8.1 (local; publicado: 0.8.0)
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.

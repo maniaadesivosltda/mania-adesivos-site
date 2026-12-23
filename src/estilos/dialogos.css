@@ -96,6 +96,9 @@ dialog[open] { animation: surgir .2s ease; }
 .horario-arte { position: relative; height: 120px; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #3a3b40, var(--cor-grafite-escuro)); color: #ffd27a; overflow: hidden; }
 .horario-arte::before, .horario-arte::after { content: ""; position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 40px 20px #fff, 120px 60px #fff9, 300px 30px #fff, 360px 80px #fff8, 220px 90px #fff, 80px 85px #fff7; left: 20px; top: 10px; animation: piscar 2.4s ease-in-out infinite; }
 .horario-arte::after { left: 60px; top: 30px; animation-delay: 1.2s; }
+/* Antes de abrir ou na folga: céu de manhã, sem estrelas, relógio no lugar da lua */
+.horario-arte.cedo, .horario-arte.folga { background: radial-gradient(circle at 50% 120%, #ffd27a, #f59e5b 45%, #c2410c); color: #fff; }
+.horario-arte.cedo::before, .horario-arte.cedo::after, .horario-arte.folga::before, .horario-arte.folga::after { display: none; }
 .horario-arte .icone { width: 54px; height: 54px; animation: balancar 3s ease-in-out infinite; }
 @keyframes piscar { 50% { opacity: .3; } }
 @keyframes balancar { 50% { transform: rotate(-12deg) translateY(-3px); } }

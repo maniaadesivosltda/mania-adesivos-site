@@ -19,6 +19,21 @@ export function estaAberto(data = new Date(), horario = loja.horarioAtendimento)
   return Boolean(faixa) && hora >= faixa[0] && hora < faixa[1]
 }
 
+// Antes das 5h ainda é "noite" (lua); a partir das 18h também, mesmo em dia sem atendimento.
+const MADRUGADA_ATE = 5
+const NOITE_DESDE = 18
+
+/** Por que está fechado: 'noite' (depois do expediente ou de madrugada), 'cedo' (ainda abre hoje)
+ *  ou 'folga' (dia sem atendimento). null quando está aberto. */
+export function momentoFechado(data = new Date(), horario = loja.horarioAtendimento) {
+  if (estaAberto(data, horario)) return null
+  const { dia, hora } = agoraNaLoja(data, horario.fuso)
+  if (hora < MADRUGADA_ATE || hora >= NOITE_DESDE) return 'noite'
+  const faixa = horario.dias[dia]
+  if (!faixa) return 'folga'
+  return hora < faixa[0] ? 'cedo' : 'noite'
+}
+
 /** Próxima abertura: { emDias (0 = hoje), dia (0–6), hora }. null se não houver dia de atendimento. */
 export function proximaAbertura(data = new Date(), horario = loja.horarioAtendimento) {
   const agora = agoraNaLoja(data, horario.fuso)

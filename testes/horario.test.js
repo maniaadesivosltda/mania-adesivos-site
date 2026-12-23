@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { estaAberto, proximaAbertura, textoVolta, semanaDeAtendimento } from '../src/servicos/horario.js'
+import { estaAberto, proximaAbertura, textoVolta, semanaDeAtendimento, momentoFechado } from '../src/servicos/horario.js'
 
 const horario = { fuso: 'America/Sao_Paulo', dias: { 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18] } }
 // Horários de Brasília (UTC−3). 23/12/2026 é quarta-feira.
@@ -15,6 +15,15 @@ test('fechado antes, depois e no fim de semana', () => {
   assert.equal(estaAberto(em('2026-12-23T08:59:00'), horario), false)
   assert.equal(estaAberto(em('2026-12-23T18:00:00'), horario), false)
   assert.equal(estaAberto(em('2026-12-26T11:00:00'), horario), false) // sábado
+})
+
+test('motivo de estar fechado: noite, cedo ou folga', () => {
+  assert.equal(momentoFechado(em('2026-12-23T10:00:00'), horario), null)
+  assert.equal(momentoFechado(em('2026-12-23T08:24:00'), horario), 'cedo')
+  assert.equal(momentoFechado(em('2026-12-23T04:30:00'), horario), 'noite') // madrugada
+  assert.equal(momentoFechado(em('2026-12-23T18:00:00'), horario), 'noite')
+  assert.equal(momentoFechado(em('2026-12-26T11:00:00'), horario), 'folga') // sábado de dia
+  assert.equal(momentoFechado(em('2026-12-26T21:00:00'), horario), 'noite') // sábado à noite
 })
 
 test('volta hoje, amanhã ou na segunda', () => {

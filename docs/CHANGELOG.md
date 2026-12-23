@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 0.8.1 — 23/12/2026 (local, não publicado)
+
+- Aviso de fora do horário conforme o momento: lua só à noite; antes de abrir ("Ainda não começamos o atendimento de hoje") e em dia sem atendimento, relógio com fundo de manhã. O selo "Fechado agora" segue a mesma regra.
+
 ## 0.8.0 — 23/12/2026 (publicado)
 
 - Chat do pedido: cliente e equipe conversam em cada pedido e orçamento (Minha conta → "Mensagens"; painel → detalhes). Enter envia, mostra quem escreveu e "lida". Só o dono e a equipe veem; autor definido pelo banco.

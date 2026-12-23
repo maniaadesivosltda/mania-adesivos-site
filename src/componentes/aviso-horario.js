@@ -2,12 +2,20 @@
 // "fora do horário" antes de finalizar o pedido ou pedir orçamento (uma vez por visita).
 import { porId, escaparHtml } from '../utils/html.js'
 import { loja } from '../config/loja.js'
-import { estaAberto, textoVolta, semanaDeAtendimento } from '../servicos/horario.js'
+import { estaAberto, textoVolta, semanaDeAtendimento, momentoFechado } from '../servicos/horario.js'
 import { linkWhatsApp } from '../servicos/whatsapp.js'
 import { icone } from './icones.js'
 import { abrirDialogo } from './dialogos.js'
 
 const CHAVE_VISTO = 'mania-aviso-horario-visto'
+
+// Ícone e título conforme o motivo de estar fechado: lua só à noite; de manhã ou na folga, relógio.
+const MOMENTOS = {
+  noite: { icone: 'moon', titulo: 'Já passou do horário de atendimento e produção' },
+  cedo: { icone: 'clock', titulo: 'Ainda não começamos o atendimento de hoje' },
+  folga: { icone: 'clock', titulo: 'Hoje não tem atendimento nem produção' },
+}
+const momentoAtual = () => MOMENTOS[momentoFechado()] ?? MOMENTOS.noite
 
 function desenharStatus() {
   const aberto = estaAberto()
@@ -16,7 +24,7 @@ function desenharStatus() {
   status.classList.toggle('fechado', !aberto)
   status.innerHTML = aberto
     ? `<i aria-hidden="true"></i>Aberto agora · ${loja.horarioCurto}`
-    : `${icone('moon', 'icone icone-p')}Fechado agora · voltamos ${textoVolta()}`
+    : `${icone(momentoAtual().icone, 'icone icone-p')}Fechado agora · voltamos ${textoVolta()}`
 }
 
 export function iniciarStatusHorario() {
@@ -57,6 +65,11 @@ export function comAvisoHorario(acao) {
   try { visto = sessionStorage.getItem(CHAVE_VISTO) === '1' } catch { /* sem armazenamento: mostra sempre */ }
   if (estaAberto() || visto) return acao()
   try { sessionStorage.setItem(CHAVE_VISTO, '1') } catch { /* segue sem lembrar */ }
+  const momento = momentoFechado() ?? 'noite'
+  const arte = porId('arteHorario')
+  arte.className = `horario-arte ${momento}`
+  arte.innerHTML = icone(MOMENTOS[momento].icone, 'icone')
+  porId('tituloDialogoHorario').textContent = MOMENTOS[momento].titulo
   porId('voltaHorario').textContent = textoVolta()
   porId('horarioTexto').textContent = `Atendimento e produção: ${loja.horario.charAt(0).toLowerCase()}${loja.horario.slice(1)}.`
   continuar = acao
