@@ -12,14 +12,14 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Para fundo claro: `logo-claro.webp`. Original com fundo grafite: `logo.webp`.
 
-### Estado atual (23/12/2026) — versão 0.8.3 (local; publicado: 0.8.0)
+### Estado atual (23/12/2026) — versão 0.8.3 (publicado, com banco na nuvem)
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
 - **GitHub:** conta **`maniaadesivosltda`** (exclusiva da Mania), repositório `mania-adesivos-site`, publicado pelo GitHub Pages via Actions. **Não usar a conta pessoal `SrTob`** neste projeto (o `gh` guarda as duas; conferir com `gh auth status`).
 - **Commits:** autor local configurado como "Mania Adesivos" com o e-mail noreply do GitHub da conta.
 - **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp da loja: (31) 97314-3425 (`loja.whatsapp`); (31) 98905-4856 é da Neia; (31) 8927-1075 é do Guilherme.
-- **Banco:** Supabase **local** (Docker, portas 5532x) para desenvolvimento e Supabase **na nuvem** (projeto `mania-adesivos`, ref `yqdzgyrgbhibhzflxpds`, São Paulo, plano grátis) já configurado, com e-mails pelo Gmail da Mania. O site publicado ainda roda sem banco até a troca ser publicada; `npm run dev:nuvem` testa o local ligado à nuvem. Artes em **PDF vetorial**; em produção, arquivos no Google Drive da Mania (planejado). Ver `docs/DECISIONS.md`.
+- **Banco:** Supabase **local** (Docker, portas 5532x) para desenvolvimento e Supabase **na nuvem** (projeto `mania-adesivos`, ref `yqdzgyrgbhibhzflxpds`, São Paulo, plano grátis) já configurado, com e-mails pelo Gmail da Mania. O site publicado usa esse banco (secrets `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no GitHub Actions); `npm run dev:nuvem` testa o local ligado à nuvem. Artes em **PDF vetorial**; em produção, arquivos no Google Drive da Mania (planejado). Ver `docs/DECISIONS.md`.
 - **Visual 0.2.0:** fontes Saira/Inter, ícones Lucide/Simple Icons (licenças em `docs/CREDITOS.md`).
 - **Conta e editor 0.3.0 (só local):** login por e-mail ou CPF (Edge Function `login-cpf`), Google aguardando cliente OAuth da Mania; página Minha conta; editor "Crie sua arte" (Fabric.js → PDF vetorial) com taxa da plataforma demonstrativa. Referência de login: projeto Quartzo (`../Quartzo-grafica`).
 - **Painel da equipe 0.4.0:** `/admin/` com permissões no banco e visual próprio (0.4.1), diferente de Minha conta. Contas de teste locais em `supabase/contas-teste.sql`.
@@ -33,7 +33,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **0.8.2 (só local):** cadastro confirmado por código (30 s entre reenvios, 5 tentativas), acesso da equipe pelo painel (convite, senha definida pelo admin, histórico; Edge Function `equipe-acesso`) e e-mails de pedido com foto, vitrine e mapa da loja (OpenStreetMap). Senhas locais trocadas da equipe ficam em `senhas-locais.md` (fora do git).
 - **0.8.3:** senha do administrador nas contas da equipe (segunda senha só do admin; a do funcionário não muda; Edge Function `login-equipe`). Na nuvem: admin = Gmail da Mania; Neia e Guilherme com logins provisórios `+neia` / `+guilherme` do mesmo Gmail.
 - **Crédito no rodapé:** "Gostou do site e quer um parecido?" → `loja.credito` (pedido do desenvolvedor; não é crédito de IA).
-- **Site publicado sem banco = modo demonstração** (`src/servicos/demo.js`): contas de teste e dados só no navegador.
+- **Modo demonstração** (`src/servicos/demo.js`): só quando o build não tem o endereço do banco (ex.: build local sem `.env`). O site publicado usa o banco oficial; as contas demo não valem lá.
 - **Publicação:** push na `main` publica; só com autorização do cliente.
 
 Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.

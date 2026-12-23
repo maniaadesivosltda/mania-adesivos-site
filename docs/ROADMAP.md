@@ -36,7 +36,7 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 ## Etapa 3 — Banco de dados e arquivos
 - [x] Supabase local: produtos, pedidos e orçamentos
 - [x] Supabase na nuvem criado e configurado (migrações, catálogo, equipe, funções, e-mails pelo Gmail da Mania) (0.8.3)
-- [ ] Site publicado ligado ao banco da nuvem: pôr `VITE_SUPABASE_URL` e a chave pública nos secrets do GitHub Actions e publicar (precisa de autorização)
+- [x] Site publicado ligado ao banco da nuvem (secrets no GitHub Actions) (0.8.3)
 - [x] Cadastro e login de clientes por e-mail e CPF (local)
 - [ ] Login com Google (precisa do cliente OAuth da conta Google da Mania)
 - [x] Painel da equipe: pedidos, orçamentos, clientes e status (local e demonstração)

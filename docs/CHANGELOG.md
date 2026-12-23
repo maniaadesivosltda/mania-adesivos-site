@@ -1,22 +1,22 @@
 # Histórico de alterações
 
-## 0.8.3 — 23/12/2026 (local, não publicado; banco e funções já na nuvem)
+## 0.8.3 — 23/12/2026 (publicado; site ligado ao banco oficial)
 
 - Senha do administrador nas contas da equipe: além da própria senha (que só o funcionário sabe e não muda), cada conta de atendimento ou produção pode ter uma segunda senha definida no painel (Equipe → "Senha do administrador"). O admin entra com o e-mail do funcionário e essa senha, pela tela de login de sempre. Guardada só como hash; 5 erros bloqueiam por 15 min; cada entrada vai para o histórico da ficha e para o sininho do funcionário. Substitui o "Definir senha", que trocava a senha da pessoa. Edge Function nova `login-equipe`.
 - "Trocar e-mail" na ficha da equipe: a mesma conta passa a usar o e-mail novo (pedidos, histórico e senha do administrador continuam); quem ainda não criou a senha recebe o link no e-mail novo.
 - Correção: ao trocar o e-mail da conta, o perfil ficava com o antigo e os logins por CPF e com a senha do administrador procuravam o e-mail errado. Agora o perfil acompanha a conta.
-- Supabase na nuvem criado (projeto `mania-adesivos`, São Paulo): migrações, catálogo e fichas da equipe, funções, e-mails da Mania pelo Gmail da loja (SMTP), endereço do site publicado nas URLs de retorno. Conta de administrador e contas da Neia e do Guilherme criadas. O site publicado continua em modo demonstração até a troca ser publicada.
+- Supabase na nuvem criado (projeto `mania-adesivos`, São Paulo): migrações, catálogo e fichas da equipe, funções, e-mails da Mania pelo Gmail da loja (SMTP), endereço do site publicado nas URLs de retorno. Conta de administrador e contas da Neia e do Guilherme criadas. O site publicado passou a usar esse banco (sai do modo demonstração).
 - `npm run dev:nuvem` (porta 5175): site local ligado ao banco da nuvem (`.env.nuvem.local`, fora do git).
 - Convite da equipe personalizado: foto, nome e função da ficha, serviços que a pessoa cuida e um recado do administrador (já vem escrito no painel e pode ser mudado). Fotos em JPG em `public/img/email/equipe/`.
 
-## 0.8.2 — 23/12/2026 (local, não publicado)
+## 0.8.2 — 23/12/2026 (publicado junto com a 0.8.3)
 
 - Cadastro confirmado por código de 6 dígitos (o e-mail mostra o código e um botão de reserva): reenvio só a cada 30 s (no site e no banco, `max_frequency`), 5 tentativas por código e depois só com código novo; login com e-mail sem confirmar abre a tela do código.
 - Acesso da equipe no painel (Equipe, só administrador): convidar por e-mail ("Você entrou para a equipe da Mania", a pessoa cria a senha e cai no painel), reenviar convite, definir senha para entrar na conta do funcionário (ele recebe aviso no sininho) e remover acesso. Tudo registrado e visível na ficha. Edge Function `equipe-acesso`; contas de administrador não são mexidas por outro administrador. Conta da equipe não precisa de CPF e WhatsApp.
 - E-mails de pedido como nos marketplaces: situação, foto grande do item, resumo e "Confira mais produtos" (4 produtos do catálogo). "Pedido pronto" com mapa real da loja (OpenStreetMap), endereço e horário.
 - Painel: aviso amarelo nas janelas de acesso.
 
-## 0.8.1 — 23/12/2026 (local, não publicado)
+## 0.8.1 — 23/12/2026 (publicado junto com a 0.8.3)
 
 - Aviso de fora do horário conforme o momento: lua só à noite; antes de abrir ("Ainda não começamos o atendimento de hoje") e em dia sem atendimento, relógio com fundo de manhã. O selo "Fechado agora" segue a mesma regra.
 

@@ -2,11 +2,9 @@
 
 Contas **fictícias**, só para testar. Não usar dados reais nem estas senhas em contas de verdade.
 
-## Site publicado (modo demonstração)
+## Modo demonstração (build sem banco)
 
-https://maniaadesivosltda.github.io/mania-adesivos-site/entrar/
-
-Os dados ficam só no navegador de quem testa (`src/servicos/demo.js`).
+Desde a 0.8.3 o site publicado usa o banco oficial e estas contas **não valem lá**. Elas funcionam num build sem `.env` (ex.: `npx vite build` + `vite preview` sem as variáveis do Supabase). Os dados ficam só no navegador de quem testa (`src/servicos/demo.js`).
 
 | Papel | E-mail | Senha | O que vê |
 |---|---|---|---|
