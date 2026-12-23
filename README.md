@@ -7,6 +7,7 @@ Publicado no GitHub Pages: https://maniaadesivosltda.github.io/mania-adesivos-si
 ## Requisitos
 
 - Node.js 24 ou superior (o mesmo usado na publicação)
+- Docker Desktop (só para o banco local)
 
 ## Comandos
 
@@ -16,6 +17,17 @@ npm run dev        # site local em http://localhost:5173
 npm test           # testes das regras (preço, carrinho, mensagens, arquivos)
 npm run build      # gera a versão final em dist/
 ```
+
+## Banco local (Supabase)
+
+```powershell
+npm run db:start   # sobe o Supabase local (Docker); mostra as chaves locais
+npm run db:seed    # recria o banco com as migrações e o catálogo de src/dados/catalogo.js
+npm run db:stop    # desliga
+```
+
+Copie `.env.example` para `.env.local` e preencha com a URL e a chave `publishable` mostradas pelo `db:start`. Sem esse arquivo, o site usa o catálogo local e não registra pedidos.
+Pedidos, orçamentos e arquivos podem ser vistos no Supabase Studio: http://127.0.0.1:55323
 
 ## Publicação
 
@@ -28,3 +40,4 @@ Cada push na branch `main` roda os testes, gera o site e publica no GitHub Pages
 - `docs/ROADMAP.md` — funcionalidades e pendências
 - `docs/DECISIONS.md` — decisões técnicas
 - `docs/CHANGELOG.md` — histórico de alterações
+- `docs/CREDITOS.md` — licenças de fontes, ícones e imagens

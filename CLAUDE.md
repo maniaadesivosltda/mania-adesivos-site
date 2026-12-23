@@ -12,14 +12,15 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo.webp` (logo restaurada: dragão vermelho, letras brancas inclinadas, fundo grafite).
 
-### Estado atual (22/12/2026) — versão 0.1.0
+### Estado atual (23/12/2026) — versão 0.2.0
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
 - **GitHub:** conta **`maniaadesivosltda`** (exclusiva da Mania), repositório `mania-adesivos-site`, publicado pelo GitHub Pages via Actions. **Não usar a conta pessoal `SrTob`** neste projeto (o `gh` guarda as duas; conferir com `gh auth status`).
 - **Commits:** autor local configurado como "Mania Adesivos" com o e-mail noreply do GitHub da conta.
 - **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp a confirmar.
-- **Sem banco de dados ainda.** Supabase indicado para os dados; artes em **PDF vetorial** (decidido), guardadas fora do Supabase (local, depois Google Drive). Ver `docs/DECISIONS.md`.
+- **Banco:** Supabase **local** (Docker, portas 5532x) com catálogo, pedidos, orçamentos e bucket de artes. O site publicado ainda roda sem banco (catálogo local). Artes em **PDF vetorial**; em produção, arquivos no Google Drive da Mania (planejado). Ver `docs/DECISIONS.md`.
+- **Visual 0.2.0:** fontes Saira/Inter, ícones Lucide/Simple Icons (licenças em `docs/CREDITOS.md`). O novo visual ainda **não foi publicado**.
 
 Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.
 
@@ -110,7 +111,8 @@ Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.
 | `docs/ROADMAP.md` | Funcionalidades e pendências | criado |
 | `docs/DECISIONS.md` | Decisões técnicas e propostas em aberto | criado |
 | `docs/CHANGELOG.md` | Histórico de alterações | criado |
+| `docs/CREDITOS.md` | Licenças de terceiros | criado |
 
 ## Comandos
 
-`npm run dev` (local) · `npm test` (regras) · `npm run build` (gera `dist/`). Push na `main` publica no GitHub Pages.
+`npm run dev` (local) · `npm test` (regras) · `npm run build` (gera `dist/`) · `npm run db:start` / `db:seed` / `db:stop` (banco local). Push na `main` publica no GitHub Pages.

@@ -18,6 +18,13 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] Portfólio, sobre, contato, mapa, Instagram e nota do Google
 - [x] SEO básico: meta tags, Open Graph, dados estruturados, robots e sitemap
 
+## Etapa 1.1 — Visual e banco local (versão 0.2.0, validada localmente)
+- [x] Novo visual: logo sem distorção, fontes Saira e Inter, ícones e logos do WhatsApp, Instagram e Google
+- [x] Textos de produto reescritos, com detalhes e orientações de arquivo
+- [x] Supabase local com catálogo, pedidos, orçamentos e envio de arquivos
+- [x] Pedido e orçamento registrados no banco, com número na mensagem do WhatsApp
+- [ ] Publicar o novo visual no GitHub Pages (aguardando autorização)
+
 ## Etapa 2 — Conteúdo real (depende da Mania)
 - [ ] Preços, tamanhos e acabamentos reais (hoje são do mock, marcados como demonstrativos)
 - [ ] Confirmar categorias e produtos
@@ -26,8 +33,12 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [ ] Texto institucional "Sobre"
 
 ## Etapa 3 — Banco de dados e arquivos
-- [ ] Supabase para os dados: produtos, pedidos, orçamentos e clientes
-- [ ] Envio real do arquivo de arte: pasta local no desenvolvimento, depois Google Drive da Mania via Supabase Edge Function
+- [x] Supabase local: produtos, pedidos e orçamentos
+- [ ] Supabase na nuvem para o site publicado
+- [ ] Cadastro e login de clientes
+- [ ] Painel para a equipe ver pedidos e orçamentos (hoje pelo Supabase Studio local)
+- [x] Envio do arquivo de arte no desenvolvimento (bucket local do Supabase)
+- [ ] Envio do arquivo em produção: Google Drive da Mania via Supabase Edge Function
 - [ ] Pagamento on-line (escolher gateway: Pix/cartão)
 
 ## Etapa 4 — "Crie sua arte"
