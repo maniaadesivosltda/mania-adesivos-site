@@ -56,7 +56,7 @@ function configurarMenuCategorias() {
 
 function configurarLinksWhatsapp() {
   const link = linkWhatsApp(loja.whatsapp, 'Olá, Mania Adesivos! Vim pelo site.')
-  ;['botaoWhatsapp', 'botaoWhatsappContato', 'botaoWhatsappRodape'].forEach((id) => { porId(id).href = link })
+  ;['botaoWhatsapp', 'botaoWhatsappContato', 'botaoWhatsappRodape', 'botaoWhatsappBeneficio'].forEach((id) => { porId(id).href = link })
   document.querySelectorAll('[data-impressao-3d]').forEach((a) => { a.href = loja.impressao3d.url })
   document.querySelectorAll('[data-mercado]').forEach((a) => { a.href = loja.impressao3d[a.dataset.mercado] })
 }

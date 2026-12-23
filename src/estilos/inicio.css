@@ -30,8 +30,12 @@
 .destaque-lateral .btn:hover { background: #ffe9ea; }
 
 /* Benefícios */
-.beneficios { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); box-shadow: var(--sombra-1); }
-.beneficio { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-4) var(--espaco-5); border-right: 1px solid var(--cor-linha); }
+.beneficios { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--cor-superficie); border: 1px solid var(--cor-linha); border-radius: var(--raio); box-shadow: var(--sombra-1); overflow: hidden; }
+.beneficio { border-right: 1px solid var(--cor-linha); }
+.beneficio-link { display: flex; align-items: center; gap: var(--espaco-3); height: 100%; padding: var(--espaco-4) var(--espaco-5); color: inherit; text-decoration: none; transition: background var(--transicao); }
+.beneficio-link:hover { background: var(--cor-vermelho-suave); }
+.beneficio-link:hover b { color: var(--cor-vermelho-texto); }
+.beneficio-link:focus-visible { outline: 3px solid var(--cor-vermelho); outline-offset: -3px; }
 .beneficio:last-child { border: 0; }
 .beneficio-icone { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-texto); }
 .beneficio b { display: block; font-size: 14px; }
@@ -116,7 +120,7 @@
   .contato { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  .beneficio { padding: var(--espaco-3); gap: var(--espaco-2); }
+  .beneficio-link { padding: var(--espaco-3); gap: var(--espaco-2); }
   .beneficio-icone { width: 34px; height: 34px; }
   .beneficio b { font-size: 12px; }
   .beneficio small { font-size: 11px; }

@@ -7,6 +7,7 @@
 - Cada parte tem tamanhos prontos (medidas comuns do mercado), "Outra medida" ou "A medir"; quantidade com opções prontas ou outra, entre o mínimo e o máximo do serviço.
 - Painel (admin) → "Formulário de orçamento": editar nome, ícone, se aparece, categorias, partes, tamanhos, quantidade (prontas, mínima e máxima) e campo extra; criar serviços novos. Validação também no banco.
 - Mensagem do WhatsApp e detalhe do orçamento no painel com uma medida por linha.
+- Faixa de benefícios clicável: catálogo, "Crie sua arte", endereço da gráfica e WhatsApp da loja.
 
 ## 0.6.0 — 23/12/2026
 
