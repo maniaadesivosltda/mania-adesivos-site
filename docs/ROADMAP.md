@@ -71,6 +71,7 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] Depoimentos com aprovação do administrador
 - [x] Aviso de fora do horário com o dia e a hora de volta
 - [x] Animações da página inicial (tela de carregamento, montagem em slides, revelar ao rolar, banners)
+- [x] Tema claro (padrão) e escuro
 - [ ] Confirmar com a Mania a divisão de serviços entre Neia e Guilherme
 - [ ] Feriados no horário de atendimento
 - [ ] Tela para cadastrar ou editar funcionários (hoje pelo seed/Studio)

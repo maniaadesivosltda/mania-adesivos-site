@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.5.2 — 23/12/2026
+
+- Tema claro (padrão) ou escuro em todas as páginas, com botão "Tema escuro / Tema claro" no topo; a escolha fica no navegador.
+- Nenhuma página aparece mais "crua" enquanto carrega (entrar, conta, painel, editor e privacidade).
+- Favoritar sem estar logado: depois de entrar, o produto já volta favoritado.
+
 ## 0.5.1 — 23/12/2026
 
 - Tela preta de carregamento: a página não aparece mais "crua" ao recarregar.

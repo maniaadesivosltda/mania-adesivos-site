@@ -12,7 +12,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Para fundo claro: `logo-claro.webp`. Original com fundo grafite: `logo.webp`.
 
-### Estado atual (23/12/2026) — versão 0.5.1
+### Estado atual (23/12/2026) — versão 0.5.2
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
@@ -24,6 +24,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Conta e editor 0.3.0 (só local):** login por e-mail ou CPF (Edge Function `login-cpf`), Google aguardando cliente OAuth da Mania; página Minha conta; editor "Crie sua arte" (Fabric.js → PDF vetorial) com taxa da plataforma demonstrativa. Referência de login: projeto Quartzo (`../Quartzo-grafica`).
 - **Painel da equipe 0.4.0:** `/admin/` com permissões no banco e visual próprio (0.4.1), diferente de Minha conta. Contas de teste locais em `supabase/contas-teste.sql`.
 - **Equipe 0.5.0:** Neia (atendimento e criação) e Guilherme (produção e instalação), com responsável por serviço, encaminhamento, Minha fila, depoimentos com aprovação, aviso de fora do horário e animações da home (biblioteca Motion, 0.5.1). Fonte: `src/dados/equipe.js`.
+- **Tema 0.5.2:** claro (padrão) ou escuro, por variáveis CSS (`estilos/tokens.css`, `componentes/tema.js`). Cor nova sempre por variável.
 - **Crédito no rodapé:** "Gostou do site e quer um parecido?" → `loja.credito` (pedido do desenvolvedor; não é crédito de IA).
 - **Site publicado sem banco = modo demonstração** (`src/servicos/demo.js`): contas de teste e dados só no navegador.
 - **Publicação:** push na `main` publica; só com autorização do cliente.
