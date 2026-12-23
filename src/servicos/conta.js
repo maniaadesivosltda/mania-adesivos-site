@@ -1,0 +1,115 @@
+// Dados da conta do cliente: perfil, pedidos, orçamentos, endereços e favoritos.
+// O RLS do banco garante que cada cliente só lê e altera o que é dele.
+import { supabase } from './supabase.js'
+import { sessaoAtual } from './autenticacao.js'
+
+const CAMPOS_PERFIL = 'id, email, nome, telefone, cpf, papel, ativo, termos_aceitos_em, aceita_novidades'
+
+function cliente() {
+  if (!supabase) throw new Error('Conta indisponível no momento.')
+  return supabase
+}
+
+function falha(erro, padrao = 'Não foi possível carregar agora. Tente de novo.') {
+  if (erro?.code === '23505') return new Error('Este CPF já está cadastrado em outra conta.')
+  if (/Para alterar o CPF/.test(erro?.message ?? '')) return new Error('Para alterar o CPF, fale com a Mania.')
+  return new Error(padrao)
+}
+
+async function idUsuario() {
+  const sessao = await sessaoAtual()
+  if (!sessao) throw new Error('Entre na sua conta primeiro.')
+  return sessao.user.id
+}
+
+/** Perfil de quem está logado, ou null. */
+export async function meuPerfil() {
+  const sessao = await sessaoAtual()
+  if (!sessao) return null
+  const { data, error } = await cliente().from('perfis').select(CAMPOS_PERFIL).eq('id', sessao.user.id).maybeSingle()
+  if (error) throw falha(error)
+  return data
+}
+
+/** Atualiza só os campos que o cliente pode mudar. */
+export async function atualizarPerfil(campos) {
+  const id = await idUsuario()
+  const permitidos = ['nome', 'telefone', 'cpf', 'termos_aceitos_em', 'aceita_novidades']
+  const mudancas = Object.fromEntries(Object.entries(campos).filter(([k]) => permitidos.includes(k)))
+  const { data, error } = await cliente().from('perfis').update(mudancas).eq('id', id).select(CAMPOS_PERFIL).single()
+  if (error) throw falha(error, 'Não foi possível salvar. Confira os dados.')
+  return data
+}
+
+export async function meusPedidos() {
+  const { data, error } = await cliente()
+    .from('pedidos')
+    .select('id, numero, subtotal, status, entrega, endereco, criado_em, pedido_itens (produto_nome, tamanho, acabamento, arte, quantidade, preco_unitario, taxa_arte)')
+    .order('criado_em', { ascending: false })
+  if (error) throw falha(error)
+  return data
+}
+
+export async function meusOrcamentos() {
+  const { data, error } = await cliente()
+    .from('orcamentos').select('id, numero, servico, medidas, detalhes, status, criado_em').order('criado_em', { ascending: false })
+  if (error) throw falha(error)
+  return data
+}
+
+// ---------- Endereços ----------
+const CAMPOS_ENDERECO = 'id, apelido, cep, logradouro, numero, complemento, bairro, cidade, uf, principal'
+
+export async function meusEnderecos() {
+  const { data, error } = await cliente().from('enderecos').select(CAMPOS_ENDERECO)
+    .order('principal', { ascending: false }).order('criado_em')
+  if (error) throw falha(error)
+  return data
+}
+
+/** Cria ou altera um endereço. Ao marcar como principal, desmarca os outros antes. */
+export async function salvarEndereco(endereco) {
+  const id = await idUsuario()
+  const { id: enderecoId, ...dados } = endereco
+  if (dados.principal) {
+    const { error } = await cliente().from('enderecos').update({ principal: false }).eq('cliente_id', id).eq('principal', true)
+    if (error) throw falha(error, 'Não foi possível salvar o endereço.')
+  }
+  const consulta = enderecoId
+    ? cliente().from('enderecos').update(dados).eq('id', enderecoId)
+    : cliente().from('enderecos').insert(dados)
+  const { error } = await consulta
+  if (error) throw falha(error, 'Não foi possível salvar o endereço. Confira os campos.')
+}
+
+export async function excluirEndereco(enderecoId) {
+  const { error } = await cliente().from('enderecos').delete().eq('id', enderecoId)
+  if (error) throw falha(error, 'Não foi possível excluir o endereço.')
+}
+
+/** Endereço em uma linha (usado no checkout e no WhatsApp). */
+export const enderecoEmTexto = (e) =>
+  [`${e.logradouro}, ${e.numero}`, e.complemento, e.bairro, `${e.cidade} – ${e.uf}`, `CEP ${e.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2')}`]
+    .filter(Boolean).join(', ')
+
+// ---------- Favoritos ----------
+export async function meusFavoritos() {
+  const { data, error } = await cliente().from('favoritos').select('produto_id').order('criado_em', { ascending: false })
+  if (error) throw falha(error)
+  return data.map((f) => f.produto_id)
+}
+
+/** Liga ou desliga o favorito; devolve o novo estado. */
+export async function alternarFavorito(produtoId, favoritar) {
+  await idUsuario()
+  const tabela = cliente().from('favoritos')
+  const { error } = favoritar ? await tabela.insert({ produto_id: produtoId }) : await tabela.delete().eq('produto_id', produtoId)
+  if (error && error.code !== '23505') throw falha(error, 'Não foi possível salvar o favorito.')
+  return favoritar
+}
+
+export const STATUS_PEDIDO = {
+  novo: 'Recebido', em_atendimento: 'Em atendimento', em_producao: 'Em produção',
+  pronto: 'Pronto', entregue: 'Entregue', cancelado: 'Cancelado',
+}
+export const STATUS_ORCAMENTO = { novo: 'Recebido', respondido: 'Respondido', aprovado: 'Aprovado', recusado: 'Recusado' }

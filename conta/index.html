@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha conta | Mania Adesivos</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#292a2d">
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <script type="module" src="/src/paginas/conta.js"></script>
+</head>
+<body class="pagina-conta">
+  <a class="pular-conteudo" href="#conteudoConta">Pular para o conteúdo</a>
+  <header class="topo-conta">
+    <div class="conteiner">
+      <a class="marca" href="../" aria-label="Mania Adesivos — voltar para a loja"><img class="logo" src="/img/marca/logo.webp" alt="Mania Adesivos" width="640" height="396"></a>
+      <button type="button" class="btn btn-escuro botao-menu-conta" id="botaoMenuConta" aria-expanded="false" aria-controls="menuConta">
+        <svg class="icone" aria-hidden="true"><use href="#i-menu"></use></svg>Menu
+      </button>
+      <a class="btn btn-contorno" href="../"><svg class="icone icone-p" aria-hidden="true"><use href="#i-store"></use></svg>Voltar à loja</a>
+    </div>
+  </header>
+
+  <div class="conteiner layout-conta">
+    <nav class="menu-conta" id="menuConta" aria-label="Minha conta">
+      <div class="quem" id="quemSou"></div>
+      <a href="#inicio" data-secao="inicio"><svg class="icone" aria-hidden="true"><use href="#i-house"></use></svg>Visão geral</a>
+      <a href="#pedidos" data-secao="pedidos"><svg class="icone" aria-hidden="true"><use href="#i-package"></use></svg>Pedidos</a>
+      <a href="#orcamentos" data-secao="orcamentos"><svg class="icone" aria-hidden="true"><use href="#i-file-text"></use></svg>Orçamentos</a>
+      <a href="#artes" data-secao="artes"><svg class="icone" aria-hidden="true"><use href="#i-pen-tool"></use></svg>Minhas artes</a>
+      <a href="#favoritos" data-secao="favoritos"><svg class="icone" aria-hidden="true"><use href="#i-heart"></use></svg>Favoritos</a>
+      <a href="#enderecos" data-secao="enderecos"><svg class="icone" aria-hidden="true"><use href="#i-map-pin"></use></svg>Endereços</a>
+      <a href="#dados" data-secao="dados"><svg class="icone" aria-hidden="true"><use href="#i-user"></use></svg>Meus dados</a>
+      <button type="button" id="sairConta"><svg class="icone" aria-hidden="true"><use href="#i-log-out"></use></svg>Sair</button>
+    </nav>
+    <main id="conteudoConta" class="conteudo-conta" aria-live="polite">
+      <p class="estado-carregando">Carregando sua conta…</p>
+    </main>
+  </div>
+
+  <a class="botao-whatsapp" id="botaoWhatsapp" href="#" target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp">
+    <svg class="icone" aria-hidden="true"><use href="#i-whatsapp"></use></svg>
+  </a>
+  <div class="aviso-flutuante oculto" id="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>

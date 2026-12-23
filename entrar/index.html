@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar ou criar conta | Mania Adesivos</title>
+  <meta name="description" content="Entre ou crie sua conta na Mania Adesivos para acompanhar pedidos e orçamentos.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#292a2d">
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/marca/icone-192.png">
+  <script type="module" src="/src/paginas/entrar.js"></script>
+</head>
+<body class="pagina-acesso">
+  <a class="pular-conteudo" href="#acesso">Pular para o formulário</a>
+  <div class="acesso">
+    <aside class="acesso-visual" aria-hidden="true">
+      <img class="acesso-foto" src="/img/trabalhos/plotagem-veiculo.webp" alt="">
+      <div class="acesso-texto">
+        <img class="logo" src="/img/marca/logo.webp" alt="" width="640" height="396">
+        <h2>Sua conta<span>Mania.</span></h2>
+        <ul>
+          <li><svg class="icone icone-p"><use href="#i-check"></use></svg>Acompanhe pedidos e orçamentos</li>
+          <li><svg class="icone icone-p"><use href="#i-check"></use></svg>Salve endereços e favoritos</li>
+          <li><svg class="icone icone-p"><use href="#i-check"></use></svg>Compre sem digitar seus dados de novo</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="acesso-painel">
+      <header class="acesso-topo">
+        <a class="marca-acesso" href="../" aria-label="Mania Adesivos, voltar para a loja">
+          <img class="logo" src="/img/marca/logo.webp" alt="Mania Adesivos" width="640" height="396">
+        </a>
+        <a class="btn-texto voltar-loja" id="voltarLoja" href="../"><svg class="icone icone-p" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Voltar para a loja</a>
+      </header>
+
+      <section class="cartao-acesso" id="acesso" aria-live="polite">
+        <p class="estado-carregando">Carregando…</p>
+      </section>
+
+      <footer class="acesso-rodape">© <span id="anoAtual">2026</span> Mania Adesivos · <a href="../privacidade/">Termos e privacidade</a></footer>
+    </main>
+  </div>
+  <div class="aviso-flutuante oculto" id="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>

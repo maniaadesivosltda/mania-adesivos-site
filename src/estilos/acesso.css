@@ -1,0 +1,79 @@
+/* Página de login (/entrar/) e peças de formulário com ícone, usadas também na área do cliente. */
+.pagina-acesso { background: var(--cor-fundo); }
+.acesso { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); min-height: 100vh; }
+
+.acesso-visual { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--cor-grafite); color: #fff; isolation: isolate; }
+.acesso-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; z-index: -2; }
+.acesso-visual::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--cor-grafite) 18%, #292a2d99 55%, #292a2d40); }
+.acesso-visual::after { content: ""; position: absolute; right: 12%; top: -10%; width: 12px; height: 120%; background: var(--cor-vermelho-vivo); transform: skewX(-18deg); opacity: .9; z-index: -1; }
+.acesso-texto { position: absolute; left: var(--espaco-7); right: var(--espaco-7); bottom: var(--espaco-7); }
+.acesso-texto .logo { height: 72px; width: auto; margin-bottom: var(--espaco-5); }
+.acesso-texto h2 { font-size: clamp(34px, 3.6vw, 52px); }
+.acesso-texto h2 span { display: block; color: var(--cor-vermelho-vivo); }
+.acesso-texto ul { display: grid; gap: 10px; margin-top: var(--espaco-5); color: #d5d6d9; }
+.acesso-texto li { display: flex; align-items: center; gap: 10px; }
+.acesso-texto li .icone { color: var(--cor-vermelho-vivo); }
+
+.acesso-painel { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-5); padding: var(--espaco-5) var(--margem-lateral) var(--espaco-4); }
+.acesso-topo { width: min(520px, 100%); display: flex; align-items: center; justify-content: space-between; }
+.marca-acesso { display: none; padding: 6px 10px; border-radius: var(--raio-pequeno); background: var(--cor-grafite); }
+.marca-acesso .logo { height: 44px; width: auto; }
+.voltar-loja { margin-left: auto; color: var(--cor-texto-suave); }
+
+.cartao-acesso { width: min(520px, 100%); padding: var(--espaco-6); background: #fff; border: 1px solid var(--cor-linha); border-radius: var(--raio-grande); box-shadow: var(--sombra-2); }
+.cartao-acesso h1 { font-size: 30px; margin-bottom: var(--espaco-4); }
+.cartao-acesso > p, .cartao-acesso [role="tabpanel"] > p { margin-bottom: var(--espaco-4); }
+.cartao-acesso .risco { color: var(--cor-vermelho); margin-bottom: 10px; }
+.acesso-rodape { margin-top: auto; color: var(--cor-texto-suave); font-size: 12px; }
+.acesso-rodape a { text-decoration: underline; }
+
+.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: var(--espaco-5); border-radius: var(--raio-pequeno); background: var(--cor-fundo); }
+.abas button { min-height: 40px; border: 0; border-radius: 6px; background: none; color: var(--cor-texto-suave); font-weight: 700; }
+.abas button[aria-selected="true"] { background: #fff; color: var(--cor-texto); box-shadow: var(--sombra-1); }
+
+.botao-google { gap: 10px; }
+.botao-google .icone { width: 18px; height: 18px; }
+.divisor { display: flex; align-items: center; gap: var(--espaco-3); margin: var(--espaco-4) 0; color: var(--cor-texto-suave); font-size: 12px; }
+.divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--cor-linha); }
+
+/* Campo com ícone e botão lateral (usado também em conta.css) */
+.campo-rotulo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espaco-2); }
+.campo-caixa { position: relative; display: block; }
+.campo-icone .campo-caixa input { padding-left: 38px; }
+.campo-simbolo { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--cor-texto-suave); pointer-events: none; }
+.ver-senha { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; border: 0; background: none; color: var(--cor-texto-suave); }
+.campo-caixa:has(.ver-senha) input { padding-right: 44px; }
+.campo input[readonly] { background: var(--cor-fundo); color: var(--cor-texto-suave); }
+.com-erro input { border-color: var(--cor-erro); }
+.link-lateral { padding: 0; border: 0; background: none; color: var(--cor-vermelho); font-size: 12px; font-weight: 700; }
+.link-lateral:hover { text-decoration: underline; }
+
+.forca-senha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: -8px 0 var(--espaco-4); }
+.forca-senha i { height: 4px; border-radius: 2px; background: var(--cor-linha); }
+.forca-senha[data-nivel="1"] i:nth-child(-n + 1) { background: var(--cor-erro); }
+.forca-senha[data-nivel="2"] i:nth-child(-n + 2) { background: var(--cor-estrela); }
+.forca-senha[data-nivel="3"] i:nth-child(-n + 3), .forca-senha[data-nivel="4"] i { background: var(--cor-sucesso); }
+
+.caixa { display: flex; align-items: start; gap: 10px; margin-bottom: var(--espaco-3); font-size: 13px; cursor: pointer; }
+.caixa input { margin-top: 3px; accent-color: var(--cor-vermelho); }
+.caixa a { color: var(--cor-vermelho); text-decoration: underline; }
+.caixa + .erro-campo { display: block; margin: -6px 0 var(--espaco-3); font-size: 12px; }
+
+.convite { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); margin-top: var(--espaco-5); padding: var(--espaco-4); border-radius: var(--raio-pequeno); background: var(--cor-fundo); }
+.convite small { display: block; color: var(--cor-texto-suave); }
+.conectado { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--raio-pequeno); background: var(--cor-fundo); font-weight: 600; }
+.centro { text-align: center; }
+.bloco { display: flex; margin: var(--espaco-4) auto 0; }
+.voltar-tela { margin-bottom: var(--espaco-4); color: var(--cor-texto-suave); }
+.cartao-acesso .icone-sucesso .icone { width: 30px; height: 30px; }
+
+@media (max-width: 900px) {
+  .acesso { grid-template-columns: 1fr; }
+  .acesso-visual { display: none; }
+  .marca-acesso { display: block; }
+}
+@media (max-width: 560px) {
+  .cartao-acesso { padding: var(--espaco-5) var(--espaco-4); }
+  .cartao-acesso .linha-2 { grid-template-columns: 1fr; }
+  .convite { flex-direction: column; align-items: stretch; }
+}
