@@ -254,3 +254,15 @@ html[data-tema="escuro"] .area-trabalho::before { background-image: url(/img/mar
 .corpo-painel details { border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); }
 .corpo-painel summary { padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .corpo-painel details > .opcoes-cor { padding: 0 10px 10px; }
+
+/* Conferência para impressão */
+.status-conferencia { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font: inherit; padding: 0; }
+button.status-conferencia { cursor: pointer; text-decoration: underline; }
+.status-conferencia.ok { color: var(--cor-sucesso); }
+.status-conferencia.aviso { color: var(--cor-aviso); }
+.status-conferencia.erro { color: var(--cor-erro); }
+.titulo-conferencia { margin: 12px 0 6px; font-size: 12px; font-weight: 700; }
+.lista-conferencia { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.lista-conferencia button { display: flex; gap: 6px; align-items: flex-start; width: 100%; padding: 6px 8px; border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.lista-conferencia .aviso .icone { color: var(--cor-aviso); }
+.lista-conferencia .erro .icone { color: var(--cor-erro); }

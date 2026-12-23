@@ -22,6 +22,7 @@
   --cor-sucesso: #127a43;
   --cor-sucesso-suave: #e6f6ec;
   --cor-erro: #b3261e;
+  --cor-aviso: #9a5b00;
   --cor-whatsapp: #25d366;
   --cor-whatsapp-escuro: #128c4b;
   --cor-estrela: #f4b400;
@@ -67,6 +68,7 @@ html[data-tema="escuro"] {
   --cor-sucesso: #4cc47f;
   --cor-sucesso-suave: #13301f;
   --cor-erro: #ff7a70;
+  --cor-aviso: #ffb547;
   --sombra-1: 0 1px 2px #0000004d, 0 1px 3px #00000066;
   --sombra-2: 0 10px 30px #00000080;
 }

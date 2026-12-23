@@ -40,6 +40,7 @@ import { criarCamadas } from '../editor/camadas.js'
 import { criarPainelCor } from '../editor/painel-cor.js'
 import { criarPainelEfeitos } from '../editor/efeitos.js'
 import { criarPainelImagem } from '../editor/imagem.js'
+import { criarConferencia } from '../editor/conferencia.js'
 import { criarBarraPropriedades } from '../editor/propriedades.js'
 import { criarReguas } from '../editor/reguas.js'
 import { criarGuias } from '../editor/guias.js'
@@ -58,7 +59,7 @@ const DESLOCAR_MM = 1
 
 const parametros = new URLSearchParams(location.search)
 const opcoes = { grade: false, encaixe: true }
-let tela, formato, camadas, painelCor, efeitos, painelImagem, propriedades, paineis
+let tela, formato, camadas, painelCor, efeitos, painelImagem, conferencia, propriedades, paineis
 let arteId = Number(parametros.get('arte')) || null
 let logado = false
 let equipe = false // admin e equipe exportam os arquivos de produção; o cliente, só a prévia com marca-d'água
@@ -69,6 +70,7 @@ let areaTransferencia = []
 
 // ---------- Preço e botão principal ----------
 function atualizarPedido() {
+  conferencia?.conferir()
   const outro = formato.ehOutro()
   const principal = porId('adicionarCarrinho')
   principal.innerHTML = outro
@@ -106,6 +108,7 @@ function aoMudarTela() {
   painelCor.sincronizar()
   efeitos.sincronizar()
   painelImagem.sincronizar()
+  conferencia.agendar()
   porId('desfazer').disabled = !tela.podeDesfazer()
   porId('refazer').disabled = !tela.podeRefazer()
   guardarRascunho()
@@ -273,6 +276,12 @@ async function concluir(buscarProduto) {
     paineis.abrir('formato')
     porId('outroProduto').focus()
     return mostrarAviso('Conte qual é o produto para a equipe orçar.')
+  }
+  const problemas = conferencia.problemas()
+  if (problemas.length) {
+    paineis.abrir('pedido')
+    const seguir = confirm(`A conferência achou ${problemas.length} ${problemas.length === 1 ? 'ponto' : 'pontos'} que podem sair ruins na impressão (veja no painel Pedido).\n\nEnviar mesmo assim? A equipe confere antes de produzir.`)
+    if (!seguir) return
   }
   try {
     await ocupado(porId('adicionarCarrinho'), 'Preparando a arte…', async () => {
@@ -451,6 +460,7 @@ async function iniciar() {
   paineis = configurarPaineis(porId('dock'))
   configurarModo(() => propriedades?.atualizar())
   painelCor = criarPainelCor({ tela, elemento: porId('painelCor') })
+  conferencia = criarConferencia({ tela, status: porId('statusQualidade'), relatorio: porId('relatorioQualidade'), aoAbrir: () => paineis.abrir('pedido'), icone })
   painelImagem = criarPainelImagem({ tela, elemento: porId('painelImagem'), aviso: mostrarAviso })
   efeitos = criarPainelEfeitos({ tela, elemento: porId('painelEfeitos') })
   camadas = criarCamadas({ tela, lista: porId('listaCamadas'), vazio: porId('semCamadas') })
