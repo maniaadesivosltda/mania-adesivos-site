@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test testes/"
+    "test": "node --test \"testes/**/*.test.js\""
   },
   "devDependencies": {
     "vite": "^8.4.0"
