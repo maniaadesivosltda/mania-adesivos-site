@@ -282,7 +282,7 @@
       //   "sender_name": "Admin"
       // },
 
-      // E-mails em português (supabase/templates/). Em produção, copiar no painel do Supabase.
+      // E-mails em português (supabase/templates/, gerados por npm run emails). Em produção, copiar no painel do Supabase.
       "template": {
         "confirmation": {
           "subject": "Confirme seu cadastro na Mania Adesivos",
@@ -295,17 +295,34 @@
         "email_change": {
           "subject": "Confirme seu novo e-mail | Mania Adesivos",
           "content_path": "./supabase/templates/troca-email.html"
+        },
+        "magic_link": {
+          "subject": "Seu link de acesso | Mania Adesivos",
+          "content_path": "./supabase/templates/link-acesso.html"
+        },
+        "invite": {
+          "subject": "Você foi convidado para a Mania Adesivos",
+          "content_path": "./supabase/templates/convite.html"
+        },
+        "reauthentication": {
+          "subject": "Seu código de confirmação | Mania Adesivos",
+          "content_path": "./supabase/templates/codigo-confirmacao.html"
         }
       },
 
-      // Uncomment to customize notification email template
-      // "notification": {
-      //   "password_changed": {
-      //     "enabled": true,
-      //     "subject": "Your password has been changed",
-      //     "content_path": "./supabase/templates/password_changed_notification.html"
-      //   }
-      // },
+      // Avisos de segurança, enviados depois que algo mudou na conta.
+      "notification": {
+        "password_changed": {
+          "enabled": true,
+          "subject": "Sua senha foi alterada | Mania Adesivos",
+          "content_path": "./supabase/templates/aviso-senha-trocada.html"
+        },
+        "email_changed": {
+          "enabled": true,
+          "subject": "O e-mail da sua conta mudou | Mania Adesivos",
+          "content_path": "./supabase/templates/aviso-email-trocado.html"
+        }
+      },
     },
 
     "sms": {
