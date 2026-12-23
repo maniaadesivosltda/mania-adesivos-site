@@ -1,5 +1,15 @@
 # Histórico de alterações
 
+## 0.5.0 — 23/12/2026
+
+- Equipe: fichas da Neia e do Guilherme com foto, na página inicial ("Nossa equipe") e no painel (perfil com números e serviços).
+- Encaminhamento: cada serviço tem um responsável; pedidos e orçamentos já chegam para a pessoa certa. Painel com Minha fila, funil por responsável, repasse entre colegas e filtro por pessoa.
+- Depoimentos: envio pela página inicial, análise e aprovação pelo administrador.
+- Aviso de fora do horário: selo no topo e janela antes de comprar ou pedir orçamento, dizendo quando a equipe volta.
+- Animações: abertura rápida na primeira visita (e ao recarregar), seções que aparecem ao rolar, banners com transição e efeito nos botões.
+- Rodapé com o crédito de quem fez o site.
+- Contas de teste da demonstração para a Neia e o Guilherme.
+
 ## 0.4.1 — 23/12/2026
 
 - Painel da equipe redesenhado: menu lateral escuro, busca, indicadores, fluxo de produção, tabelas com troca de status e janela de detalhes do pedido e do orçamento.

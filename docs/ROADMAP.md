@@ -64,6 +64,17 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [ ] Definir a taxa real e se o texto vai em curvas
 - [ ] Modelos prontos por produto (opcional)
 
+## Etapa 5 — Equipe, encaminhamento e depoimentos (versão 0.5.0)
+- [x] Fichas da Neia e do Guilherme, com foto, na página inicial e no painel
+- [x] Responsável por serviço e encaminhamento automático de pedidos e orçamentos
+- [x] Minha fila de cada funcionário, funil por responsável e repasse entre colegas
+- [x] Depoimentos com aprovação do administrador
+- [x] Aviso de fora do horário com o dia e a hora de volta
+- [x] Animações da página inicial (abertura, revelar ao rolar, banners)
+- [ ] Confirmar com a Mania a divisão de serviços entre Neia e Guilherme
+- [ ] Feriados no horário de atendimento
+- [ ] Tela para cadastrar ou editar funcionários (hoje pelo seed/Studio)
+
 ## Expansões futuras (não iniciadas)
 Painel administrativo · gestão de clientes e orçamentos · funcionários e permissões por função · ordens de serviço · aprovação de artes pelo cliente · etapas de produção · estoque e financeiro · agendamento de instalações · área do cliente · app.
 

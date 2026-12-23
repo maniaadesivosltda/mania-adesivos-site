@@ -48,6 +48,13 @@ Formato: data · decisão · motivo. Propostas ainda não aprovadas ficam em "Em
 - **23/12/2026 · Painel da equipe em `/admin/`, com permissões no banco.**
   Leitura de tudo para os papéis da equipe e mudança de status por função que confere o papel. O papel só é dado pelo SQL/Studio, nunca pelo site.
 
+- **23/12/2026 · Responsável por serviço, definido pelo administrador.**
+  Cada serviço da gráfica tem uma pessoa (Neia: atendimento, criação e impressos; Guilherme: plotagem, fachadas, envelopamento, toldos e instalação). Divisão inicial sugerida, ajustável no painel. Pedido e orçamento novos já chegam para essa pessoa; qualquer um da equipe pode repassar.
+- **23/12/2026 · Depoimentos só com aprovação.**
+  Para não publicar spam nem texto ofensivo. O público envia; só o administrador aprova.
+- **23/12/2026 · Fora do horário, a compra continua.**
+  O cliente é avisado de quando a equipe volta, mas pode comprar e pedir orçamento a qualquer hora. Nada fica bloqueado.
+
 ## Em aberto (aguardando aprovação)
 
 - **Texto do PDF do editor: manter como texto ou converter em curvas.**
