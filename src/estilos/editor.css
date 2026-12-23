@@ -246,3 +246,6 @@ html:not(.modo-avancado) .so-avancado { display: none !important; }
 .area-trabalho { overflow: hidden; }
 html[data-tema="escuro"] .area-trabalho::before { background-image: url(/img/marca/logo-transparente.webp); opacity: .05; }
 .moldura-editor { z-index: 1; }
+
+.nota-menu { max-width: 240px; margin: 4px 6px 8px; color: var(--cor-texto-suave); font-size: 12px; }
+.menu-exportar .btn-p { width: calc(100% - 12px); margin: 0 6px 6px; }

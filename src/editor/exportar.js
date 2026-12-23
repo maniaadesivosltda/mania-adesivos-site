@@ -86,6 +86,56 @@ async function gerarPdfSemCurvas(canvas, area) {
   return doc.output('blob')
 }
 
+// ---------- Prévia do cliente (com marca-d'água) ----------
+const LADO_PREVIA_PX = 1600
+export const TEXTO_MARCA = 'MANIA ADESIVOS • PRÉVIA'
+
+/** Desenha a marca-d'água repetida e inclinada sobre a imagem (fica "dentro" dos pixels, não dá para apagar). */
+export function desenharMarcaDagua(ctx, largura, altura) {
+  const tamanho = Math.max(14, Math.round(Math.min(largura, altura) / 14))
+  ctx.save()
+  ctx.font = `700 ${tamanho}px Poppins, Arial, sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.translate(largura / 2, altura / 2)
+  ctx.rotate(-Math.PI / 6)
+  const passoX = ctx.measureText(TEXTO_MARCA).width + tamanho * 2
+  const passoY = tamanho * 3.2
+  const raio = Math.hypot(largura, altura)
+  for (let y = -raio; y <= raio; y += passoY) {
+    for (let x = -raio + ((y / passoY) % 2 ? passoX / 2 : 0); x <= raio; x += passoX) {
+      ctx.lineWidth = Math.max(1, tamanho / 10)
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'
+      ctx.strokeText(TEXTO_MARCA, x, y)
+      ctx.fillStyle = 'rgba(227,17,27,.30)'
+      ctx.fillText(TEXTO_MARCA, x, y)
+    }
+  }
+  ctx.restore()
+}
+
+/** Prévia em imagem com marca-d'água, para o cliente ver/compartilhar (não serve para produção). */
+export async function gerarPrevia(canvas, area, formato = 'png') {
+  const ocultos = canvas.getObjects().filter((o) => o.papel === 'guia' || o.papel === 'rascunho')
+  ocultos.forEach((o) => o.set({ visible: false }))
+  canvas.discardActiveObject()
+  let el
+  try {
+    el = semEscondidos(canvas, () => canvas.toCanvasElement((LADO_PREVIA_PX / Math.max(area.largura, area.altura)) * area.largura / canvas.getWidth()))
+  } finally {
+    ocultos.forEach((o) => o.set({ visible: true }))
+    canvas.requestRenderAll()
+  }
+  desenharMarcaDagua(el.getContext('2d'), el.width, el.height)
+  if (formato === 'png') return new Promise((ok) => el.toBlob(ok, 'image/png'))
+  const largura = area.totalLarguraMm
+  const altura = area.totalAlturaMm
+  const doc = new jsPDF({ unit: 'mm', format: [largura, altura], orientation: largura > altura ? 'landscape' : 'portrait', compress: true })
+  doc.addImage(el.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, largura, altura)
+  doc.setProperties({ title: 'Prévia — Mania Adesivos', creator: 'Mania Adesivos' })
+  return doc.output('blob')
+}
+
 /** Nome de arquivo a partir do nome da arte: "Minha arte" → "minha-arte.pdf". */
 export function nomeDoPdf(nome, extensao = 'pdf') {
   const base = String(nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

@@ -27,10 +27,12 @@ import { sessaoAtual } from '../servicos/autenticacao.js'
 import { abrirArte, salvarArte } from '../servicos/artes.js'
 import { lerTamanhoLivre } from '../servicos/tamanho-livre.js'
 import { comLimite } from '../utils/tempo.js'
+import { meuPerfil } from '../servicos/conta.js'
+import { ehEquipe } from '../servicos/admin.js'
 import { produtosDoEditor } from '../editor/medidas.js'
 import { carregarFontesNaTela } from '../editor/fontes.js'
 import { aplicarCurvatura, converterEmCurvas } from '../editor/texto.js'
-import { gerarPdf, gerarSvgFinal, gerarSvgDoCorte, gerarPng, pixelsDoPng, nomeDoPdf } from '../editor/exportar.js'
+import { gerarPdf, gerarSvgFinal, gerarSvgDoCorte, gerarPng, gerarPrevia, pixelsDoPng, nomeDoPdf } from '../editor/exportar.js'
 import { criarTela, PROPS_EXTRAS } from '../editor/tela.js'
 import { criarFormato, OUTRO } from '../editor/formato.js'
 import { criarFerramentas } from '../editor/ferramentas.js'
@@ -41,7 +43,7 @@ import { criarBarraPropriedades } from '../editor/propriedades.js'
 import { criarReguas } from '../editor/reguas.js'
 import { criarGuias } from '../editor/guias.js'
 import { configurarPaineis, configurarModo } from '../editor/paineis.js'
-import { abrirArquivoNoEditor } from '../editor/importar.js'
+import { abrirArquivoNoEditor, urlArrastada, arquivoDaUrl } from '../editor/importar.js'
 import { configurarTelaCheia } from '../editor/tela-cheia.js'
 import { criarCaneta } from '../editor/caneta.js'
 import { criarCorte } from '../editor/corte.js'
@@ -58,6 +60,7 @@ const opcoes = { grade: false, encaixe: true }
 let tela, formato, camadas, painelCor, efeitos, propriedades, paineis
 let arteId = Number(parametros.get('arte')) || null
 let logado = false
+let equipe = false // admin e equipe exportam os arquivos de produção; o cliente, só a prévia com marca-d'água
 let iniciado = false
 let temporizadorRascunho
 let temporizadorConta
@@ -184,7 +187,13 @@ const pdfDaArte = async () => {
   return gerarPdf(tela.canvas, tela.area())
 }
 
-/** id → { nome, dica, gerar() → [blob, extensão] } (o menu Exportar é montado a partir daqui). */
+/** Exportações do cliente: só prévia em imagem, com marca-d'água (o arquivo de produção vai direto para a equipe no pedido). */
+const PREVIAS = {
+  'previa-png': { nome: 'Prévia em PNG', dica: "Imagem com marca-d'água", icone: 'image-down', gerar: async () => [await gerarPrevia(tela.canvas, tela.area(), 'png'), 'png'] },
+  'previa-pdf': { nome: 'Prévia em PDF', dica: "Imagem com marca-d'água", icone: 'file-text', gerar: async () => [await gerarPrevia(tela.canvas, tela.area(), 'pdf'), 'pdf'] },
+}
+
+/** Exportações da equipe: id → { nome, dica, gerar() → [blob, extensão] }. */
 const EXPORTACOES = {
   pdf: { nome: 'PDF vetorial', dica: 'Para impressão e corte (recomendado)', icone: 'file-text', gerar: async () => [await pdfDaArte(), 'pdf'] },
   svg: {
@@ -206,9 +215,15 @@ const EXPORTACOES = {
 function configurarExportar() {
   const botao = porId('botaoExportar')
   const menu = porId('menuExportar')
+  const opcoes = () => (equipe ? EXPORTACOES : PREVIAS)
   const desenhar = () => {
+    if (!logado) {
+      menu.innerHTML = `<p class="nota-menu">Entre na sua conta para exportar a arte.</p>
+        <a class="btn btn-p" href="${escaparHtml(porId('linhaConta').href)}">${icone('user', 'icone icone-p')}Entrar</a>`
+      return
+    }
     const { dpiReal } = pixelsDoPng(tela.area(), 300)
-    menu.innerHTML = Object.entries(EXPORTACOES).map(([id, e]) => `
+    menu.innerHTML = (equipe ? '' : '<p class="nota-menu">O arquivo para produção vai direto para a equipe quando você faz o pedido.</p>') + Object.entries(opcoes()).map(([id, e]) => `
       <button type="button" role="menuitem" data-exportar="${id}">${icone(e.icone, 'icone icone-p')}
         <span><b>${escaparHtml(e.nome)}</b><small>${escaparHtml(id.startsWith('png') && dpiReal < 300 ? `Arte grande: sai com ${dpiReal} DPI` : e.dica)}</small></span></button>`).join('')
   }
@@ -218,7 +233,7 @@ function configurarExportar() {
     desenhar()
     menu.classList.remove('oculto')
     botao.setAttribute('aria-expanded', 'true')
-    menu.querySelector('button')?.focus()
+    menu.querySelector('button, a')?.focus()
   })
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.menu-exportar')) fechar() })
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fechar(); botao.focus() } })
@@ -228,7 +243,7 @@ function configurarExportar() {
     fechar()
     if (!tela.temConteudo()) return mostrarAviso('Adicione algo à arte primeiro.')
     try {
-      const [blob, extensao] = await ocupado(botao, 'Gerando…', EXPORTACOES[item.dataset.exportar].gerar)
+      const [blob, extensao] = await ocupado(botao, 'Gerando…', opcoes()[item.dataset.exportar].gerar)
       baixar(blob, nomeDoPdf(porId('nomeArte').value, extensao))
     } catch (erro) {
       mostrarAviso(erro?.message?.includes('Crie') ? erro.message : 'Não foi possível exportar. Tente de novo.')
@@ -241,9 +256,10 @@ async function prepararPdf() {
   const nome = nomeDoPdf(porId('nomeArte').value)
   const blob = await pdfDaArte()
   const arquivo = new File([blob], nome, { type: 'application/pdf' })
-  // Com banco: o PDF sobe agora e o pedido usa o caminho salvo. Sem banco: o cliente anexa no WhatsApp.
+  // Com banco: o PDF de produção sobe direto para a equipe (o cliente não baixa).
+  // Sem banco (site de demonstração): o cliente baixa só a prévia com marca-d'água para anexar no WhatsApp.
   const caminho = bancoConfigurado ? await enviarArquivo(arquivo) : ''
-  if (!caminho) baixar(blob, nome)
+  if (!caminho) baixar(equipe ? blob : await gerarPrevia(tela.canvas, tela.area(), 'pdf'), nome)
   if (logado) await salvarNaConta().catch(() => {})
   return { nome, caminho }
 }
@@ -308,7 +324,7 @@ function configurarAtalhos(ferramentas) {
     if (digitando) return
     const acoes = {
       z: () => (e.shiftKey ? tela.refazer() : tela.desfazer()), y: () => tela.refazer(),
-      d: () => tela.duplicar(), a: () => tela.selecionarTudo(), c: copiar, v: colar,
+      d: () => tela.duplicar(), a: () => tela.selecionarTudo(), c: copiar, // Ctrl+V: evento "paste" (pode ser imagem de fora)
       x: async () => { await copiar(); tela.excluirSelecionado() },
       g: () => (e.shiftKey ? tela.desagrupar() : tela.agrupar()),
       '=': () => tela.zoom(tela.fatorZoom() * 1.25), '+': () => tela.zoom(tela.fatorZoom() * 1.25),
@@ -409,6 +425,7 @@ async function iniciar() {
   await import('../componentes/tema.js')
   const produtos = produtosDoEditor(catalogo.produtos)
   logado = Boolean(sessao)
+  if (logado) equipe = ehEquipe(await comLimite(meuPerfil(), 8000).catch(() => null))
   const conta = porId('linhaConta')
   if (logado) {
     conta.href = `${BASE}conta/#artes`
@@ -467,12 +484,27 @@ async function iniciar() {
 
   // Arrastar arquivos para a área de trabalho.
   const moldura = porId('molduraEditor')
-  moldura.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); moldura.classList.add('soltando') } })
+  const aceita = (tipos) => ['Files', 'text/uri-list', 'text/html'].some((t) => tipos.includes(t))
+  moldura.addEventListener('dragover', (e) => { if (aceita(e.dataTransfer.types)) { e.preventDefault(); moldura.classList.add('soltando') } })
   moldura.addEventListener('dragleave', () => moldura.classList.remove('soltando'))
   moldura.addEventListener('drop', (e) => {
     e.preventDefault()
     moldura.classList.remove('soltando')
-    for (const arquivo of e.dataTransfer.files) abrirArquivoNoEditor(tela, arquivo).catch((erro) => mostrarAviso(erro.message))
+    const abrir = (arquivo) => abrirArquivoNoEditor(tela, arquivo).catch((erro) => mostrarAviso(erro.message))
+    if (e.dataTransfer.files.length) { [...e.dataTransfer.files].forEach(abrir); return }
+    // Imagem arrastada de outra aba do navegador.
+    const url = urlArrastada(e.dataTransfer)
+    if (!url) return mostrarAviso('Arraste uma imagem ou um arquivo.')
+    arquivoDaUrl(url).then(abrir, (erro) => mostrarAviso(erro.message))
+  })
+  // Colar imagem copiada (Ctrl+V com imagem na área de transferência).
+  document.addEventListener('paste', (e) => {
+    if (e.target.closest?.('input, textarea, [contenteditable]')) return
+    if (tela.selecionado()?.isEditing) return
+    const imagens = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/'))
+    if (!imagens.length) { colar(); return }
+    e.preventDefault()
+    imagens.forEach((f) => abrirArquivoNoEditor(tela, new File([f], f.name || 'imagem-colada.png', { type: f.type })).catch((erro) => mostrarAviso(erro.message)))
   })
 
   await abrirInicial()

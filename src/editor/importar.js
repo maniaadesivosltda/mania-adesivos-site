@@ -54,6 +54,31 @@ async function camadasDoPsd(arquivo) {
   return { psd, folhas }
 }
 
+/** Endereço da imagem arrastada de outra aba (lista de links ou <img> no HTML arrastado). */
+export function urlArrastada(dados) {
+  const html = dados.getData('text/html')
+  const src = html && new DOMParser().parseFromString(html, 'text/html').querySelector('img')?.getAttribute('src')
+  const url = src || dados.getData('text/uri-list').split('\n').find((l) => l && !l.startsWith('#')) || dados.getData('text/plain')
+  return /^(https?:|data:image\/)/i.test(url?.trim() ?? '') ? url.trim() : null
+}
+
+/** Baixa a imagem de outro site. Sites que bloqueiam o uso fora deles (CORS) dão erro com instrução. */
+export async function arquivoDaUrl(url) {
+  let resposta
+  try {
+    resposta = await fetch(url, { mode: 'cors', credentials: 'omit' })
+  } catch {
+    throw new Error('Esse site não deixa usar a imagem direto. Salve a imagem no computador e arraste o arquivo.')
+  }
+  if (!resposta.ok) throw new Error('Não foi possível baixar essa imagem.')
+  const blob = await resposta.blob()
+  const tipo = blob.type.split(';')[0]
+  const extensao = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg', 'image/gif': 'png' }[tipo]
+  if (!extensao) throw new Error('O que foi arrastado não é uma imagem aceita (PNG, JPG, WEBP ou SVG).')
+  const base = decodeURIComponent(url.startsWith('data:') ? 'imagem' : new URL(url).pathname.split('/').pop() || 'imagem').replace(/\.[a-z0-9]+$/i, '') || 'imagem'
+  return new File([blob], `${base.slice(0, 40)}.${extensao}`, { type: tipo === 'image/gif' ? 'image/png' : tipo })
+}
+
 /** Abre o arquivo e insere na arte. Lança Error com mensagem para o cliente. */
 export async function abrirArquivoNoEditor(tela, arquivo) {
   const { tipo, erro } = tipoParaImportar(arquivo.name, arquivo.size)
