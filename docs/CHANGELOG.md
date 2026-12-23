@@ -7,6 +7,7 @@
 - Correção: ao trocar o e-mail da conta, o perfil ficava com o antigo e os logins por CPF e com a senha do administrador procuravam o e-mail errado. Agora o perfil acompanha a conta.
 - Supabase na nuvem criado (projeto `mania-adesivos`, São Paulo): migrações, catálogo e fichas da equipe, funções, e-mails da Mania pelo Gmail da loja (SMTP), endereço do site publicado nas URLs de retorno. Conta de administrador e contas da Neia e do Guilherme criadas. O site publicado continua em modo demonstração até a troca ser publicada.
 - `npm run dev:nuvem` (porta 5175): site local ligado ao banco da nuvem (`.env.nuvem.local`, fora do git).
+- Convite da equipe personalizado: foto, nome e função da ficha, serviços que a pessoa cuida e um recado do administrador (já vem escrito no painel e pode ser mudado). Fotos em JPG em `public/img/email/equipe/`.
 
 ## 0.8.2 — 23/12/2026 (local, não publicado)
 

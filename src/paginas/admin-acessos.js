@@ -11,6 +11,9 @@ import {
 import { modoDemo } from '../servicos/demo.js'
 
 const BASE = import.meta.env.BASE_URL
+// Recado que já vem escrito no convite (o administrador pode mudar antes de enviar).
+const LIMITE_RECADO = 400
+const recadoPadrao = (f) => `Oi, ${f.nome}! Que bom ter você com a gente na Mania. Pelo painel você acompanha a sua fila de pedidos, conversa com os clientes e vê o que precisa da sua atenção. Qualquer dúvida, é só me chamar.`
 const quando = (valor) => new Date(valor).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 // O convite volta para a tela de login, que pede a senha nova e depois abre o painel.
 const retornoConvite = () => `${location.origin}${BASE}entrar/?convite=1&voltar=${encodeURIComponent(`${BASE}admin/`)}`
@@ -72,6 +75,9 @@ export function abrirAcesso(dialogo, { acao, funcionario: f, acesso, aoConcluir 
             `<option value="${valor}" ${valor === (acesso?.papel ?? f.papel ?? 'atendimento') ? 'selected' : ''}>${nome}</option>`).join('')}</select>
         </label>
         <p class="texto-pequeno texto-suave">Atendimento e Produção usam a fila e o chat. Administrador também aprova depoimentos e mexe nos acessos.</p>
+        ${modoDemo ? '' : `<label class="campo">Recado para ${e(f.nome)} (vai no e-mail, com a foto da ficha)
+          <textarea name="mensagem" maxlength="${LIMITE_RECADO}" rows="4">${e(recadoPadrao(f))}</textarea>
+        </label>`}
         <button class="btn btn-largo" type="submit">${icone('mail', 'icone icone-p')}${reenvio ? 'Reenviar convite' : 'Enviar convite'}</button>
       </form>`
     const form = dialogo.querySelector('form')
@@ -82,8 +88,8 @@ export function abrirAcesso(dialogo, { acao, funcionario: f, acesso, aoConcluir 
       try {
         await ocupado(ev.submitter, 'Enviando…', async () => {
           const { situacao } = reenvio
-            ? await reenviarConvite({ funcionario: f.id }, retornoConvite())
-            : await convidarFuncionario({ funcionario: f.id, email: form.elements.email.value, papel: form.elements.papel.value }, retornoConvite())
+            ? await reenviarConvite({ funcionario: f.id, mensagem: form.elements.mensagem?.value }, retornoConvite())
+            : await convidarFuncionario({ funcionario: f.id, email: form.elements.email.value, papel: form.elements.papel.value, mensagem: form.elements.mensagem?.value }, retornoConvite())
           dialogo.close()
           aoConcluir(situacao === 'ligado' ? `Conta ligada à ficha de ${f.nome}: já pode entrar no painel` : `Convite enviado para ${f.nome}`)
         })

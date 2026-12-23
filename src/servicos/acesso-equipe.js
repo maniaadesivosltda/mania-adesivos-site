@@ -38,14 +38,15 @@ export async function registroAcessos() {
 }
 
 /** `retorno`: página onde a pessoa cria a senha ao abrir o convite. */
-export async function convidarFuncionario({ funcionario, email, papel }, retorno) {
+/** `mensagem`: recado do administrador que vai no e-mail do convite (opcional). */
+export async function convidarFuncionario({ funcionario, email, papel, mensagem = '' }, retorno) {
   if (modoDemo) return demo.convidarFuncionario({ funcionario, email, papel })
-  return chamar({ acao: 'convidar', funcionario, email: email.trim().toLowerCase(), papel, retorno })
+  return chamar({ acao: 'convidar', funcionario, email: email.trim().toLowerCase(), papel, retorno, mensagem })
 }
 
-export async function reenviarConvite({ funcionario }, retorno) {
+export async function reenviarConvite({ funcionario, mensagem = '' }, retorno) {
   if (modoDemo) return demo.reenviarConvite({ funcionario })
-  return chamar({ acao: 'reenviar', funcionario, retorno })
+  return chamar({ acao: 'reenviar', funcionario, retorno, mensagem })
 }
 
 /** Segunda senha da conta, só do administrador: a senha própria do funcionário não muda. */

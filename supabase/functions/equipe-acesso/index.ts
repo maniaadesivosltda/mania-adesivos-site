@@ -1,9 +1,9 @@
 // Acesso da equipe ao painel (só o administrador).
 //
-// POST { acao: 'convidar', funcionario, email, papel, retorno }
+// POST { acao: 'convidar', funcionario, email, papel, retorno, mensagem? }
 //   Liga o e-mail à ficha do funcionário. E-mail sem conta: o Supabase manda o convite
 //   ("Você entrou para a equipe da Mania") e a pessoa cria a própria senha. Conta que já existe: só liga.
-// POST { acao: 'reenviar', funcionario, retorno }
+// POST { acao: 'reenviar', funcionario, retorno, mensagem? }
 //   Manda o convite de novo para quem ainda não criou a senha.
 // POST { acao: 'senha_admin', funcionario, senha }
 //   Senha do administrador para a conta (atendimento ou produção): uma segunda senha, guardada só como
@@ -36,6 +36,27 @@ const servico = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, se
 const emailValido = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 254
 const senhaValida = (senha: string) => senha.length >= 8 && senha.length <= 72 && /[a-z]/i.test(senha) && /\d/.test(senha)
 
+const LIMITE_RECADO = 400
+
+/**
+ * Dados do convite personalizado (o modelo convite.html lê em .Data): nome, função, foto da ficha
+ * (cópia JPG em img/email/equipe/), serviços que a pessoa cuida e o recado do administrador.
+ * A foto sai do mesmo site de onde o convite foi enviado (o endereço de retorno, até /entrar/).
+ */
+async function dadosDoConvite(ficha: { id: string; nome: string; cargo: string; foto: string | null }, retorno: string, mensagem: string) {
+  const site = /^https?:\/\//.test(retorno) && retorno.includes('/entrar/') ? retorno.slice(0, retorno.indexOf('entrar/')) : ''
+  const arquivo = ficha.foto?.split('/').pop()?.replace(/\.\w+$/, '.jpg')
+  const { data: areas } = await servico.from('areas').select('nome').eq('responsavel', ficha.id).eq('grupo', 'sob-medida').order('ordem').limit(4)
+  return {
+    nome: ficha.nome,
+    cargo: ficha.cargo ?? '',
+    foto: site && arquivo ? `${site}img/email/equipe/${arquivo}` : '',
+    servicos: (areas ?? []).map((a) => a.nome).join(', '),
+    // Texto puro: sem marcação, até 400 caracteres.
+    mensagem: String(mensagem ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, LIMITE_RECADO),
+  }
+}
+
 async function registrar(feitoPor: string, funcionario: string, email: string, acao: string) {
   await servico.from('registro_acessos_equipe').insert({ feito_por: feitoPor, funcionario_id: funcionario, email, acao })
 }
@@ -56,7 +77,7 @@ Deno.serve(async (req) => {
   try { corpo = await req.json() } catch { return erro('Requisição inválida.') }
   const { acao } = corpo
 
-  const { data: ficha } = await servico.from('funcionarios').select('id, nome, perfil_id').eq('id', String(corpo.funcionario ?? '')).maybeSingle()
+  const { data: ficha } = await servico.from('funcionarios').select('id, nome, cargo, foto, perfil_id').eq('id', String(corpo.funcionario ?? '')).maybeSingle()
   if (!ficha) return erro('Funcionário não encontrado.', 404)
   const { data: atual } = ficha.perfil_id
     ? await servico.from('perfis').select('id, email, papel').eq('id', ficha.perfil_id).maybeSingle()
@@ -80,7 +101,7 @@ Deno.serve(async (req) => {
     let perfilId = existente?.id
     if (!perfilId) {
       const { data, error } = await servico.auth.admin.inviteUserByEmail(email, {
-        data: { nome: ficha.nome }, redirectTo: String(corpo.retorno ?? '') || undefined,
+        data: await dadosDoConvite(ficha, String(corpo.retorno ?? ''), corpo.mensagem), redirectTo: String(corpo.retorno ?? '') || undefined,
       })
       if (error || !data.user) return erro('Não foi possível enviar o convite agora. Tente de novo.', 502)
       perfilId = data.user.id
@@ -97,7 +118,7 @@ Deno.serve(async (req) => {
     const { data: conta } = await servico.auth.admin.getUserById(atual.id)
     if (conta?.user?.email_confirmed_at) return erro('A pessoa já criou a senha: não precisa de convite.', 409)
     const { error } = await servico.auth.admin.inviteUserByEmail(atual.email, {
-      data: { nome: ficha.nome }, redirectTo: String(corpo.retorno ?? '') || undefined,
+      data: await dadosDoConvite(ficha, String(corpo.retorno ?? ''), corpo.mensagem), redirectTo: String(corpo.retorno ?? '') || undefined,
     })
     if (error) return erro('Não foi possível reenviar o convite agora. Tente de novo.', 502)
     await registrar(user.id, ficha.id, atual.email, 'convite')

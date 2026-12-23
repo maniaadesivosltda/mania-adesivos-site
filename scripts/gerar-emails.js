@@ -75,6 +75,30 @@ const linhaIcone = (simbolo, html) => `
             <tr><td width="44" valign="top" style="padding:0 0 14px"><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border:1px solid ${COR.linha};border-radius:50%;font-size:15px;color:${COR.vermelho}">${simbolo}</span></td>
                 <td style="padding:6px 0 14px 8px;font-size:14px;line-height:1.5;color:${COR.texto}">${html}</td></tr>`
 
+/** Foto, nome e função de quem foi convidado para a equipe (só aparece se o convite trouxer a foto). */
+const fotoEquipe = () => `
+          {{ if .Data.foto }}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px">
+            <tr><td align="center">
+              <img src="{{ .Data.foto }}" width="112" height="112" alt="{{ .Data.nome }}" style="display:block;width:112px;height:112px;border:4px solid ${COR.vermelho};border-radius:50%;object-fit:cover">
+              <p style="margin:12px 0 4px;font-size:20px;font-weight:900;font-style:italic;color:${COR.texto}">{{ .Data.nome }}</p>
+              {{ if .Data.cargo }}<span style="display:inline-block;padding:4px 12px;border-radius:999px;background:${COR.vermelhoSuave};font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:${COR.vermelho}">{{ .Data.cargo }}</span>{{ end }}
+            </td></tr>
+          </table>{{ end }}`
+
+/** Serviços que a pessoa cuida (vêm do painel → Formulário de orçamento → responsável). */
+const servicosEquipe = () => `
+          {{ if .Data.servicos }}<p style="margin:0 0 8px;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:${COR.suave}">Você vai cuidar de</p>
+          <p style="margin:0 0 22px;font-size:15px;line-height:1.6;font-weight:bold;color:${COR.texto}">{{ .Data.servicos }}</p>{{ end }}`
+
+/** Recado do administrador no convite (escrito no painel, na hora de convidar). */
+const recadoAdmin = () => `
+          {{ if .Data.mensagem }}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">
+            <tr><td style="padding:16px 18px;border-left:3px solid ${COR.vermelho};background:${COR.fundo};border-radius:0 12px 12px 0">
+              <p style="margin:0 0 6px;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:${COR.vermelho}">Recado do administrador</p>
+              <p style="margin:0;font-size:15px;line-height:1.6;font-style:italic;color:${COR.texto}">“{{ .Data.mensagem }}”</p>
+            </td></tr>
+          </table>{{ end }}`
+
 /** Mapa ilustrado da loja (toque abre o Google Maps) e o endereço com horário. */
 const mapaLoja = () => `
           <a href="${loja.mapa}" style="display:block;margin:0 0 18px"><img src="${MAPA}" width="496" alt="Mapa: Mania Adesivos, ${loja.endereco.linha1}" style="display:block;width:100%;max-width:496px;height:auto;border:0;border-radius:14px"></a>
@@ -183,10 +207,16 @@ const conta = {
   },
   'convite.html': {
     // Convites são só para a equipe: o administrador liga o e-mail à ficha do funcionário no painel.
-    titulo: 'Você entrou para a equipe da Mania', rotulo: 'Acesso da equipe', previa: 'Crie sua senha para usar o painel da equipe.',
+    // Personalizado por pessoa com os dados que a Edge Function equipe-acesso manda no convite
+    // (.Data: nome, cargo, foto, servicos e o recado do administrador). Sem eles, cai no texto geral.
+    titulo: 'Boas-vindas à equipe{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}!', rotulo: 'Acesso da equipe',
+    previa: 'Crie sua senha e comece a usar o painel da Mania.',
     motivo: 'Você recebeu este e-mail porque o administrador da Mania Adesivos ligou este endereço a uma conta da equipe.',
-    corpo: p('Oi! O administrador da Mania Adesivos ligou o e-mail <b>{{ .Email }}</b> à sua conta da equipe. Toque no botão para criar sua senha e entrar no painel.')
-      + tabela([detalhe('Painel', 'Minha fila, pedidos e orçamentos'), detalhe('Chat', 'Conversas com os clientes'), detalhe('Seu login', '{{ .Email }}')])
+    corpo: fotoEquipe()
+      + p('Oi{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}! Agora você faz parte do painel da Mania Adesivos. Seu acesso já está pronto com o e-mail <b>{{ .Email }}</b>: só falta criar a sua senha.')
+      + recadoAdmin()
+      + servicosEquipe()
+      + tabela([detalhe('Painel', 'Fila, pedidos e orçamentos'), detalhe('Chat', 'Conversas com os clientes'), detalhe('Login', '{{ .Email }}')])
       + caixa('⏱', `O link vale por <b>${VALIDADE}</b>. Se vencer, peça ao administrador para reenviar o convite.`)
       + botao(LINK, 'Criar minha senha') + linkReserva(LINK)
       + aviso('<b>Não trabalha na Mania?</b> Pode ignorar este e-mail: nenhum acesso é liberado sem criar a senha.'),
