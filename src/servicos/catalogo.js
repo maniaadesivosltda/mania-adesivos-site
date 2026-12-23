@@ -1,6 +1,7 @@
 // Acesso ao catálogo. Com banco configurado, lê do Supabase; sem banco, usa src/dados/catalogo.js.
 // As telas recebem sempre o mesmo formato, venha de onde vier.
 import * as local from '../dados/catalogo.js'
+import { comLimite } from '../utils/tempo.js'
 import { normalizarTexto } from '../utils/formato.js'
 import { supabase, bancoConfigurado } from './supabase.js'
 import * as demo from './demo.js'
@@ -43,10 +44,12 @@ const catalogoLocal = () => ({
 })
 
 /** Carrega o catálogo completo. Se o banco falhar, cai no catálogo local e avisa no console. */
+const LIMITE_BANCO_MS = 8000 // banco parado: usa o catálogo local em vez de travar a página
+
 export async function carregarCatalogo() {
   if (!bancoConfigurado) return { ...catalogoLocal(), origem: 'local' }
   try {
-    return { ...(await lerBanco()), origem: 'banco' }
+    return { ...(await comLimite(lerBanco(), LIMITE_BANCO_MS, 'Banco sem resposta')), origem: 'banco' }
   } catch (erro) {
     console.warn('Banco indisponível; usando catálogo local.', erro?.message)
     return { ...catalogoLocal(), origem: 'local' }

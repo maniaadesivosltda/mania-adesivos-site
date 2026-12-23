@@ -22,6 +22,13 @@ export function gerarSvg(canvas, area) {
   }))
 }
 
+/** SVG só com o contorno de corte (para a plotter). */
+export function gerarSvgDoCorte(canvas, area) {
+  const outros = canvas.getObjects().filter((o) => !o.corte && !o.excludeFromExport)
+  outros.forEach((o) => { o.excludeFromExport = true })
+  try { return gerarSvg(canvas, area) } finally { outros.forEach((o) => { o.excludeFromExport = false }) }
+}
+
 export const LADO_MAXIMO_PNG = 8000 // px: limite de memória do navegador
 
 /** Pixels do PNG para o DPI pedido, limitado a LADO_MAXIMO_PNG no lado maior. */

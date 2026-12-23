@@ -22,6 +22,7 @@ Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão em
 - **pdf.js** (`pdfjs-dist`, Apache-2.0, Mozilla): abrir PDF e AI no editor (1ª página como imagem).
 - **ag-psd** (MIT): abrir PSD no editor (camadas visíveis como imagens).
 - **opentype.js** (MIT): converter texto em curvas e exportar texto em arco como contorno.
+- **paper.js** (MIT): unir, interseção, subtrair e excluir sobreposição de formas no editor.
 - **lucide-static** (ISC): só no desenvolvimento, fonte dos ícones copiados para o sprite.
 
 ## Animações (npm)

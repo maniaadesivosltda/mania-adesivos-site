@@ -6,6 +6,7 @@ import { escaparHtml } from '../utils/html.js'
 import { icone } from '../componentes/icones.js'
 import { CATEGORIAS, familiasDaCategoria, temNegrito, carregarFonte } from './fontes.js'
 import { aplicarCurvatura } from './texto.js'
+import { podeEditarNos } from './vetores.js'
 
 const PT_EM_MM = 0.352778
 const ehTexto = (o) => typeof o?.text === 'string'
@@ -79,6 +80,14 @@ export function criarBarraPropriedades({ tela, barra, opcoes, aoAcao }) {
         <label class="campo-prop curvatura-prop" title="Curvatura do texto"><span>Curva</span><input type="range" data-prop="curvatura" min="-100" max="100" step="1"></label>
         ${botao('curvas', 'spline', 'Converter em curvas')}
       </div>` : ''}
+      ${varios ? `<div class="grupo-prop so-avancado">
+        ${botao('booleana:unir', 'squares-unite', 'Unir formas')}${botao('booleana:intersecao', 'squares-intersect', 'Interseção')}
+        ${botao('booleana:subtrair', 'squares-subtract', 'Subtrair (as de cima recortam a de baixo)')}${botao('booleana:excluir', 'squares-exclude', 'Excluir sobreposição')}
+      </div>` : ''}
+      ${!varios && !texto && !imagem && !grupo ? `<div class="grupo-prop so-avancado">
+        ${podeEditarNos(o) ? `<button type="button" class="botao-prop alternar" data-acao="nos" aria-pressed="${Boolean(o.editandoNos)}" title="Editar nós (pontos e curvas)">${icone('pen-tool', 'icone icone-p')}<span>Nós</span></button>`
+          : botao('curvas', 'spline', 'Converter em curvas (para editar os nós)')}
+      </div>` : ''}
       ${imagem ? `<div class="grupo-prop">${botao('painel-imagem', 'sliders-horizontal', 'Ajustar imagem')}${botao('recortar', 'crop', 'Recortar imagem')}</div>` : ''}
       <div class="grupo-prop">
         ${varios ? `<button type="button" class="botao-prop" data-acao="agrupar" title="Agrupar (Ctrl+G)">${icone('group', 'icone icone-p')}<span>Agrupar</span></button>` : ''}
@@ -91,7 +100,7 @@ export function criarBarraPropriedades({ tela, barra, opcoes, aoAcao }) {
   /** Redesenha só quando o tipo de seleção muda; senão atualiza os valores (sem tirar o foco). */
   function atualizar() {
     const o = tela.selecionado()
-    const nova = !o ? 'doc' : `${o.type}|${o instanceof ActiveSelection ? o.size() : 1}|${ehTexto(o)}`
+    const nova = !o ? 'doc' : `${o.type}|${o instanceof ActiveSelection ? o.size() : 1}|${ehTexto(o)}|${Boolean(o.editandoNos)}`
     if (nova !== assinatura) {
       assinatura = nova
       barra.innerHTML = o ? htmlObjeto(o) : htmlDocumento()
@@ -201,7 +210,7 @@ export function criarBarraPropriedades({ tela, barra, opcoes, aoAcao }) {
       case 'duplicar': tela.duplicar(); break
       case 'excluir': tela.excluirSelecionado(); break
       case 'selecionar-tudo': tela.selecionarTudo(); break
-      default: aoAcao(acao)
+      default: aoAcao(b.dataset.acao)
     }
   })
 

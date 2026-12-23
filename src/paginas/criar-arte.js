@@ -26,10 +26,11 @@ import { bancoConfigurado } from '../servicos/supabase.js'
 import { sessaoAtual } from '../servicos/autenticacao.js'
 import { abrirArte, salvarArte } from '../servicos/artes.js'
 import { lerTamanhoLivre } from '../servicos/tamanho-livre.js'
+import { comLimite } from '../utils/tempo.js'
 import { produtosDoEditor } from '../editor/medidas.js'
 import { carregarFontesNaTela } from '../editor/fontes.js'
 import { aplicarCurvatura, converterEmCurvas } from '../editor/texto.js'
-import { gerarPdf, gerarSvgFinal, gerarPng, pixelsDoPng, nomeDoPdf } from '../editor/exportar.js'
+import { gerarPdf, gerarSvgFinal, gerarSvgDoCorte, gerarPng, pixelsDoPng, nomeDoPdf } from '../editor/exportar.js'
 import { criarTela, PROPS_EXTRAS } from '../editor/tela.js'
 import { criarFormato, OUTRO } from '../editor/formato.js'
 import { criarFerramentas } from '../editor/ferramentas.js'
@@ -42,6 +43,9 @@ import { criarGuias } from '../editor/guias.js'
 import { configurarPaineis, configurarModo } from '../editor/paineis.js'
 import { abrirArquivoNoEditor } from '../editor/importar.js'
 import { configurarTelaCheia } from '../editor/tela-cheia.js'
+import { criarCaneta } from '../editor/caneta.js'
+import { criarCorte } from '../editor/corte.js'
+import { operacaoBooleana, formaEmCaminho, alternarNos, ligarSaidaDosNos } from '../editor/vetores.js'
 
 const BASE = import.meta.env.BASE_URL
 const ARTE_DO_EDITOR = opcoesArte.find((o) => o.soEditor).nome
@@ -188,6 +192,14 @@ const EXPORTACOES = {
     gerar: async () => { tela.canvas.discardActiveObject(); return [new Blob([await gerarSvgFinal(tela.canvas, tela.area())], { type: 'image/svg+xml' }), 'svg'] },
   },
   png: { nome: 'PNG 300 DPI', dica: 'Imagem em alta resolução', icone: 'image-down', gerar: async () => [await gerarPng(tela.canvas, tela.area(), { dpi: 300 }), 'png'] },
+  corte: {
+    nome: 'SVG do corte', dica: 'Só a linha magenta, para a plotter', icone: 'scissors',
+    gerar: async () => {
+      if (!tela.objetos().some((o) => o.corte)) throw new Error('Crie o contorno de corte no painel Corte primeiro.')
+      tela.canvas.discardActiveObject()
+      return [new Blob([gerarSvgDoCorte(tela.canvas, tela.area())], { type: 'image/svg+xml' }), 'svg']
+    },
+  },
   'png-transparente': { nome: 'PNG transparente', dica: 'Sem a cor de fundo', icone: 'image-down', gerar: async () => [await gerarPng(tela.canvas, tela.area(), { dpi: 300, transparente: true }), 'png'] },
 }
 
@@ -218,8 +230,8 @@ function configurarExportar() {
     try {
       const [blob, extensao] = await ocupado(botao, 'Gerando…', EXPORTACOES[item.dataset.exportar].gerar)
       baixar(blob, nomeDoPdf(porId('nomeArte').value, extensao))
-    } catch {
-      mostrarAviso('Não foi possível exportar. Tente de novo.')
+    } catch (erro) {
+      mostrarAviso(erro?.message?.includes('Crie') ? erro.message : 'Não foi possível exportar. Tente de novo.')
     }
   })
 }
@@ -337,8 +349,13 @@ registrarAcao('curvatura', (valor) => {
   propriedades.atualizar()
 })
 registrarAcao('curvatura-fim', () => tela.registrar())
+registrarAcao('booleana', async (operacao) => {
+  try { await operacaoBooleana(tela, operacao) } catch (erro) { mostrarAviso(erro.message) }
+})
+registrarAcao('nos', () => { alternarNos(tela); propriedades.atualizar() })
 registrarAcao('curvas', async () => {
   try {
+    if (typeof tela.selecionado()?.text !== 'string') { await formaEmCaminho(tela); alternarNos(tela); propriedades.atualizar(); return }
     await converterEmCurvas(tela)
     mostrarAviso('Texto convertido em curvas')
   } catch {
@@ -386,7 +403,7 @@ async function abrirInicial() {
 async function iniciar() {
   inserirIcones()
   const [catalogo, configuracoes, sessao] = await Promise.all([
-    carregarCatalogo(), lerConfiguracoes().catch(() => CONFIGURACOES_PADRAO), sessaoAtual().catch(() => null), carregarFontesNaTela().catch(() => {}),
+    carregarCatalogo(), comLimite(lerConfiguracoes(), 8000).catch(() => CONFIGURACOES_PADRAO), comLimite(sessaoAtual(), 8000).catch(() => null), carregarFontesNaTela().catch(() => {}),
   ])
   definirPrecosVisiveis(configuracoes.exibir_precos)
   await import('../componentes/tema.js')
@@ -418,7 +435,11 @@ async function iniciar() {
   propriedades = criarBarraPropriedades({ tela, barra: porId('barraPropriedades'), opcoes, aoAcao })
   criarGuias({ tela, opcoes })
   criarReguas({ tela, reguaH: porId('reguaH'), reguaV: porId('reguaV'), status: porId('statusCursor') })
+  const caneta = criarCaneta({ tela, corAtual: () => painelCor.corAtual() })
+  criarCorte({ tela, elemento: porId('painelCorte'), aviso: mostrarAviso })
+  ligarSaidaDosNos(tela.canvas)
   const ferramentas = criarFerramentas({
+    caneta,
     tela, caixa: porId('caixaFerramentas'), menuFormas: porId('menuFormas'), moldura: porId('molduraEditor'),
     corAtual: () => painelCor.corAtual(),
     aoEscolherArquivo: (arquivo) => abrirArquivoNoEditor(tela, arquivo).catch((erro) => mostrarAviso(erro.message)),
