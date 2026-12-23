@@ -8,3 +8,6 @@ dist/
 
 # Vídeos de antes/depois (grandes; não versionar)
 gravacoes/
+
+# Senhas locais das contas de teste (não versionar)
+senhas-locais.md

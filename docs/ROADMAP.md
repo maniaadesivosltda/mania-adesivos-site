@@ -87,6 +87,10 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 - [x] Aviso de retirada na loja em Endereços e entrega desativada no checkout (`loja.entregaDisponivel`)
 - [x] Listas suspensas, caixas de marcar, seletores de arquivo, cor e faixa com o visual do site
 - [x] E-mails da conta com a identidade da Mania (gerados por `npm run emails`)
+- [x] Confirmação do cadastro por código (reenvio a cada 30 s, 5 tentativas) (0.8.2, local)
+- [x] Acesso da equipe pelo painel: convite por e-mail, senha definida pelo administrador, remoção e histórico (0.8.2, local)
+- [x] E-mails de pedido com foto grande, "Confira mais produtos" e mapa da loja (modelos; 0.8.2)
+- [ ] Em produção: pôr o endereço do site publicado (`…/entrar/`) nas URLs permitidas do Supabase (Authentication → URL Configuration), senão o link do convite não volta para o site; publicar `equipe-acesso` (`supabase functions deploy`)
 - [ ] Envio automático dos e-mails de pedido (recebido, andamento, pronto, mensagem nova, promoção), respeitando as preferências: precisa de um serviço de envio (ex.: Resend) e de uma Edge Function; modelos já em `supabase/templates/pedidos/`
 - [ ] Em produção: copiar os e-mails da conta no painel do Supabase e ligar um SMTP próprio (o padrão do Supabase envia poucos por hora)
 - [ ] Recuperação de senha por WhatsApp: código enviado pela extensão do WhatsApp da Mania (futura). Não haverá verificação por SMS

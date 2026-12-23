@@ -26,4 +26,6 @@ http://localhost:5173/entrar/ — criadas por `supabase/contas-teste.sql`.
 | Neia | neia@example.com | Neia2026 |
 | Guilherme | guilherme@example.com | Guilherme2026 |
 
+Senhas acima = as do `npm run db:seed`. No banco local atual, as de administrador, Neia e Guilherme foram trocadas (23/12/2026) e estão em `senhas-locais.md`, na raiz do projeto e fora do git. Recriar o banco volta às da tabela.
+
 Quando o banco for para produção, estas contas **não** devem ser criadas lá.

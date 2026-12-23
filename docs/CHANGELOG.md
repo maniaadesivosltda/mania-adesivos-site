@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.2 — 23/12/2026 (local, não publicado)
+
+- Cadastro confirmado por código de 6 dígitos (o e-mail mostra o código e um botão de reserva): reenvio só a cada 30 s (no site e no banco, `max_frequency`), 5 tentativas por código e depois só com código novo; login com e-mail sem confirmar abre a tela do código.
+- Acesso da equipe no painel (Equipe, só administrador): convidar por e-mail ("Você entrou para a equipe da Mania", a pessoa cria a senha e cai no painel), reenviar convite, definir senha para entrar na conta do funcionário (ele recebe aviso no sininho) e remover acesso. Tudo registrado e visível na ficha. Edge Function `equipe-acesso`; contas de administrador não são mexidas por outro administrador. Conta da equipe não precisa de CPF e WhatsApp.
+- E-mails de pedido como nos marketplaces: situação, foto grande do item, resumo e "Confira mais produtos" (4 produtos do catálogo). "Pedido pronto" com mapa real da loja (OpenStreetMap), endereço e horário.
+- Painel: aviso amarelo nas janelas de acesso.
+
 ## 0.8.1 — 23/12/2026 (local, não publicado)
 
 - Aviso de fora do horário conforme o momento: lua só à noite; antes de abrir ("Ainda não começamos o atendimento de hoje") e em dia sem atendimento, relógio com fundo de manhã. O selo "Fechado agora" segue a mesma regra.
