@@ -88,3 +88,9 @@ Painel administrativo · gestão de clientes e orçamentos · funcionários e pe
 - Valor da taxa da plataforma do editor (hoje R$ 5, demonstrativo)
 - Tamanho máximo de arquivo (hoje 25 MB, em `src/config/loja.js`)
 - Domínio próprio (ex.: maniaadesivos.com.br)
+
+## Editor "Crie sua arte" (planejamento)
+
+- [ ] Fases 1 a 8 de `docs/EDITOR.md` (interface estilo Corel, objetos, texto, corte e vetores, imagens, pré-impressão, mockups, IA opcional)
+- [ ] Tela no painel para tamanhos, materiais e tamanho personalizado (banco pronto: `salvar_produto_editor`)
+- [ ] Modelo de preço da arte (material + serviço) e se o site exibe valores

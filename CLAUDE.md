@@ -12,7 +12,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Para fundo claro: `logo-claro.webp`. Original com fundo grafite: `logo.webp`.
 
-### Estado atual (23/12/2026) — versão 0.6.1
+### Estado atual (23/12/2026) — versão 0.6.2
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
@@ -27,6 +27,8 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Tema 0.5.2:** claro (padrão) ou escuro, por variáveis CSS (`estilos/tokens.css`, `componentes/tema.js`). Cor nova sempre por variável.
 - **Atendimento 0.6.0:** escolha site ou WhatsApp antes de pedir, orçamento com medidas por serviço, depoimento com foto, janela de horários, convite do Google ligado no painel (`configuracoes`) e faixa 3D da Quartzo.
 - **Orçamento editável 0.6.1:** serviços, categorias, partes, tamanhos prontos e quantidade (mín./máx.) do formulário editados no painel (admin → Formulário de orçamento), com ícones próprios.
+- **0.6.2:** carrinho com confirmação ao remover e prévia da arte; "Exibir preços no site" no painel (Pedidos); tamanho personalizado no banco (preço a combinar).
+- **Editor estilo Corel (em planejamento):** proposta, viabilidade, bibliotecas e fases em `docs/EDITOR.md`. Não implementar sem combinar a fase com o cliente.
 - **Crédito no rodapé:** "Gostou do site e quer um parecido?" → `loja.credito` (pedido do desenvolvedor; não é crédito de IA).
 - **Site publicado sem banco = modo demonstração** (`src/servicos/demo.js`): contas de teste e dados só no navegador.
 - **Publicação:** push na `main` publica; só com autorização do cliente.
@@ -121,6 +123,7 @@ Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.
 | `docs/DECISIONS.md` | Decisões técnicas e propostas em aberto | criado |
 | `docs/CHANGELOG.md` | Histórico de alterações | criado |
 | `docs/CREDITOS.md` | Licenças de terceiros | criado |
+| `docs/EDITOR.md` | Planejamento do editor "Crie sua arte" (estilo Corel) | em discussão |
 
 ## Comandos
 
