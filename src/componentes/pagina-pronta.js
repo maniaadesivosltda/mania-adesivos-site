@@ -3,3 +3,4 @@
 // para a página nunca aparecer sem o CSS (no modo de desenvolvimento o CSS chega pelo JavaScript).
 document.documentElement.classList.remove('carregando')
 import './tema.js'
+import './lista-suspensa.js'

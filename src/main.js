@@ -37,6 +37,7 @@ import { desenharEquipe, desenharDepoimentos, criarDialogoDepoimento } from './c
 import { iniciarStatusHorario, configurarAvisoHorario, comAvisoHorario } from './componentes/aviso-horario.js'
 import { iniciarAnimacoes } from './componentes/animacoes.js'
 import './componentes/tema.js'
+import './componentes/lista-suspensa.js'
 import { areas as areasLocais } from './dados/equipe.js'
 
 function obterArmazenamento() {
