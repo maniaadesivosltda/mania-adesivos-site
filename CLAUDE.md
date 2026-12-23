@@ -10,7 +10,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Cliente:** Mania Adesivos, gráfica de adesivos. Instagram: https://www.instagram.com/maniaadesivos/
 - **Objetivo:** site de divulgação, venda e captação de clientes, preparado para painel de gestão e app no futuro.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
-- **Logo oficial:** `public/img/marca/logo.webp` (logo restaurada: dragão vermelho, letras brancas inclinadas, fundo grafite).
+- **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Original com fundo grafite: `logo.webp`.
 
 ### Estado atual (23/12/2026) — versão 0.3.0
 
