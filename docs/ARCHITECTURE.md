@@ -7,17 +7,21 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 
 | Caminho | Responsabilidade |
 |---|---|
-| `index.html` | Estrutura da página e conteúdo fixo (SEO: textos, endereço, dados estruturados). |
+| `index.html` | Loja: estrutura da página e conteúdo fixo (SEO: textos, endereço, dados estruturados). |
+| `entrar/`, `conta/`, `criar-arte/`, `privacidade/` | Demais páginas (login e cadastro, Minha conta, editor, termos). Cada uma tem o script em `src/paginas/`. |
 | `src/main.js` | Ponto de entrada: fontes, ícones, carrega o catálogo e liga os componentes. |
 | `src/config/loja.js` | Dados da empresa (WhatsApp, endereço, links) e limites (arquivo de arte). |
 | `src/dados/catalogo.js` | Catálogo local: **fonte única** dos produtos. Gera o `supabase/seed.sql` e serve de reserva sem banco. |
-| `src/servicos/` | Regras e acesso a dados, sem DOM: `supabase` (cliente), `catalogo`, `pedidos` (pedido, orçamento, envio de arquivo), `precos`, `carrinho`, `whatsapp`, `arquivos`. |
-| `src/componentes/` | Interface: um arquivo por parte da tela (vitrine, destaques, seções, cada janela) e `icones.js`. |
+| `src/servicos/` | Regras e acesso a dados, sem DOM: `supabase` (cliente), `catalogo`, `pedidos` (pedido, orçamento, envio de arquivo), `precos`, `carrinho`, `whatsapp`, `arquivos`, `autenticacao` (login, cadastro, senha), `conta` (perfil, pedidos, endereços, favoritos), `artes` (artes salvas), `validacao` (CPF, telefone, e-mail, senha, caminho de volta). |
+| `src/paginas/` | Script de cada página além da loja: `entrar`, `conta`, `criar-arte`, `texto`. |
+| `src/editor/` | Editor "Crie sua arte": `tela` (Fabric.js), `medidas` (tamanho, sangria e margem), `fontes` (fontes da tela e do PDF), `exportar` (SVG e PDF). |
+| `src/componentes/` | Interface: um arquivo por parte da tela (vitrine, destaques, seções, cada janela), `icones.js` e `formulario.js` (campos, máscaras e erros dos formulários de conta). |
 | `src/utils/` | Funções genéricas: formatação, escape de HTML, caminhos de `public/`, mensagens de erro. |
 | `src/estilos/` | CSS. `tokens.css` concentra cores, fontes e medidas; `base.css` tem botões, campos e estados; os demais são por área. |
 | `src/icones/sprite.svg` | Ícones (Lucide e Simple Icons), inseridos uma vez no `<body>` e usados com `<use href="#i-nome">`. |
+| `public/fontes/editor/` | Fontes TTF do editor (entram no PDF), com as licenças ao lado. |
 | `public/img/` | Imagens: `marca/` (logo recortada, ícones, imagem de compartilhamento), `produtos/`, `trabalhos/` (ilustrativas). |
-| `supabase/` | Configuração local (`config.jsonc`), migrações SQL e `seed.sql` (gerado). |
+| `supabase/` | Configuração local (`config.jsonc`), migrações SQL, `seed.sql` (gerado), `templates/` (e-mails em português) e `functions/login-cpf` (Edge Function). |
 | `scripts/gerar-seed.js` | Gera o `seed.sql` a partir do catálogo local. |
 | `testes/` | Testes das regras com `node:test`. |
 
@@ -26,13 +30,19 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 - **Tabelas:** `categorias`, `produtos`, `produto_opcoes`, `servicos`, `portfolio`, `destaques` (leitura pública dos ativos) e `pedidos`, `pedido_itens`, `orcamentos` (sem acesso direto do público).
 - **Escrita só por funções:** `criar_pedido` e `criar_orcamento` (SECURITY DEFINER) validam os dados e **recalculam o preço no banco**; o valor enviado pelo navegador é ignorado. Erros de validação têm mensagens próprias; os demais viram texto genérico no site (`utils/erros.js`).
 - **Arquivos:** bucket privado `artes` (25 MB; PDF, SVG, PNG, JPG, WEBP). O público só pode **enviar** para `entrada/<uuid>/<nome>`; não pode listar nem baixar.
-- **Portas locais:** 5532x (API 55321, banco 55322, Studio 55323), para não colidir com outros projetos na máquina.
+- **Contas:** Supabase Auth (e-mail e senha com confirmação por e-mail; Google quando configurado). A tabela `perfis` (nome, CPF, WhatsApp, papel) é criada por trigger no cadastro. O cliente não muda papel, e-mail nem CPF já definido (trigger `proteger_perfil`).
+- **Dados do cliente:** `enderecos`, `favoritos` e `artes`, cada um só visível e editável pelo dono (RLS). Pedidos e orçamentos ganham `cliente_id` automaticamente quando há login, e o cliente lê só os seus.
+- **Login por CPF:** Edge Function `login-cpf` acha o e-mail pelo CPF e entra com a senha. Erro sempre genérico ("CPF ou senha incorretos") e bloqueio de 15 min após 5 erros (`tentativas_login_cpf`, sem acesso público).
+- **Taxa da arte:** a tabela `opcoes_arte` define a taxa de cada opção (R$ 5 para "Criei no editor do site", demonstrativo). `criar_pedido` soma a taxa por item.
+- **Portas locais:** 5532x (API 55321, banco 55322, Studio 55323, e-mails de teste no Mailpit 55324), para não colidir com outros projetos na máquina.
 - **Sem variáveis de ambiente** (`VITE_SUPABASE_*`), o site usa o catálogo local e o pedido segue só pelo WhatsApp.
 
 ## Fluxos
 
 - **Compra:** produto → personalização → carrinho (`localStorage`) → checkout → envio dos arquivos e registro do pedido (com banco) → tela de sucesso com o número e o botão do WhatsApp. Não há pagamento on-line.
 - **Orçamento:** formulário → envio da referência e registro (com banco) → prévia da mensagem → WhatsApp.
+- **Conta:** `entrar/` (e-mail ou CPF, Google, cadastro, esqueci a senha, completar cadastro) → volta para a página de origem (`?voltar=`, só caminhos do próprio site). `conta/` tem visão geral, pedidos, orçamentos, minhas artes, favoritos, endereços e meus dados. No checkout, nome, WhatsApp e endereço principal vêm preenchidos.
+- **Crie sua arte:** produto e tamanho (só tamanhos com medida, ex.: "20 × 30 cm") → área com sangria de 2 mm e margem de segurança → texto, formas e imagens (SVG continua vetorial) → salvar na conta (ou rascunho no navegador sem login) → PDF vetorial no tamanho final + sangria, com as fontes embutidas → carrinho com a opção "Criei no editor do site", já com o arquivo enviado.
 - **Arquivos de arte:** validados no navegador (tipo e tamanho). Ficam em memória até o checkout; se a página for recarregada, só o nome continua no carrinho e o cliente anexa o arquivo no WhatsApp.
 
 ## Regras importantes
@@ -48,3 +58,7 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 - A URL do site está escrita em `index.html`, `public/robots.txt` e `public/sitemap.xml`. Mudar se o endereço mudar (ex.: domínio próprio).
 - O banco local só existe neste PC. Ainda não há painel para a equipe ver pedidos: por enquanto, pelo Supabase Studio (http://127.0.0.1:55323).
 - O `supabase-js` deixa o JavaScript do site com ~70 KB (gzip). Pode ser carregado sob demanda depois, se necessário.
+- O editor pesa ~250 KB (gzip, Fabric.js + jsPDF) e só carrega na página `criar-arte/`; o aviso de "chunk" grande no build vem daí.
+- `npm audit` aponta 3 alertas altos em `jsdom`/`parse5`, dependências do Fabric.js usadas só no Node. Não vão para o navegador.
+- `npm run db:seed` recria o banco **inclusive as contas** de teste.
+- Os e-mails de `supabase/templates/` valem só no local; na nuvem, copiar no painel do Supabase.

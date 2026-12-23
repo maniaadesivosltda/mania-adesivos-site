@@ -12,7 +12,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo.webp` (logo restaurada: dragão vermelho, letras brancas inclinadas, fundo grafite).
 
-### Estado atual (23/12/2026) — versão 0.2.0
+### Estado atual (23/12/2026) — versão 0.3.0
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
@@ -20,7 +20,9 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Commits:** autor local configurado como "Mania Adesivos" com o e-mail noreply do GitHub da conta.
 - **Conteúdo demonstrativo:** preços, produtos e imagens de portfólio vêm do mock. WhatsApp a confirmar.
 - **Banco:** Supabase **local** (Docker, portas 5532x) com catálogo, pedidos, orçamentos e bucket de artes. O site publicado ainda roda sem banco (catálogo local). Artes em **PDF vetorial**; em produção, arquivos no Google Drive da Mania (planejado). Ver `docs/DECISIONS.md`.
-- **Visual 0.2.0:** fontes Saira/Inter, ícones Lucide/Simple Icons (licenças em `docs/CREDITOS.md`). O novo visual ainda **não foi publicado**.
+- **Visual 0.2.0:** fontes Saira/Inter, ícones Lucide/Simple Icons (licenças em `docs/CREDITOS.md`).
+- **Conta e editor 0.3.0 (só local):** login por e-mail ou CPF (Edge Function `login-cpf`), Google aguardando cliente OAuth da Mania; página Minha conta; editor "Crie sua arte" (Fabric.js → PDF vetorial) com taxa da plataforma demonstrativa. Referência de login: projeto Quartzo (`../Quartzo-grafica`).
+- **Publicação:** as versões 0.2.0 e 0.3.0 **ainda não foram publicadas** (push na `main` só com autorização).
 
 Funcionalidades planejadas e pendências: `docs/ROADMAP.md`.
 

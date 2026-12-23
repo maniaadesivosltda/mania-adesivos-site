@@ -31,13 +31,22 @@ Formato: data · decisão · motivo. Propostas ainda não aprovadas ficam em "Em
 - **23/12/2026 · Textos de produto próprios.**
   Textos de concorrentes servem só de referência; os do site são reescritos.
 
+- **23/12/2026 · Login por e-mail, CPF e Google; área do cliente completa.**
+  Escolha do cliente, no modelo do projeto Quartzo. Supabase Auth com confirmação por e-mail; CPF via Edge Function (o e-mail nunca é revelado). Cupons e carteira do Quartzo ficaram de fora (ver ROADMAP).
+- **23/12/2026 · Editor "Crie sua arte": Fabric.js + jsPDF + svg2pdf.js (MIT).**
+  O cliente monta a arte e paga só material + taxa da plataforma (R$ 5, demonstrativo). O PDF sai vetorial com as fontes **embutidas** (texto continua texto). Só fontes livres (OFL/Apache) que podem ir dentro do PDF.
+- **23/12/2026 · Google só depois do cliente OAuth da conta Google da Mania.**
+  O botão já existe; enquanto o provedor estiver desligado, avisa "ainda não disponível". As chaves vão em `supabase/.env` (fora do git), nunca no código.
+
 ## Em aberto (aguardando aprovação)
+
+- **Texto do PDF do editor: manter como texto ou converter em curvas.**
+  Hoje vai como texto com a fonte embutida (menor e editável). Se a produção preferir curvas, dá para converter na exportação.
+- **Valor da taxa da plataforma.** R$ 5 por item é demonstrativo; definir com a Mania (`opcoes_arte` no banco e `src/dados/catalogo.js`).
 
 - **Supabase na nuvem para o site publicado.**
   Criar o projeto (plano gratuito), aplicar as migrações e configurar `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` como secrets do GitHub Actions. Exige conta e decisão do cliente.
-- **Editor "crie sua arte": Fabric.js (licença MIT).**
-  Biblioteca de desenho no navegador (texto, imagens, formas, camadas). Gera SVG, e o SVG vira PDF vetorial no próprio navegador com **jsPDF + svg2pdf.js** (ambos MIT).
-  Pontos a validar: fontes precisam ser registradas no jsPDF para entrar no PDF; confirmar com a gráfica se o texto deve ir convertido em curvas. Alternativas avaliadas:
+- **Alternativas avaliadas para o editor** (decidido: Fabric.js, ver acima):
   - SVG-Edit (MIT): editor vetorial pronto, mas com interface antiga e difícil para cliente leigo.
   - Penpot (MPL-2.0): exige servidor próprio, incompatível com GitHub Pages.
   - Projetos "estilo Canva" de terceiros: alguns têm licenças com restrições (ex.: proibição de revenda); usar só como referência.

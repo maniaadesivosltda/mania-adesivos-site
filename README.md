@@ -1,6 +1,6 @@
 # Mania Adesivos — site
 
-Site da **Mania Adesivos**, gráfica de comunicação visual em Contagem – MG: catálogo, personalização de produtos, carrinho, pedidos e orçamentos pelo WhatsApp.
+Site da **Mania Adesivos**, gráfica de comunicação visual em Contagem – MG: catálogo, personalização de produtos, carrinho, pedidos e orçamentos pelo WhatsApp, conta do cliente e editor "Crie sua arte".
 
 Publicado no GitHub Pages: https://maniaadesivosltda.github.io/mania-adesivos-site/
 
@@ -28,6 +28,11 @@ npm run db:stop    # desliga
 
 Copie `.env.example` para `.env.local` e preencha com a URL e a chave `publishable` mostradas pelo `db:start`. Sem esse arquivo, o site usa o catálogo local e não registra pedidos.
 Pedidos, orçamentos e arquivos podem ser vistos no Supabase Studio: http://127.0.0.1:55323
+E-mails de teste (confirmação de cadastro, nova senha) chegam no Mailpit: http://127.0.0.1:55324
+O login por CPF usa a Edge Function `supabase/functions/login-cpf`, servida pelo próprio `db:start`.
+Atenção: `db:seed` apaga também as contas de teste.
+
+Login com Google (opcional): criar um cliente OAuth na conta Google da Mania, colocar `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` em `supabase/.env` (fora do git) e ligar `auth.external.google.enabled` em `supabase/config.jsonc`.
 
 ## Publicação
 

@@ -35,15 +35,27 @@ Legenda: [ ] pendente · [~] em andamento · [x] concluído e validado
 ## Etapa 3 — Banco de dados e arquivos
 - [x] Supabase local: produtos, pedidos e orçamentos
 - [ ] Supabase na nuvem para o site publicado
-- [ ] Cadastro e login de clientes
+- [x] Cadastro e login de clientes por e-mail e CPF (local)
+- [ ] Login com Google (precisa do cliente OAuth da conta Google da Mania)
 - [ ] Painel para a equipe ver pedidos e orçamentos (hoje pelo Supabase Studio local)
 - [x] Envio do arquivo de arte no desenvolvimento (bucket local do Supabase)
 - [ ] Envio do arquivo em produção: Google Drive da Mania via Supabase Edge Function
 - [ ] Pagamento on-line (escolher gateway: Pix/cartão)
 
-## Etapa 4 — "Crie sua arte"
-- [ ] Editor no navegador (Fabric.js) com exportação em PDF vetorial
-- [ ] Preço menor para quem envia a arte pronta (regra a definir)
+## Etapa 3.1 — Conta do cliente (versão 0.3.0, validada localmente)
+- [x] Página Entrar: e-mail ou CPF, cadastro, confirmação por e-mail, esqueci a senha
+- [x] Minha conta: pedidos, orçamentos, minhas artes, favoritos, endereços e meus dados
+- [x] Checkout preenchido com os dados da conta; favoritos na vitrine
+- [x] E-mails de confirmação e senha em português (local)
+- [ ] Cupons e carteira de créditos (existem no Quartzo; não implementados)
+- [ ] Revisão dos Termos e da Privacidade pela Mania (`privacidade/`)
+
+## Etapa 4 — "Crie sua arte" (versão 0.3.0, validada localmente)
+- [x] Editor no navegador (Fabric.js): texto, formas, imagens, cores, fontes, desfazer
+- [x] PDF vetorial no tamanho final com sangria e fontes embutidas
+- [x] Salvar na conta, reabrir e adicionar ao carrinho com a taxa da plataforma
+- [ ] Definir a taxa real e se o texto vai em curvas
+- [ ] Modelos prontos por produto (opcional)
 
 ## Expansões futuras (não iniciadas)
 Painel administrativo · gestão de clientes e orçamentos · funcionários e permissões por função · ordens de serviço · aprovação de artes pelo cliente · etapas de produção · estoque e financeiro · agendamento de instalações · área do cliente · app.
@@ -51,5 +63,6 @@ Painel administrativo · gestão de clientes e orçamentos · funcionários e pe
 ## Informações a confirmar com o cliente
 - Itens da Etapa 2
 - Texto do PDF: manter como texto ou converter em curvas
+- Valor da taxa da plataforma do editor (hoje R$ 5, demonstrativo)
 - Tamanho máximo de arquivo (hoje 25 MB, em `src/config/loja.js`)
 - Domínio próprio (ex.: maniaadesivos.com.br)

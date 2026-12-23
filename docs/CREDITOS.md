@@ -7,6 +7,18 @@
 
 As fontes vêm do npm e são incluídas no build. A licença OFL permite o uso em sites e o empacotamento junto ao software.
 
+## Fontes do editor (`public/fontes/editor/`)
+
+Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão embutidas no PDF gerado pelo editor, o que as licenças permitem.
+
+- **Poppins** (Indian Type Foundry), **Anton** (Vernon Adams), **Bebas Neue** (Dharma Type), **Pacifico** (Vernon Adams), **Lobster** (Pablo Impallari): SIL Open Font License 1.1.
+- **Permanent Marker** (Font Diner): Apache License 2.0.
+
+## Bibliotecas do editor (npm)
+
+- **Fabric.js** (MIT): desenho no navegador.
+- **jsPDF** (MIT) e **svg2pdf.js** (MIT): geração do PDF vetorial.
+
 ## Ícones (`src/icones/sprite.svg`)
 
 - **Lucide** (https://lucide.dev): ícones de interface (busca, carrinho, relógio, etc.). Licença ISC:

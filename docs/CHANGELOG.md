@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## 0.3.0 — 23/12/2026
+
+- Conta do cliente: cadastro com confirmação por e-mail, login por e-mail ou CPF, esqueci a senha e botão do Google (aguardando configuração).
+- Minha conta: pedidos, orçamentos, minhas artes, favoritos, endereços e meus dados (troca de senha inclusa).
+- Editor "Crie sua arte": monta a arte no tamanho do produto e gera PDF vetorial; quem cria no editor paga só material e taxa da plataforma.
+- Loja: link da conta no cabeçalho, favoritos nos produtos, chamada do editor e checkout preenchido para quem está logado.
+- Banco: perfis, endereços, favoritos, artes, opções de arte com taxa e vínculo de pedidos ao cliente, tudo com RLS.
+- Página de termos e privacidade (texto base, a revisar).
+
 ## 0.2.0 — 23/12/2026
 
 - Novo visual: cabeçalho grafite da cor do fundo da logo, logo recortada sem distorção, fontes Saira e Inter, ícones Lucide e logos do WhatsApp, Instagram e Google.
