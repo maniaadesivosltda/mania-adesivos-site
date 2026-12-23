@@ -89,8 +89,12 @@ Painel administrativo · gestão de clientes e orçamentos · funcionários e pe
 - Tamanho máximo de arquivo (hoje 25 MB, em `src/config/loja.js`)
 - Domínio próprio (ex.: maniaadesivos.com.br)
 
-## Editor "Crie sua arte" (planejamento)
+## Editor "Crie sua arte" (0.7.0, validado localmente)
 
-- [ ] Fases 1 a 8 de `docs/EDITOR.md` (interface estilo Corel, objetos, texto, corte e vetores, imagens, pré-impressão, mockups, IA opcional)
-- [ ] Tela no painel para tamanhos, materiais e tamanho personalizado (banco pronto: `salvar_produto_editor`)
+- [x] Fases 1 a 7 de `docs/EDITOR.md` (interface estilo Corel, objetos, texto, corte e vetores, imagens, pré-impressão, mockups)
+- [x] Tela no painel para tamanhos, materiais e tamanho personalizado
+- [x] Exportar só com login; cliente recebe prévia com marca-d'água
+- [ ] Itens ainda não feitos em `docs/EDITOR.md` (seção 5): cor especial de corte no PDF, marcas de corte, CMYK, conta-gotas/borracha, modelos cadastrados no painel, IA (opcional)
+- [ ] Proteção da exportação no servidor (hoje a regra roda no navegador)
+- [ ] Testar o editor com a equipe e o cliente antes de publicar
 - [ ] Modelo de preço da arte (material + serviço) e se o site exibe valores

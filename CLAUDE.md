@@ -12,7 +12,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Referências:** mock HTML aprovado (`mania-adesivos-mock-v2.html`, fora do repositório) e o site zapgrafica.com.br.
 - **Logo oficial:** `public/img/marca/logo-transparente.webp` (dragão vermelho, letras brancas inclinadas, fundo transparente; só para fundos escuros). Para fundo claro: `logo-claro.webp`. Original com fundo grafite: `logo.webp`.
 
-### Estado atual (23/12/2026) — versão 0.6.2
+### Estado atual (23/12/2026) — versão 0.7.0
 
 - **Site no ar** em https://maniaadesivosltda.github.io/mania-adesivos-site/, feito a partir do mock: catálogo, personalização, carrinho, checkout e orçamento pelo WhatsApp, portfólio, contato e SEO. Detalhes em `docs/ROADMAP.md`.
 - **Stack:** Vite + HTML/CSS/JS sem framework. Organização em `docs/ARCHITECTURE.md`.
@@ -28,7 +28,7 @@ Detalhes ficam em `docs/` (ver "Documentação"); aqui fica só o essencial.
 - **Atendimento 0.6.0:** escolha site ou WhatsApp antes de pedir, orçamento com medidas por serviço, depoimento com foto, janela de horários, convite do Google ligado no painel (`configuracoes`) e faixa 3D da Quartzo.
 - **Orçamento editável 0.6.1:** serviços, categorias, partes, tamanhos prontos e quantidade (mín./máx.) do formulário editados no painel (admin → Formulário de orçamento), com ícones próprios.
 - **0.6.2:** carrinho com confirmação ao remover e prévia da arte; "Exibir preços no site" no painel (Pedidos); tamanho personalizado no banco (preço a combinar).
-- **Editor estilo Corel (em planejamento):** proposta, viabilidade, bibliotecas e fases em `docs/EDITOR.md`. Não implementar sem combinar a fase com o cliente.
+- **Editor estilo Corel 0.7.0 (só local):** fases 1 a 7 prontas (layout Corel, camadas, texto em curva, contorno de corte, caneta e nós, ajustes de imagem, conferência para impressão, modelos e simulação) e tela "Produtos do editor" no painel. Exportar exige login; cliente recebe prévia com marca-d'água, equipe os arquivos limpos. Pendências e módulos em `docs/EDITOR.md`. Backup do editor antigo: branch `backup/antes-editor-corel`.
 - **Crédito no rodapé:** "Gostou do site e quer um parecido?" → `loja.credito` (pedido do desenvolvedor; não é crédito de IA).
 - **Site publicado sem banco = modo demonstração** (`src/servicos/demo.js`): contas de teste e dados só no navegador.
 - **Publicação:** push na `main` publica; só com autorização do cliente.

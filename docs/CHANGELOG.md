@@ -1,5 +1,20 @@
 # Histórico de alterações
 
+## 0.7.0 — 23/12/2026
+
+- Editor "Crie sua arte" refeito no estilo Corel/Photoshop (detalhes em `docs/EDITOR.md`): topo com zoom, tela cheia e modo Simples/Avançado; barra de propriedades conforme a seleção; caixa de ferramentas; painéis recolhíveis; réguas em cm; barra de status.
+- Camadas (ocultar, bloquear, renomear, arrastar), multi-seleção, alinhar, distribuir, agrupar, espelhar, medidas em cm, grade e encaixe, 11 formas, degradê, contorno tracejado, transparência e sombra.
+- Texto: 23 fontes por categoria (carregadas sob demanda e embutidas no PDF), espaçamento, entrelinha, texto em curva e converter em curvas.
+- Contorno de corte automático (adesivo recortado), caneta Bézier, edição de nós e operações entre formas (unir, interseção, subtrair, excluir).
+- Imagens: brilho, contraste, saturação, nitidez, desfoque, P&B, sépia, inverter, recorte, remover fundo liso, vetorizar e colocar imagem dentro de forma.
+- Importa PDF/AI (como imagem) e PSD (camadas); arrastar imagem de outra aba do navegador e colar com Ctrl+V.
+- Conferência para impressão (resolução, margem, texto pequeno, contorno fino), com pergunta antes de pedir.
+- Modelos prontos, 40 ícones vetoriais e simulação da arte na foto do produto.
+- Exportar só com login: o cliente recebe prévia com marca-d'água; a equipe exporta PDF, SVG, PNG e o SVG do corte limpos.
+- Tamanho personalizado e produto "Outro" (vira orçamento); aviso para usar em tela cheia; logo da Mania como marca-d'água no fundo cinza.
+- Painel (admin) → "Produtos do editor": tamanhos, materiais e tamanho personalizado de cada produto.
+- Página do editor não trava se o banco não responder (usa o catálogo local depois de 8 s).
+
 ## 0.6.1 — 23/12/2026
 
 - "Conheça a gráfica" virou "Faça seu orçamento aqui" (abre a escolha site ou WhatsApp).

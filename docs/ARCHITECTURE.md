@@ -14,7 +14,7 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 | `src/dados/catalogo.js` | Catálogo local: **fonte única** dos produtos. Gera o `supabase/seed.sql` e serve de reserva sem banco. |
 | `src/servicos/` | Regras e acesso a dados, sem DOM: `supabase` (cliente), `catalogo`, `pedidos` (pedido, orçamento, envio de arquivo), `precos`, `carrinho`, `whatsapp`, `arquivos`, `autenticacao` (login, cadastro, senha), `conta` (perfil, pedidos, endereços, favoritos), `artes` (artes salvas), `admin` (painel da equipe), `demo` (modo demonstração), `validacao` (CPF, telefone, e-mail, senha, caminho de volta). |
 | `src/paginas/` | Script de cada página além da loja: `entrar`, `conta`, `admin`, `criar-arte`, `texto`. |
-| `src/editor/` | Editor "Crie sua arte": `tela` (Fabric.js), `medidas` (tamanho, sangria e margem), `fontes` (fontes da tela e do PDF), `exportar` (SVG e PDF). |
+| `src/editor/` | Editor "Crie sua arte": um módulo por ferramenta ou painel (lista em `docs/EDITOR.md`). Núcleo em `tela.js` (Fabric.js); regras puras e testadas em `contorno-corte.js`, `conferencia.js` e `imagem.js`. |
 | `src/componentes/` | Interface: um arquivo por parte da tela (vitrine, destaques, seções, cada janela), `icones.js`, `formulario.js` (campos, máscaras e erros dos formulários de conta) e `janela-termos.js` (termos em janela, lidos da página `privacidade/`). |
 | `src/utils/` | Funções genéricas: formatação, escape de HTML, caminhos de `public/`, mensagens de erro. |
 | `src/estilos/` | CSS. `tokens.css` concentra cores, fontes e medidas; `base.css` tem botões, campos e estados; os demais são por área. |
@@ -60,7 +60,7 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 - **Reduzir movimento:** com a opção ligada no sistema (no Windows, "Efeitos de animação" desligado faz o Chrome pedir isso), nada desliza: as mesmas animações viram só transparência e os banners continuam trocando.
 - **Painel da equipe:** `admin/`, com visual de sistema próprio (`estilos/admin.css`: menu lateral escuro, busca, indicadores, fluxo de produção, tabelas que viram cartões no celular e janela de detalhes). Seções: visão geral, Minha fila (quem tem ficha), pedidos e orçamentos (com responsável), encaminhamento, equipe (perfis com números), depoimentos (só admin) e clientes. Abre só para a equipe; quem é cliente vê "Acesso restrito". Minha conta mostra o link "Painel da equipe" para esses papéis.
 - **Conta:** `entrar/` (e-mail ou CPF, Google, cadastro, esqueci a senha, completar cadastro) → volta para a página de origem (`?voltar=`, só caminhos do próprio site). `conta/` tem faixa de perfil e abas (início com atalhos e acompanhamento do pedido, pedidos com linha do tempo, orçamentos, minhas artes, favoritos, endereços e meus dados). No checkout, nome, WhatsApp e endereço principal vêm preenchidos.
-- **Crie sua arte:** produto e tamanho (só tamanhos com medida, ex.: "20 × 30 cm") → área com sangria de 2 mm e margem de segurança → texto, formas e imagens (SVG continua vetorial) → salvar na conta (ou rascunho no navegador sem login) → PDF vetorial no tamanho final + sangria, com as fontes embutidas → carrinho com a opção "Criei no editor do site", já com o arquivo enviado.
+- **Crie sua arte:** produto, material e tamanho (prontos com medida, personalizado ou "Outro") → área com sangria de 2 mm e margem de segurança → edição (ferramentas, painéis, modelos) → conferência para impressão → salvar na conta (ou rascunho no navegador) → PDF vetorial no tamanho final + sangria, com as fontes embutidas → carrinho (ou orçamento, no "Outro") com o arquivo enviado. Exportar: cliente só prévia com marca-d'água; equipe, arquivos limpos.
 - **Arquivos de arte:** validados no navegador (tipo e tamanho). Ficam em memória até o checkout; se a página for recarregada, só o nome continua no carrinho e o cliente anexa o arquivo no WhatsApp.
 
 ## Regras importantes
@@ -79,7 +79,7 @@ Banco de dados: Supabase. No desenvolvimento roda **local** (Docker); o site pub
 - Fichas da equipe (nome, cargo, foto, apresentação) só mudam pelo `src/dados/equipe.js` + seed, ou pelo Studio. Não há tela para cadastrar funcionário.
 - O crédito do rodapé aponta para `loja.credito.url` (hoje o perfil do GitHub); trocar pela página própria quando existir.
 - O `supabase-js` deixa o JavaScript do site com ~70 KB (gzip). Pode ser carregado sob demanda depois, se necessário.
-- O editor pesa ~250 KB (gzip, Fabric.js + jsPDF) e só carrega na página `criar-arte/`; o aviso de "chunk" grande no build vem daí.
+- O editor pesa ~290 KB (gzip) e só carrega na página `criar-arte/`; pdf.js, ag-psd, paper.js, opentype.js e imagetracerjs carregam só quando usados. O aviso de "chunk" grande no build vem daí.
 - `npm audit` aponta 3 alertas altos em `jsdom`/`parse5`, dependências do Fabric.js usadas só no Node. Não vão para o navegador.
 - `npm run db:seed` recria o banco **inclusive as contas** de teste.
 - Os e-mails de `supabase/templates/` valem só no local; na nuvem, copiar no painel do Supabase.
