@@ -136,6 +136,30 @@
 .admin-ficha-acoes { display: flex; gap: var(--espaco-2); }
 .admin-ficha-acoes .btn { flex: 1; min-height: 40px; font-size: 14px; }
 
+/* Acesso ao painel (só o administrador vê) */
+.acesso-ficha { display: grid; gap: var(--espaco-2); padding: var(--espaco-4); border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); background: var(--admin-fundo); }
+.acesso-ficha header { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.acesso-ficha header .icone { color: var(--cor-sucesso); }
+.acesso-ficha header .etiqueta { margin-left: auto; background: var(--cor-vermelho-suave); color: var(--cor-vermelho-texto); }
+.acesso-sem { border-style: dashed; }
+.acesso-sem header .icone { color: var(--cor-texto-suave); }
+.acesso-ficha p { font-size: 13px; color: var(--cor-texto-suave); }
+.acesso-ficha .acesso-email { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--cor-texto); word-break: break-all; }
+.acesso-ficha > small { font-size: 12px; color: var(--cor-texto-suave); }
+.acesso-ficha .acesso-pendente { color: var(--cor-aviso); font-weight: 600; }
+.acesso-ficha > .btn { justify-self: start; min-height: 38px; font-size: 14px; }
+.acesso-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); }
+.acesso-acoes .btn { min-height: 36px; font-size: 13px; }
+.acesso-acoes .btn-texto { color: var(--cor-erro); font-size: 13px; }
+.acesso-historico { display: grid; gap: 4px; margin-top: 4px; padding-top: var(--espaco-2); border-top: 1px solid var(--cor-linha); }
+.acesso-historico li { display: flex; gap: 6px; font-size: 12px; color: var(--cor-texto-suave); }
+.acesso-historico .icone { flex: none; margin-top: 2px; }
+.form-acesso { display: grid; gap: var(--espaco-3); }
+.form-acesso select { width: 100%; }
+.caixa-aviso { display: flex; gap: 8px; padding: var(--espaco-3); border-left: 3px solid var(--cor-aviso); border-radius: var(--raio-pequeno); background: color-mix(in srgb, var(--cor-aviso) 12%, transparent); color: var(--cor-texto); font-size: 13px; }
+.caixa-aviso .icone { flex: none; margin-top: 2px; color: var(--cor-aviso); }
+.acoes-confirmar { display: flex; justify-content: flex-end; gap: var(--espaco-2); }
+
 /* Encaminhamento por serviço */
 .admin-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-5); margin-top: var(--espaco-4); }
 .admin-areas h3 { margin-bottom: var(--espaco-2); font-size: 15px; }

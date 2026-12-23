@@ -238,7 +238,7 @@
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
       "sign_in_sign_ups": 30,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-      "token_verifications": 30,
+      "token_verifications": 15,
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
       "web3": 30
     },
@@ -265,7 +265,8 @@
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      // Mania: 30 s entre reenvios (o site mostra a contagem no botão "Reenviar").
+      "max_frequency": "30s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
@@ -301,7 +302,7 @@
           "content_path": "./supabase/templates/link-acesso.html"
         },
         "invite": {
-          "subject": "Você foi convidado para a Mania Adesivos",
+          "subject": "Seu acesso à equipe da Mania Adesivos",
           "content_path": "./supabase/templates/convite.html"
         },
         "reauthentication": {
@@ -540,7 +541,9 @@
     }
   },
   // Edge Functions. login-cpf é chamada antes do login, por isso não exige JWT.
+  // equipe-acesso exige o login (e confere se é administrador).
   "functions": {
-    "login-cpf": { "verify_jwt": false }
+    "login-cpf": { "verify_jwt": false },
+    "equipe-acesso": { "verify_jwt": true }
   }
 }

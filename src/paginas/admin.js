@@ -7,6 +7,7 @@ import '@fontsource-variable/saira/wght-italic.css'
 import '../estilos/tokens.css'
 import '../estilos/base.css'
 import '../estilos/dialogos.css'
+import '../estilos/acesso.css' // campos com ícone e força da senha (janela de acesso da equipe)
 import '../estilos/admin.css'
 import '../componentes/pagina-pronta.js'
 
@@ -18,6 +19,8 @@ import { linkWhatsApp } from '../servicos/whatsapp.js'
 import { lerConfiguracoes, definirConfiguracao } from '../servicos/configuracoes.js'
 import { htmlSecaoOrcamento, htmlEditorServico, ligarEditorServico } from './admin-orcamento.js'
 import { htmlSecaoProdutos, htmlEditorProduto, ligarEditorProduto } from './admin-produtos.js'
+import { htmlAcessoFicha, abrirAcesso } from './admin-acessos.js'
+import { acessosEquipe, registroAcessos } from '../servicos/acesso-equipe.js'
 import { carregarCatalogo } from '../servicos/catalogo.js'
 import { naoLidas } from '../servicos/mensagens.js'
 import { abrirChat } from '../componentes/chat.js'
@@ -184,12 +187,16 @@ function fichaFuncionario(f, { acoes = true } = {}) {
       </dl>
       <div class="admin-ficha-servicos"><small>Cuida de</small>
         ${servicos.length ? `<ul>${servicos.map((a) => `<li>${escaparHtml(a.nome)}</li>`).join('')}</ul>` : '<p>Nenhum serviço encaminhado.</p>'}</div>
+      ${acoes && estado.admin ? htmlAcessoFicha(f, estado.acessos.find((a) => a.funcionario_id === f.id), estado.registroAcessos, nomeDaConta) : ''}
       ${acoes ? `<div class="admin-ficha-acoes">
         <button type="button" class="btn btn-claro" data-ver-pessoa="${escaparHtml(f.id)}" data-destino="pedidos">Pedidos</button>
         <button type="button" class="btn btn-claro" data-ver-pessoa="${escaparHtml(f.id)}" data-destino="orcamentos">Orçamentos</button>
       </div>` : ''}
     </article>`
 }
+
+/** Nome de quem fez algo no histórico de acessos (perfil da equipe). */
+const nomeDaConta = (perfilId) => (perfilId === perfil?.id ? 'Você' : estado.clientes.find((c) => c.id === perfilId)?.nome ?? 'Administrador')
 
 function chips(filtros, atual, contar, nome) {
   return `<div class="admin-filtros" role="group" aria-label="Filtrar">${Object.entries(filtros).map(([valor, rotulo]) =>
@@ -202,6 +209,11 @@ async function carregar() {
     todosPedidos(), todosOrcamentos(), todosClientes(), carregarEquipe(), todosDepoimentos(), lerConfiguracoes(),
     naoLidas({ daEquipe: false }).catch(() => ({})),
   ])
+  // Acessos da equipe: só o administrador consulta (o banco recusa os outros).
+  const [acessos, registros] = estado.admin
+    ? await Promise.all([acessosEquipe().catch(() => []), registroAcessos().catch(() => [])])
+    : [[], []]
+  Object.assign(estado, { acessos, registroAcessos: registros })
   Object.assign(estado, { pedidos, orcamentos, clientes, depoimentos, configuracoes, mensagensNovas, funcionarios: equipe.funcionarios, areas: equipe.areas })
   const meus = (lista) => lista.filter((x) => x.responsavel === estado.eu && x.status === 'novo').length
   const contadores = {
@@ -648,9 +660,15 @@ function ligarEventos() {
   // A página e a janela de detalhes usam os mesmos botões e seletores.
   for (const area of [conteudo, dialogo]) {
     area.addEventListener('click', (e) => {
-      const alvo = e.target.closest('[data-abrir-pedido], [data-abrir-orcamento], [data-filtro-pedido], [data-filtro-orcamento], [data-filtro-depoimento], [data-ver-pessoa], [data-moderar], [data-editar-servico], [data-editar-produto], [data-fechar]')
+      const alvo = e.target.closest('[data-abrir-pedido], [data-abrir-orcamento], [data-filtro-pedido], [data-filtro-orcamento], [data-filtro-depoimento], [data-ver-pessoa], [data-moderar], [data-editar-servico], [data-editar-produto], [data-acesso], [data-fechar]')
       if (!alvo) return
-      if (alvo.dataset.editarServico !== undefined) editarServico(alvo.dataset.editarServico)
+      if (alvo.dataset.acesso) {
+        abrirAcesso(dialogo, {
+          acao: alvo.dataset.acesso, funcionario: funcionario(alvo.dataset.funcionario),
+          acesso: estado.acessos.find((a) => a.funcionario_id === alvo.dataset.funcionario),
+          aoConcluir: async (mensagem) => { await carregar(); desenhar(); mostrarAviso(mensagem) },
+        })
+      } else if (alvo.dataset.editarServico !== undefined) editarServico(alvo.dataset.editarServico)
       else if (alvo.dataset.editarProduto) editarProduto(alvo.dataset.editarProduto)
       else if (alvo.dataset.abrirPedido) abrirRegistro('pedido', alvo.dataset.abrirPedido)
       else if (alvo.dataset.abrirOrcamento) abrirRegistro('orcamento', alvo.dataset.abrirOrcamento)

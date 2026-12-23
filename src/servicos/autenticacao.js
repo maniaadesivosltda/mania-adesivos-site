@@ -5,6 +5,7 @@ import { modoDemo } from './demo.js'
 
 export { manterConectado, sessaoMantida } from './supabase.js'
 import { apenasDigitos } from './validacao.js'
+import { PAPEIS_EQUIPE } from './admin.js'
 
 /** Login funciona com banco ou no modo demonstração (contas guardadas no navegador). */
 export const loginDisponivel = bancoConfigurado || modoDemo
@@ -25,12 +26,18 @@ const MENSAGENS = {
   over_email_send_rate_limit: 'Muitos e-mails enviados. Aguarde alguns minutos.',
   over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos.',
   same_password: 'A nova senha precisa ser diferente da anterior.',
+  otp_expired: 'Código errado ou vencido. Confira o e-mail ou peça outro.',
   validation_failed: 'Login com Google ainda não está disponível. Use e-mail ou CPF.',
   provider_disabled: 'Login com Google ainda não está disponível. Use e-mail ou CPF.',
 }
 function traduzir(erro) {
   if (/provider is not enabled/i.test(erro?.message ?? '')) return new Error(MENSAGENS.provider_disabled)
-  return new Error(MENSAGENS[erro?.code] ?? 'Não foi possível concluir agora. Tente de novo.')
+  // Intervalo entre e-mails (auth.email.max_frequency): o Supabase diz quantos segundos faltam.
+  const espera = /after (\d+) seconds?/i.exec(erro?.message ?? '')
+  if (espera) return Object.assign(new Error(`Aguarde ${espera[1]} segundos para pedir outro e-mail.`), { codigo: 'aguarde', segundos: Number(espera[1]) })
+  const saida = new Error(MENSAGENS[erro?.code] ?? 'Não foi possível concluir agora. Tente de novo.')
+  saida.codigo = erro?.code // a tela usa para decidir o próximo passo (ex.: e-mail sem confirmar)
+  return saida
 }
 
 export async function entrarComEmail(email, senha) {
@@ -95,6 +102,13 @@ export async function reenviarConfirmacao(email, retorno) {
   if (error) throw traduzir(error)
 }
 
+/** Confirma o cadastro com o código de 6 dígitos do e-mail; deixa a pessoa conectada. */
+export async function confirmarCodigo(email, codigo) {
+  if (modoDemo) return demo.confirmarCodigo(...arguments)
+  const { error } = await cliente().auth.verifyOtp({ email: email.trim().toLowerCase(), token: codigo, type: 'email' })
+  if (error) throw traduzir(error)
+}
+
 export async function pedirNovaSenha(email, retorno) {
   if (modoDemo) return demo.pedirNovaSenha(...arguments)
   const { error } = await cliente().auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: retorno })
@@ -131,6 +145,22 @@ export function aoMudarSessao(callback) {
   return () => data.subscription.unsubscribe()
 }
 
+/**
+ * Convite da equipe: o link do e-mail volta com os tokens no endereço (#access_token=…).
+ * O cliente do site usa o fluxo PKCE e não lê esse formato sozinho, então a sessão é montada aqui.
+ */
+export async function usarSessaoDoConvite(hash) {
+  if (modoDemo || !supabase) return false
+  const dados = new URLSearchParams(String(hash ?? '').replace(/^#/, ''))
+  const access_token = dados.get('access_token')
+  const refresh_token = dados.get('refresh_token')
+  if (!access_token || !refresh_token) return false
+  const { error } = await supabase.auth.setSession({ access_token, refresh_token })
+  if (error) throw traduzir(error)
+  return true
+}
+
 /** Cadastro completo = nome, WhatsApp, CPF e termos aceitos (quem entra pelo Google completa depois). */
-export const cadastroCompleto = (perfil) =>
-  Boolean(perfil && perfil.nome && perfil.telefone && perfil.cpf && perfil.termos_aceitos_em)
+// A equipe (convidada pelo painel) não precisa de CPF e WhatsApp: esses dados são do cadastro de cliente.
+export const cadastroCompleto = (perfil) => Boolean(perfil && (PAPEIS_EQUIPE.includes(perfil.papel)
+  || (perfil.nome && perfil.telefone && perfil.cpf && perfil.termos_aceitos_em)))

@@ -7,7 +7,7 @@
   <title>Confirme seu e-mail | Mania Adesivos</title>
 </head>
 <body style="margin:0;padding:0;background:#f2f2f3;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1d1e21">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0">Falta só um toque para ativar sua conta.</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0">Seu código de confirmação: {{ .Token }}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f3;padding:28px 12px">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.06)">
@@ -18,19 +18,18 @@
         <tr><td style="padding:34px 32px 26px">
           <p style="margin:0 0 8px;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#e3111b">Bem-vindo à Mania</p>
           <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;font-style:italic;font-weight:900;color:#1d1e21">Confirme seu e-mail</h1>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#5f6168;">Que bom ter você por aqui! Para ativar sua conta e acompanhar seus pedidos, confirme que este e-mail é seu.</p>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#5f6168;">Que bom ter você por aqui! Para ativar sua conta, digite este código na tela de cadastro do site:</p>
+          <p style="margin:0 0 24px;text-align:center"><span style="display:inline-block;padding:14px 26px;background:#f2f2f3;border:2px dashed #e3111b;border-radius:12px;font-family:Consolas,monospace;font-size:32px;font-weight:bold;letter-spacing:8px;color:#1d1e21">{{ .Token }}</span></p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">
             <tr><td style="padding:14px 16px;background:#fdecec;border-radius:10px;font-size:14px;line-height:1.5;color:#1d1e21">
-              <span style="color:#e3111b;font-weight:bold">⏱</span>&nbsp; Este link vale por <b>1 hora</b>.
+              <span style="color:#e3111b;font-weight:bold">⏱</span>&nbsp; O código vale por <b>1 hora</b>. Nunca passe este código para ninguém, nem para a equipe da Mania.
             </td></tr>
-          </table>
+          </table><p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#5f6168;text-align:center;font-size:13px">Fechou a página? Também dá para confirmar pelo botão:</p>
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 24px">
             <tr><td align="center" style="border-radius:10px;background:#e3111b">
               <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 34px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">Confirmar meu e-mail</a>
             </td></tr>
           </table>
-          <p style="margin:0 0 6px;font-size:13px;color:#5f6168">Se o botão não funcionar, copie e cole este link no navegador:</p>
-          <p style="margin:0 0 24px;padding:10px 12px;background:#f2f2f3;border-radius:8px;font-family:Consolas,monospace;font-size:12px;line-height:1.5;color:#1d1e21;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#1d1e21;text-decoration:none">{{ .ConfirmationURL }}</a></p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px">
             <tr><td style="padding:12px 14px;border-left:3px solid #9a5b00;background:#fff7e6;border-radius:0 8px 8px 0;font-size:13px;line-height:1.5;color:#5c3b00"><b>Não foi você?</b> Pode ignorar este e-mail: nenhuma conta será criada sem a confirmação. Se achar que alguém está tentando entrar na sua conta, fale com a Mania.</td></tr>
           </table>

@@ -17,8 +17,12 @@ import { campo, barraForcaSenha, prepararFormulario, validar, erroGeral, ocupado
 import { ligarJanelaTermos } from '../componentes/janela-termos.js'
 import {
   loginDisponivel, manterConectado, sessaoMantida, entrarComEmail, entrarComCpf, entrarComGoogle, cadastrar, cpfEmUso,
-  reenviarConfirmacao, pedirNovaSenha, trocarSenha, sair, aoMudarSessao, cadastroCompleto,
+  reenviarConfirmacao, confirmarCodigo, usarSessaoDoConvite, pedirNovaSenha, trocarSenha, sair, aoMudarSessao, cadastroCompleto,
 } from '../servicos/autenticacao.js'
+import {
+  LIMITE_TENTATIVAS, REENVIO_SEGUNDOS, TAMANHO_CODIGO, limparCodigo, codigoCompleto, segundosParaReenviar, tentativasRestantes,
+  lerVerificacao, salvarVerificacao, esquecerVerificacao,
+} from '../servicos/verificacao.js'
 import { meuPerfil, atualizarPerfil } from '../servicos/conta.js'
 import {
   apenasDigitos, cpfValido, emailValido, senhaValida, nomeCompleto, telefoneParaBanco,
@@ -32,6 +36,8 @@ const enderecoDestaPagina = `${location.origin}${BASE}entrar/?voltar=${encodeURI
 const cartao = porId('acesso')
 let aba = parametros.get('modo') === 'cadastro' ? 'cadastro' : 'entrar'
 let telaAtual = ''
+// Convite da equipe (?convite=1): depois de abrir o link do e-mail, a pessoa cria a senha e vai para o painel.
+const convite = parametros.has('convite')
 
 const primeiroNome = (nome = '') => nome.trim().split(/\s+/)[0] || ''
 const irParaVoltar = () => location.replace(voltar)
@@ -129,6 +135,7 @@ function telaEntrar(painel) {
       await ocupado(e.submitter, 'Entrando…', () =>
         porCpf ? entrarComCpf(identificador.value, senha.value) : entrarComEmail(identificador.value, senha.value))
     } catch (erro) {
+      if (erro.codigo === 'email_not_confirmed' && !porCpf) return telaVerificar(identificador.value.trim().toLowerCase(), { acabouDeEnviar: false })
       erroGeral(form, erro.message)
     }
   })
@@ -222,22 +229,102 @@ function telaEsqueci(email = '') {
   })
 }
 
-// ---------- Confirme o e-mail ----------
-function telaVerificar(email) {
+// ---------- Confirme o e-mail (código de 6 dígitos) ----------
+// Reenvio liberado a cada 30 s e no máximo 5 tentativas por código; depois, só com um código novo.
+// O estado fica na aba (sessionStorage), então recarregar a página não zera a contagem.
+let relogioReenvio = null
+function telaVerificar(email, { acabouDeEnviar = true } = {}) {
+  const estado = lerVerificacao(email)
+  if (acabouDeEnviar) Object.assign(estado, { enviadoEm: Date.now(), erros: 0 })
+  salvarVerificacao(email, estado)
+
   desenhar('verificar', `
     <div class="icone-sucesso">${icone('mail')}</div>
     <h1 class="centro">Confirme seu e-mail</h1>
-    <p class="centro texto-suave">Enviamos um link para <b>${escaparHtml(email)}</b>. Abra o e-mail e clique no link para ativar a conta.</p>
-    <button type="button" class="btn btn-claro btn-largo" id="reenviar">Reenviar e-mail</button>
+    <p class="centro texto-suave">Enviamos um código de ${TAMANHO_CODIGO} dígitos para <b>${escaparHtml(email)}</b>. Digite abaixo para ativar a conta.</p>
+    <form novalidate class="form-codigo">
+      <div class="estado-erro" role="alert"></div>
+      <div class="campo campo-codigo" data-campo="codigo">
+        <label class="campo-rotulo" for="campoCodigo">Código de confirmação</label>
+        <input id="campoCodigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="${TAMANHO_CODIGO}"
+          placeholder="${'0'.repeat(TAMANHO_CODIGO)}" aria-describedby="restamCodigo">
+        <span class="erro-campo" data-erro="codigo" role="alert"></span>
+      </div>
+      <p class="texto-pequeno texto-suave centro" id="restamCodigo" aria-live="polite"></p>
+      <button class="btn btn-largo" type="submit">Confirmar e-mail</button>
+    </form>
+    <button type="button" class="btn btn-claro btn-largo" id="reenviar"></button>
+    <p class="texto-pequeno texto-suave centro">Não chegou? Veja também o spam e as promoções.</p>
     <button type="button" class="btn-texto centro bloco" id="voltarTela">Voltar para o login</button>`)
+
+  const form = cartao.querySelector('form')
+  const entrada = form.elements.codigo
+  const confirmar = form.querySelector('[type="submit"]')
+  const reenviar = cartao.querySelector('#reenviar')
+  const restam = cartao.querySelector('#restamCodigo')
+
+  function atualizar() {
+    const sobra = tentativasRestantes(estado.erros)
+    const bloqueado = sobra === 0
+    entrada.disabled = bloqueado
+    confirmar.disabled = bloqueado
+    restam.textContent = bloqueado
+      ? `Você errou ${LIMITE_TENTATIVAS} vezes. Peça um código novo para tentar de novo.`
+      : estado.erros ? `Restam ${sobra} ${sobra === 1 ? 'tentativa' : 'tentativas'} com este código.` : ''
+    restam.classList.toggle('texto-erro', bloqueado)
+    const espera = segundosParaReenviar(estado.enviadoEm)
+    reenviar.disabled = espera > 0
+    reenviar.innerHTML = espera > 0
+      ? `${icone('clock', 'icone icone-p')}Reenviar código em ${espera}s`
+      : `${icone('mail', 'icone icone-p')}Reenviar código`
+  }
+  clearInterval(relogioReenvio)
+  relogioReenvio = setInterval(() => (telaAtual === 'verificar' ? atualizar() : clearInterval(relogioReenvio)), 1000)
+  atualizar()
+  entrada.focus()
+
+  entrada.addEventListener('input', () => {
+    entrada.value = limparCodigo(entrada.value)
+    if (codigoCompleto(entrada.value)) form.requestSubmit() // colou ou digitou os 6: confirma sozinho
+  })
   cartao.querySelector('#voltarTela').addEventListener('click', () => trocarAba('entrar'))
-  cartao.querySelector('#reenviar').addEventListener('click', async (e) => {
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    if (confirmar.disabled) return
+    if (!validar(form, { codigo: (c) => (codigoCompleto(c.value) ? '' : `Digite os ${TAMANHO_CODIGO} números do e-mail.`) })) return
     try {
-      await ocupado(e.currentTarget, 'Enviando…', () => reenviarConfirmacao(email, enderecoDestaPagina))
-      mostrarAviso('E-mail reenviado')
+      await ocupado(confirmar, 'Confirmando…', () => confirmarCodigo(email, limparCodigo(entrada.value)))
+      esquecerVerificacao(email)
+      clearInterval(relogioReenvio)
+      mostrarAviso('E-mail confirmado!')
+      // A sessão nova dispara aoMudarSessao, que leva a pessoa adiante.
     } catch (erro) {
+      if (erro.codigo === 'otp_expired') {
+        estado.erros += 1
+        salvarVerificacao(email, estado)
+        entrada.value = ''
+      }
+      erroGeral(form, erro.message)
+      atualizar()
+      if (!entrada.disabled) entrada.focus()
+    }
+  })
+
+  reenviar.addEventListener('click', async () => {
+    if (segundosParaReenviar(estado.enviadoEm) > 0) return
+    try {
+      await ocupado(reenviar, 'Enviando…', () => reenviarConfirmacao(email, enderecoDestaPagina))
+      Object.assign(estado, { enviadoEm: Date.now(), erros: 0 }) // código novo: tentativas de novo
+      mostrarAviso('Código novo enviado')
+    } catch (erro) {
+      // O banco também segura o reenvio: acerta a contagem com o que ele informar.
+      if (erro.segundos) estado.enviadoEm = Date.now() - (REENVIO_SEGUNDOS - erro.segundos) * 1000
       mostrarAviso(erro.message)
     }
+    salvarVerificacao(email, estado)
+    erroGeral(form, '')
+    atualizar()
   })
 }
 
@@ -253,7 +340,9 @@ function telaMensagem({ titulo, texto, iconeNome = 'check' }) {
 // ---------- Nova senha (link do e-mail) ----------
 function telaNovaSenha() {
   desenhar('nova-senha', `
-    <h1>Crie uma nova senha</h1>
+    ${convite ? `<span class="risco">Equipe Mania Adesivos</span>
+    <h1>Crie sua senha</h1>
+    <p class="texto-suave">Bem-vindo à equipe! Escolha a senha que você vai usar para entrar no painel.</p>` : '<h1>Crie uma nova senha</h1>'}
     <form novalidate>
       <div class="estado-erro" role="alert"></div>
       ${campo({ nome: 'senha', rotulo: 'Nova senha', tipo: 'password', iconeNome: 'lock', auto: 'new-password', max: 72, dica: 'Pelo menos 8 caracteres, com letras e números.' })}
@@ -271,7 +360,8 @@ function telaNovaSenha() {
     if (!ok) return
     try {
       await ocupado(e.submitter, 'Salvando…', () => trocarSenha(form.elements.senha.value))
-      mostrarAviso('Senha alterada')
+      mostrarAviso(convite ? 'Senha criada. Bem-vindo ao painel!' : 'Senha alterada')
+      if (convite) return irParaVoltar() // equipe vai direto para o painel (o cadastro de cliente não se aplica)
       await seguir(await meuPerfil(), true)
     } catch (erro) {
       erroGeral(form, erro.message)
@@ -365,8 +455,15 @@ function iniciar() {
   const erroNoLink = parametros.get('error_description') || new URLSearchParams(location.hash.slice(1)).get('error_description')
   if (erroNoLink) mostrarAviso('O link expirou ou já foi usado. Tente de novo.')
 
+  if (convite && location.hash.includes('access_token')) {
+    usarSessaoDoConvite(location.hash)
+      .then(() => history.replaceState(null, '', location.pathname + location.search)) // tira os tokens do endereço
+      .catch(() => mostrarAviso('O convite expirou ou já foi usado. Peça ao administrador para reenviar.'))
+  }
+
   aoMudarSessao(async (sessao, evento) => {
     if (evento === 'PASSWORD_RECOVERY') return telaNovaSenha()
+    if (sessao && convite) return telaAtual === 'nova-senha' ? undefined : telaNovaSenha()
     // O Supabase repete SIGNED_IN ao voltar para a aba: não apagar o que a pessoa está digitando.
     if (sessao && ['nova-senha', 'completar'].includes(telaAtual)) return
     if (!sessao) {

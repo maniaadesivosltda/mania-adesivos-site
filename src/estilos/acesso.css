@@ -67,6 +67,17 @@
 .voltar-tela { margin-bottom: var(--espaco-4); color: var(--cor-texto-suave); }
 .cartao-acesso .icone-sucesso .icone { width: 30px; height: 30px; }
 
+/* Código de confirmação do e-mail: números grandes e espaçados, contagem no botão de reenviar */
+.campo-codigo .campo-rotulo { justify-content: center; }
+.campo-codigo input { padding: 14px 10px; text-align: center; font-family: Consolas, 'Courier New', monospace; font-size: 30px; font-weight: 700; letter-spacing: .45em; text-indent: .45em; border: 2px dashed var(--cor-linha); border-radius: var(--raio); }
+.campo-codigo input:focus { border-style: solid; border-color: var(--cor-vermelho); }
+.campo-codigo input::placeholder { color: var(--cor-linha); }
+.campo-codigo input:disabled { background: var(--cor-fundo); opacity: .6; }
+.campo-codigo .erro-campo { text-align: center; }
+.form-codigo + .btn { margin-top: var(--espaco-2); }
+.texto-erro { color: var(--cor-erro) !important; font-weight: 600; }
+#reenviar:disabled { opacity: .75; cursor: default; }
+
 @media (max-width: 900px) {
   .acesso { grid-template-columns: 1fr; }
   .acesso-visual { display: none; }

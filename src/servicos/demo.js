@@ -8,7 +8,7 @@ import { produtos } from '../dados/catalogo.js'
 import { funcionarios, areas as areasPadrao, responsavelPorServico, responsavelPorCategoria } from '../dados/equipe.js'
 import { precoUnitario, taxaArte, totalItem, quantidadeValida } from './precos.js'
 import { tamanhoLivreValido } from './tamanho-livre.js'
-import { apenasDigitos } from './validacao.js'
+import { apenasDigitos, emailValido, senhaValida } from './validacao.js'
 import { blobParaDataUrl } from '../utils/imagem.js'
 
 export const modoDemo = !bancoConfigurado && loja.modoDemonstracao
@@ -190,6 +190,7 @@ export async function cpfEmUso(cpf) {
   return ler().perfis.some((p) => p.cpf === apenasDigitos(cpf))
 }
 export async function reenviarConfirmacao() {}
+export async function confirmarCodigo() {} // na demonstração a conta já nasce confirmada
 export async function pedirNovaSenha() {
   throw new Error('Na demonstração não enviamos e-mails. Use as contas de teste.')
 }
@@ -606,4 +607,93 @@ export async function trocarFoto(blob) {
     perfil.foto = foto
     return semSenha(perfil)
   })
+}
+
+// ---------- Acesso da equipe (espelha a Edge Function equipe-acesso) ----------
+// Na demonstração não sai e-mail: o convite liga a conta e o administrador define a senha para testar.
+const PAPEIS_PAINEL = ['atendimento', 'producao', 'admin']
+const registroDe = (dados) => (dados.registroAcessos ??= [])
+function exigirAdminId() {
+  exigirAdmin('Só o administrador pode mexer nos acessos da equipe.')
+  return exigirSessao()
+}
+function fichaComAcesso(dados, funcionarioId) {
+  if (!funcionarios.some((f) => f.id === funcionarioId)) throw new Error('Funcionário não encontrado.')
+  return dados.perfis.find((p) => p.funcionario === funcionarioId) ?? null
+}
+export async function acessosEquipe() {
+  exigirAdminId()
+  const dados = ler()
+  return funcionarios.map((f) => {
+    const p = dados.perfis.find((x) => x.funcionario === f.id)
+    return { funcionario_id: f.id, perfil_id: p?.id ?? null, email: p?.email ?? null, papel: p?.papel ?? null, convite_aceito: Boolean(p?.senha), ultimo_acesso: null }
+  })
+}
+export async function registroAcessos() {
+  exigirAdminId()
+  return [...registroDe(ler())].sort(maisRecentes)
+}
+export async function convidarFuncionario({ funcionario, email, papel }) {
+  const eu = exigirAdminId()
+  const emailLimpo = String(email ?? '').trim().toLowerCase()
+  if (!emailValido(emailLimpo)) throw new Error('Digite um e-mail válido.')
+  if (!PAPEIS_PAINEL.includes(papel)) throw new Error('Escolha a função no painel.')
+  await espera()
+  let situacao = 'convidado'
+  alterar((dados) => {
+    const atual = fichaComAcesso(dados, funcionario)
+    if (atual) throw new Error(`Esta ficha já tem acesso (${atual.email}). Remova antes de trocar.`)
+    let perfil = dados.perfis.find((p) => p.email === emailLimpo)
+    if (perfil?.funcionario) throw new Error('Este e-mail já está ligado a outra ficha.')
+    if (perfil) situacao = 'ligado'
+    else {
+      perfil = { id: novoId(), email: emailLimpo, senha: null, nome: funcionarios.find((f) => f.id === funcionario).nome, telefone: '', cpf: null,
+        ativo: true, termos_aceitos_em: agora(), aceita_novidades: false, criado_em: agora() }
+      dados.perfis.push(perfil)
+    }
+    Object.assign(perfil, { papel, funcionario })
+    registroDe(dados).push({ id: novoId(), feito_por: eu, funcionario_id: funcionario, email: emailLimpo, acao: situacao === 'ligado' ? 'ligado' : 'convite', criado_em: agora() })
+  })
+  return { situacao }
+}
+export async function reenviarConvite({ funcionario }) {
+  const eu = exigirAdminId()
+  await espera()
+  alterar((dados) => {
+    const perfil = fichaComAcesso(dados, funcionario)
+    if (!perfil) throw new Error('Esta ficha ainda não tem acesso. Envie o convite primeiro.')
+    if (perfil.senha) throw new Error('A pessoa já criou a senha: não precisa de convite.')
+    registroDe(dados).push({ id: novoId(), feito_por: eu, funcionario_id: funcionario, email: perfil.email, acao: 'convite', criado_em: agora() })
+  })
+  return { situacao: 'convidado' }
+}
+export async function definirSenhaFuncionario({ funcionario, senha }) {
+  const eu = exigirAdminId()
+  if (!senhaValida(senha)) throw new Error('Use pelo menos 8 caracteres, com letras e números.')
+  await espera()
+  alterar((dados) => {
+    const perfil = fichaComAcesso(dados, funcionario)
+    if (!perfil) throw new Error('Esta ficha ainda não tem acesso. Envie o convite primeiro.')
+    if (perfil.papel === 'admin' && perfil.id !== eu) throw new Error('A senha de outro administrador não pode ser trocada por aqui.')
+    perfil.senha = senha
+    if (perfil.id !== eu) {
+      notificar(dados, perfil.id, { tipo: 'aviso', titulo: 'O administrador definiu uma nova senha para sua conta',
+        texto: 'Se não combinou isso com a Mania, fale com o administrador e troque a senha em Configurações.', link: 'configuracoes' })
+    }
+    registroDe(dados).push({ id: novoId(), feito_por: eu, funcionario_id: funcionario, email: perfil.email, acao: 'senha_definida', criado_em: agora() })
+  })
+  return { situacao: 'senha_definida' }
+}
+export async function removerAcesso({ funcionario }) {
+  const eu = exigirAdminId()
+  await espera()
+  alterar((dados) => {
+    const perfil = fichaComAcesso(dados, funcionario)
+    if (!perfil) throw new Error('Esta ficha não tem acesso para remover.')
+    if (perfil.id === eu) throw new Error('Você não pode remover o próprio acesso.')
+    if (perfil.papel === 'admin') throw new Error('O acesso de outro administrador não pode ser removido por aqui.')
+    Object.assign(perfil, { papel: 'cliente', funcionario: undefined })
+    registroDe(dados).push({ id: novoId(), feito_por: eu, funcionario_id: funcionario, email: perfil.email, acao: 'acesso_removido', criado_em: agora() })
+  })
+  return { situacao: 'removido' }
 }
