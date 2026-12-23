@@ -4,7 +4,8 @@
 import { ActiveSelection, Group } from 'fabric'
 import { escaparHtml } from '../utils/html.js'
 import { icone } from '../componentes/icones.js'
-import { FAMILIAS, temNegrito } from './fontes.js'
+import { CATEGORIAS, familiasDaCategoria, temNegrito, carregarFonte } from './fontes.js'
+import { aplicarCurvatura } from './texto.js'
 
 const PT_EM_MM = 0.352778
 const ehTexto = (o) => typeof o?.text === 'string'
@@ -66,7 +67,7 @@ export function criarBarraPropriedades({ tela, barra, opcoes, aoAcao }) {
       ${texto ? `
       <div class="grupo-prop">
         <label class="campo-prop fonte-prop" title="Fonte"><span class="so-leitor">Fonte</span>
-          <select data-prop="fonte">${FAMILIAS.map((f) => `<option style="font-family:'${f}'">${escaparHtml(f)}</option>`).join('')}</select></label>
+          <select data-prop="fonte">${CATEGORIAS.map((c) => `<optgroup label="${escaparHtml(c)}">${familiasDaCategoria(c).map((f) => `<option>${escaparHtml(f)}</option>`).join('')}</optgroup>`).join('')}</select></label>
         ${campo('pt', 'Tam.', 'pt')}
         <button type="button" class="botao-prop alternar" data-acao="negrito" title="Negrito (Ctrl+B)" aria-pressed="false">${icone('bold', 'icone icone-p')}</button>
         <button type="button" class="botao-prop alternar" data-acao="italico" title="Itálico (Ctrl+I)" aria-pressed="false">${icone('italic', 'icone icone-p')}</button>
@@ -130,11 +131,22 @@ export function criarBarraPropriedades({ tela, barra, opcoes, aoAcao }) {
     }
   }
 
-  barra.addEventListener('change', (e) => {
+  /** Texto em curva: o arco acompanha a nova largura. */
+  function recurvar() {
+    const o = tela.selecionado()
+    if (o?.curvatura) { aplicarCurvatura(o, o.curvatura); tela.canvas.requestRenderAll() }
+  }
+
+  barra.addEventListener('change', async (e) => {
     const prop = e.target.dataset.prop
     if (!prop) return
     const valor = num(e.target.value)
     const o = tela.selecionado()
+    if (prop === 'fonte') {
+      e.target.disabled = true
+      try { await carregarFonte(e.target.value) } catch { /* sem a fonte: o navegador usa a padrão até carregar */ }
+      e.target.disabled = false
+    }
     if (['x', 'y', 'l', 'a', 'angulo'].includes(prop) && Number.isFinite(valor)) {
       tela.definirGeometria({ [prop]: valor }, proporcional)
     } else if (prop === 'fonte') {
@@ -148,6 +160,7 @@ export function criarBarraPropriedades({ tela, barra, opcoes, aoAcao }) {
     } else if (prop === 'curvatura') {
       aoAcao('curvatura-fim')
     }
+    if (['fonte', 'pt', 'espacamento'].includes(prop)) recurvar()
     preencher(tela.selecionado())
   })
   barra.addEventListener('input', (e) => {
@@ -180,8 +193,8 @@ export function criarBarraPropriedades({ tela, barra, opcoes, aoAcao }) {
       case 'tras': tela.ordenar('tras'); break
       case 'alinhar': tela.alinhar(arg); break
       case 'distribuir': tela.distribuir(arg); break
-      case 'negrito': tela.alterar({ fontWeight: o?.fontWeight === 'bold' ? 'normal' : 'bold' }); break
-      case 'italico': tela.alterar({ fontStyle: o?.fontStyle === 'italic' ? 'normal' : 'italic' }); break
+      case 'negrito': tela.alterar({ fontWeight: o?.fontWeight === 'bold' ? 'normal' : 'bold' }); recurvar(); break
+      case 'italico': tela.alterar({ fontStyle: o?.fontStyle === 'italic' ? 'normal' : 'italic' }); recurvar(); break
       case 'texto': tela.alterar({ textAlign: arg }); break
       case 'agrupar': tela.agrupar(); break
       case 'desagrupar': tela.desagrupar(); break

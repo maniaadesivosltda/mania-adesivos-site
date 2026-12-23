@@ -4,6 +4,7 @@
 import { jsPDF } from 'jspdf'
 import { svg2pdf } from 'svg2pdf.js'
 import { registrarFontesNoPdf } from './fontes.js'
+import { curvasTemporarias } from './texto.js'
 
 /** Roda a tarefa com as camadas escondidas fora da exportação (como as guias, que já são excludeFromExport). */
 export function semEscondidos(canvas, tarefa) {
@@ -56,7 +57,18 @@ function fontesUsadas(objetos, usadas = new Set()) {
   return usadas
 }
 
+/** SVG para baixar: igual ao gerarSvg, com os textos em curva já convertidos em contorno. */
+export async function gerarSvgFinal(canvas, area) {
+  const desfazer = await curvasTemporarias(canvas)
+  try { return gerarSvg(canvas, area) } finally { desfazer() }
+}
+
 export async function gerarPdf(canvas, area) {
+  const desfazer = await curvasTemporarias(canvas)
+  try { return await gerarPdfSemCurvas(canvas, area) } finally { desfazer(); canvas.requestRenderAll() }
+}
+
+async function gerarPdfSemCurvas(canvas, area) {
   const largura = area.totalLarguraMm
   const altura = area.totalAlturaMm
   const doc = new jsPDF({ unit: 'mm', format: [largura, altura], orientation: largura > altura ? 'landscape' : 'portrait', compress: true })

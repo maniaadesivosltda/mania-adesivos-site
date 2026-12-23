@@ -33,6 +33,7 @@
       <button type="button" class="botao-topo zoom-valor" id="zoomAjustar" title="Ajustar à tela (Ctrl 0)">100%</button>
       <button type="button" class="botao-topo" id="zoomMais" title="Aumentar zoom (Ctrl +)" aria-label="Aumentar zoom"><svg class="icone" aria-hidden="true"><use href="#i-zoom-in"></use></svg></button>
     </div>
+    <button type="button" class="botao-topo" id="telaCheia" aria-pressed="false" aria-label="Tela cheia"><svg class="icone" aria-hidden="true"><use href="#i-maximize"></use></svg></button>
     <div class="alternar-modo" role="group" aria-label="Modo do editor">
       <button type="button" data-modo="simples">Simples</button>
       <button type="button" data-modo="avancado">Avançado</button>
@@ -141,6 +142,17 @@
     <span id="statusQualidade"></span>
     <span id="statusSalvo" class="status-salvo"></span>
   </footer>
+  <dialog class="dialogo-tela-cheia" id="dialogoTelaCheia" aria-labelledby="tituloTelaCheia">
+    <div class="dialogo-corpo">
+      <span class="icone-destaque" aria-hidden="true"><svg class="icone"><use href="#i-maximize"></use></svg></span>
+      <h2 id="tituloTelaCheia">Use em tela cheia</h2>
+      <p>Recomendamos usar o editor em tela cheia para ter mais espaço e uma experiência melhor. Dá para entrar e sair quando quiser pelo botão no topo.</p>
+    </div>
+    <div class="dialogo-rodape">
+      <button type="button" class="btn btn-claro" data-agora-nao>Agora não</button>
+      <button type="button" class="btn" data-tela-cheia><svg class="icone icone-p" aria-hidden="true"><use href="#i-maximize"></use></svg>Deixar em tela cheia</button>
+    </div>
+  </dialog>
   <div class="aviso-flutuante oculto" id="aviso" role="status" aria-live="polite"></div>
 </body>
 </html>

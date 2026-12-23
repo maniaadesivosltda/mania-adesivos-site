@@ -27,6 +27,7 @@
     "fabric": "^7.4.0",
     "jspdf": "^4.2.1",
     "motion": "^15.0.3",
+    "opentype.js": "^2.0.2",
     "pdfjs-dist": "^6.5.438",
     "svg2pdf.js": "^2.10.0"
   }

@@ -226,3 +226,13 @@ html:not(.modo-avancado) .so-avancado { display: none !important; }
   .grupo-prop { flex: none; }
   .menu-formas { left: 8px !important; right: 8px; top: auto !important; bottom: 60px; min-width: 0; }
 }
+
+/* Aviso de tela cheia (editor/tela-cheia.js) */
+.dialogo-tela-cheia { width: min(440px, calc(100% - 24px)); text-align: center; }
+.dialogo-tela-cheia .dialogo-corpo { display: grid; justify-items: center; gap: var(--espaco-3); }
+.dialogo-tela-cheia h2 { font-size: 24px; }
+.dialogo-tela-cheia p { color: var(--cor-texto-suave); font-size: 14px; }
+.icone-destaque { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--cor-vermelho-suave); color: var(--cor-vermelho); }
+.icone-destaque .icone { width: 28px; height: 28px; }
+.dialogo-tela-cheia .dialogo-rodape { justify-content: center; }
+#telaCheia[aria-pressed="true"] { background: #ffffff1f; }

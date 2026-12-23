@@ -28,7 +28,8 @@ import { abrirArte, salvarArte } from '../servicos/artes.js'
 import { lerTamanhoLivre } from '../servicos/tamanho-livre.js'
 import { produtosDoEditor } from '../editor/medidas.js'
 import { carregarFontesNaTela } from '../editor/fontes.js'
-import { gerarPdf, gerarSvg, gerarPng, pixelsDoPng, nomeDoPdf } from '../editor/exportar.js'
+import { aplicarCurvatura, converterEmCurvas } from '../editor/texto.js'
+import { gerarPdf, gerarSvgFinal, gerarPng, pixelsDoPng, nomeDoPdf } from '../editor/exportar.js'
 import { criarTela, PROPS_EXTRAS } from '../editor/tela.js'
 import { criarFormato, OUTRO } from '../editor/formato.js'
 import { criarFerramentas } from '../editor/ferramentas.js'
@@ -40,6 +41,7 @@ import { criarReguas } from '../editor/reguas.js'
 import { criarGuias } from '../editor/guias.js'
 import { configurarPaineis, configurarModo } from '../editor/paineis.js'
 import { abrirArquivoNoEditor } from '../editor/importar.js'
+import { configurarTelaCheia } from '../editor/tela-cheia.js'
 
 const BASE = import.meta.env.BASE_URL
 const ARTE_DO_EDITOR = opcoesArte.find((o) => o.soEditor).nome
@@ -183,7 +185,7 @@ const EXPORTACOES = {
   pdf: { nome: 'PDF vetorial', dica: 'Para impressão e corte (recomendado)', icone: 'file-text', gerar: async () => [await pdfDaArte(), 'pdf'] },
   svg: {
     nome: 'SVG', dica: 'Vetor para outros programas', icone: 'file-down',
-    gerar: async () => { tela.canvas.discardActiveObject(); return [new Blob([gerarSvg(tela.canvas, tela.area())], { type: 'image/svg+xml' }), 'svg'] },
+    gerar: async () => { tela.canvas.discardActiveObject(); return [new Blob([await gerarSvgFinal(tela.canvas, tela.area())], { type: 'image/svg+xml' }), 'svg'] },
   },
   png: { nome: 'PNG 300 DPI', dica: 'Imagem em alta resolução', icone: 'image-down', gerar: async () => [await gerarPng(tela.canvas, tela.area(), { dpi: 300 }), 'png'] },
   'png-transparente': { nome: 'PNG transparente', dica: 'Sem a cor de fundo', icone: 'image-down', gerar: async () => [await gerarPng(tela.canvas, tela.area(), { dpi: 300, transparente: true }), 'png'] },
@@ -287,7 +289,7 @@ async function colar() {
 function configurarAtalhos(ferramentas) {
   let movendo = false
   document.addEventListener('keydown', (e) => {
-    const digitando = e.target.closest('input, select, textarea, [contenteditable]') || tela.selecionado()?.isEditing
+    const digitando = e.target.closest?.('input, select, textarea, [contenteditable]') || tela.selecionado()?.isEditing
     const ctrl = e.ctrlKey || e.metaKey
     const tecla = e.key.toLowerCase()
     if (ctrl && tecla === 's') { e.preventDefault(); salvar(); return }
@@ -328,6 +330,22 @@ const acoesExtras = {}
 /** Ações de outros módulos (curvas, recorte, ajustes de imagem…). */
 function registrarAcao(nome, fn) { acoesExtras[nome] = fn }
 
+registrarAcao('curvatura', (valor) => {
+  const o = tela.selecionado()
+  if (!aplicarCurvatura(o, valor)) { mostrarAviso('A curva vale para texto de uma linha.'); return }
+  tela.canvas.requestRenderAll()
+  propriedades.atualizar()
+})
+registrarAcao('curvatura-fim', () => tela.registrar())
+registrarAcao('curvas', async () => {
+  try {
+    await converterEmCurvas(tela)
+    mostrarAviso('Texto convertido em curvas')
+  } catch {
+    mostrarAviso('Não foi possível converter este texto.')
+  }
+})
+
 function aoAcao(acao) {
   if (acao === 'grade' || acao === 'encaixe') return tela.canvas.requestRenderAll()
   const [nome, valor] = acao.split(':')
@@ -342,6 +360,7 @@ async function abrirInicial() {
       porId('nomeArte').value = arte.nome
       const extra = arte.conteudo?.mania ?? {}
       formato.restaurar({ produtoId: extra.outro || !arte.produto_id ? OUTRO : arte.produto_id, tamanho: arte.tamanho, acabamento: extra.acabamento, outroProduto: extra.outroProduto })
+      await carregarFontesNaTela(arte.conteudo)
       await tela.abrirProjeto(arte.conteudo, { larguraMm: Number(arte.largura_mm), alturaMm: Number(arte.altura_mm) })
       porId('statusSalvo').textContent = 'Aberta da sua conta'
       return
@@ -355,6 +374,7 @@ async function abrirInicial() {
     porId('nomeArte').value = rascunho.nome || 'Minha arte'
     formato.restaurar(rascunho)
     if (logado) arteId = rascunho.arteId ?? null
+    await carregarFontesNaTela(rascunho.projeto)
     await tela.abrirProjeto(rascunho.projeto, formato.medidas())
     return
   }
@@ -404,6 +424,12 @@ async function iniciar() {
     aoEscolherArquivo: (arquivo) => abrirArquivoNoEditor(tela, arquivo).catch((erro) => mostrarAviso(erro.message)),
   })
   tela.aoMudarVista(atualizarZoom)
+  // Texto em curva: o arco acompanha o que a pessoa digita (várias linhas tiram a curva).
+  tela.canvas.on('text:changed', ({ target }) => {
+    if (!target.curvatura) return
+    if (!aplicarCurvatura(target, target.curvatura)) aplicarCurvatura(target, 0)
+    tela.canvas.requestRenderAll()
+  })
 
   porId('desfazer').addEventListener('click', () => tela.desfazer())
   porId('refazer').addEventListener('click', () => tela.refazer())
@@ -416,6 +442,7 @@ async function iniciar() {
   porId('nomeArte').addEventListener('input', guardarRascunho)
   configurarExportar()
   configurarAtalhos(ferramentas)
+  configurarTelaCheia({ botao: porId('telaCheia'), dialogo: porId('dialogoTelaCheia') })
 
   // Arrastar arquivos para a área de trabalho.
   const moldura = porId('molduraEditor')

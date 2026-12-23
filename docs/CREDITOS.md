@@ -12,7 +12,8 @@ As fontes vêm do npm e são incluídas no build. A licença OFL permite o uso e
 Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão embutidas no PDF gerado pelo editor, o que as licenças permitem.
 
 - **Poppins** (Indian Type Foundry), **Anton** (Vernon Adams), **Bebas Neue** (Dharma Type), **Pacifico** (Vernon Adams), **Lobster** (Pablo Impallari): SIL Open Font License 1.1.
-- **Permanent Marker** (Font Diner): Apache License 2.0.
+- **Lato**, **Kanit**, **Righteous**, **Archivo Black**, **Russo One**, **Black Ops One**, **Staatliches**, **Bungee**, **Titan One**, **Bangers**, **Alfa Slab One**, **Abril Fatface**, **Courgette**, **Great Vibes**, **Monoton** (cada autor no arquivo OFL-*.txt): SIL Open Font License 1.1.
+- **Permanent Marker** (Font Diner), **Satisfy** e **Luckiest Guy** (Astigmatic): Apache License 2.0.
 
 ## Bibliotecas do editor (npm)
 
@@ -20,6 +21,7 @@ Arquivos TTF do Google Fonts, com a licença de cada uma na mesma pasta. Vão em
 - **jsPDF** (MIT) e **svg2pdf.js** (MIT): geração do PDF vetorial.
 - **pdf.js** (`pdfjs-dist`, Apache-2.0, Mozilla): abrir PDF e AI no editor (1ª página como imagem).
 - **ag-psd** (MIT): abrir PSD no editor (camadas visíveis como imagens).
+- **opentype.js** (MIT): converter texto em curvas e exportar texto em arco como contorno.
 - **lucide-static** (ISC): só no desenvolvimento, fonte dos ícones copiados para o sprite.
 
 ## Animações (npm)
